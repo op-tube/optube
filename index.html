@@ -1956,7 +1956,7 @@ function makeThumbnail(seed, forceScene, prop){
        src="https://chillspace.ai/a/cat.txt" duration="60" languages="en,ko,es,pt-BR,ja,ru"
        description="Two cats and a box" /></animations>.
    Child elements <title>, <src>/<url>/<link>, <description>, <thumbnail>, <duration> are also accepted.
-   A .txt file must contain just a validated https://ugc.optu.be/#movie-... link.
+   A .txt file must contain a validated https://optu.be/ugc#movie-... link. Legacy subdomain movie links are migrated automatically.
 */
 const ANIMATION_MANIFEST='https://chillspace.ai/animations.xml';
 function stableSeed(s){var h=2166136261;for(var c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return (h>>>0)&0x7fffffff||1;}
@@ -1997,9 +1997,9 @@ const AnimationCatalogue=(function(){
   var src=safePointer(entry.src);if(!src)throw Error('Invalid animation file URL.');
   // Lazy resolution: only this selected title's text file is fetched.
   var raw=(await read(src,signal,3000000)).trim().replace(/^\uFEFF/,'');
-  var match=/^https:\/\/ugc\.optu\.be\/?#movie-([A-Za-z0-9_-]+)$/.exec(raw);
+  var match=/^https:\/\/(?:optu\.be\/ugc\/?|ugc\.optu\.be\/?)#movie-([A-Za-z0-9_-]+)$/.exec(raw);
   if(!match||match[1].length>2950000||match[1].length%4===1)throw Error('The text file must contain a valid OpTube UGC movie URL.');
-  return 'https://ugc.optu.be/#movie-'+match[1];
+  return 'https://optu.be/ugc#movie-'+match[1];
  }
  function descriptor(entry){var b=stableSeed(entry.id);return {base:b,index:0,title:entry.title,ch:entry.channel,views:'Animation',age:'ChillSpace movie',sub:entry.channel+(entry.languages?' · '+entry.languages:''),dur:entry.duration?catalogTime(entry.duration)+'+':'',kind:'animation',video:{kind:'animation',animationId:entry.id,entry:entry,totalMs:entry.duration*1000},description:entry.description};}
  return {load:load,parse:parse,resolve:resolve,descriptor:descriptor,list:()=>entries.slice(),state:()=>status};
