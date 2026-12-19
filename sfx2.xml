@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ChillSpace Music Format (CSMF) v1.1
+  Layered piano roll song with beat-based note events.
+  Each layer declares its instrument, octaveShift, and waveform. Events include layerId.
+  Times and durations use beats; one bar contains four beats.
+  Available instruments include piano, electric piano, bass guitar, church bells, celesta, music box, flute, organ, strings, harp, synth, and drum kits. Drum rows use standard General MIDI percussion pitches. XML comments must not contain two adjacent hyphens.
+-->
+<chillspace-music version="1.1">
+  <metadata>
+    <title>My ChillSpace Song</title><source>piano-roll-editor</source>
+    <tempo bpm="112"/><key rootPc="0" name="C"/>
+    <scale name="Chromatic (all notes)" type="chromatic" intervals="0 1 2 3 4 5 6 7 8 9 10 11"/>
+    <duration bars="4" totalBeats="14.5"/>
+  </metadata>
+  <layers>
+    <layer id="layer-q3og2p2" name="Melody" type="notes" octaveShift="0" volume="1.00" instrument="piano" wave="triangle" color="#e94d91"/>
+    <layer id="layer-yivay1u" name="Warm chords" type="notes" octaveShift="-1" volume="1.00" instrument="piano" wave="triangle" color="#e94d91"/>
+  </layers>
+  <events>
+    <event time="0.00" duration="2.00" kind="synth" notes="64" layerId="layer-q3og2p2" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="2.00" duration="2.00" kind="synth" notes="67" layerId="layer-q3og2p2" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="4.00" duration="2.00" kind="synth" notes="60" layerId="layer-q3og2p2" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="6.50" duration="0.50" kind="synth" notes="57" layerId="layer-q3og2p2" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="7.00" duration="0.50" kind="synth" notes="55" layerId="layer-q3og2p2" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="7.50" duration="0.50" kind="synth" notes="57" layerId="layer-q3og2p2" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="8.00" duration="0.25" kind="synth" notes="64" layerId="layer-q3og2p2" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="8.50" duration="0.50" kind="synth" notes="64" layerId="layer-q3og2p2" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="10.50" duration="0.50" kind="synth" notes="57" layerId="layer-q3og2p2" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="11.00" duration="0.50" kind="synth" notes="55" layerId="layer-q3og2p2" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="11.50" duration="0.50" kind="synth" notes="57" layerId="layer-q3og2p2" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="12.00" duration="0.25" kind="synth" notes="64" layerId="layer-q3og2p2" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="12.25" duration="0.25" kind="synth" notes="60" layerId="layer-q3og2p2" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="12.50" duration="1.00" kind="synth" notes="62" layerId="layer-q3og2p2" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+  </events>
+</chillspace-music>
