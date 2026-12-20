@@ -1,0 +1,14 @@
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<!--  Homepage  -->
+<url>
+<loc>https://optu.be/</loc>
+<changefreq>always</changefreq>
+<priority>1.0</priority>
+</url>
+<!-- Studio -->
+  <url>
+<loc>https://optu.be/studio/</loc>
+<changefreq>weekly</changefreq>
+<priority>1.0</priority>
+</url>
+</urlset>
