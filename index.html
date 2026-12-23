@@ -1952,9 +1952,11 @@ function makeThumbnail(seed, forceScene, prop){
 
 
 /* OpTube animation catalogue. This manifest contains metadata and small .txt pointers only.
-   Format: <animations><animation id="cat" title="Miso and the Very Important Box"
-       src="https://chillspace.ai/a/cat.txt" duration="60" languages="en,ko,es,pt-BR,ja,ru"
-       description="Two cats and a box" /></animations>.
+   Format: <animations><series id="lunchcourt"><animation ep="1" id="cat"
+       title="Lunch Court" src="/a/cat.txt" duration="180" languages="en" />
+       <animation ep="2" id="sequel" title="A sequel" src="/a/sequel.txt" /></series>
+       <animation id="standalone" title="Standalone movie" src="/a/standalone.txt" /></animations>.
+   Episodes are numbered per series; episode 1 is the recommendation entry point.
    Child elements <title>, <src>/<url>/<link>, <description>, <thumbnail>, <duration> are also accepted.
    A .txt file must contain a validated https://optu.be/ugc#movie-... link. Legacy subdomain movie links are migrated automatically.
 */
@@ -1962,23 +1964,66 @@ const ANIMATION_MANIFEST='https://optu.be/animations.xml';
 function stableSeed(s){var h=2166136261;for(var c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return (h>>>0)&0x7fffffff||1;}
 function catalogTime(seconds){seconds=Math.max(0,Math.round(Number(seconds)||0));return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');}
 const AnimationCatalogue=(function(){
- var fallback=[{id:'cat',title:'Miso and the Very Important Box',src:'https://optu.be/a/cat.txt',duration:60,languages:'English · Korean · Spanish · Portuguese · Japanese · Russian',description:'Two cats and a very important cardboard box.',thumbnail:'',channel:'ChillSpace Animation'}];
+ var fallback=[{id:'cat',title:'Lunch Court',src:'https://optu.be/a/cat.txt',duration:180,languages:'en',description:"The devilish cat Biscuit steals their owner's burger. Justice is served, but not in the way the owner wanted.",thumbnail:'',channel:'ChillSpace Animation',seriesId:'lunchcourt',seriesTitle:'Lunch Court',episode:1}];
  var entries=fallback.slice(),status='loading',pending=null;
+ var watchedKey='optube-animation-watched-v1',watchId=/^[A-Za-z0-9_.-]{1,100}$/;
+ function storedWatched(){
+  try{var a=JSON.parse(localStorage.getItem(watchedKey)||'[]');return new Set(Array.isArray(a)?a.filter(id=>typeof id==='string'&&watchId.test(id)):[]);}catch(e){return new Set();}
+ }
+ var watched=storedWatched();
+ function markWatched(entry){
+  if(!entry?.seriesId||entry.episode!==1||watched.has(entry.id))return false;
+  storedWatched().forEach(id=>watched.add(id));watched.add(entry.id);
+  try{localStorage.setItem(watchedKey,JSON.stringify(Array.from(watched)));}catch(e){}
+  return true;
+ }
+ function refreshWatched(){watched=storedWatched();}
+ function eligible(entry){
+  if(!entry.seriesId||entry.episode===1)return true;
+  var premiere=entries.find(e=>e.seriesId===entry.seriesId&&e.episode===1);
+  return !!premiere&&watched.has(premiere.id);
+ }
+ function recommendations(currentId){
+  var current=entries.find(e=>e.id===currentId),out=entries.filter(e=>e.id!==currentId&&eligible(e));
+  if(current?.seriesId){
+   var later=e=>e.seriesId===current.seriesId&&e.episode>current.episode;
+   out.sort((a,b)=>Number(later(b))-Number(later(a))||(later(a)&&later(b)?a.episode-b.episode:0));
+  }
+  return out;
+ }
  function safePointer(s){try{var u=new URL(String(s||'').trim(),ANIMATION_MANIFEST);return u.protocol==='https:'&&u.origin==='https://optu.be'&&!u.username&&!u.password&&!u.hash&&/\.txt$/i.test(u.pathname)?u.href:null;}catch(e){return null;}}
  function safeThumbnail(s){try{if(!s)return '';var u=new URL(s,ANIMATION_MANIFEST);return u.origin==='https://optu.be'&&/^https:$/.test(u.protocol)&&!u.username&&!u.password&&!u.hash&&!/\.txt$/i.test(u.pathname)?u.href:'';}catch(e){return '';}}
  function parse(xml){
   if(!String(xml).trim()||xml.length>1000000||/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml))throw Error('Invalid animation catalogue.');
   var d=new DOMParser().parseFromString(xml,'application/xml');if(d.querySelector('parsererror')||!['animations','catalogue','catalog'].includes(d.documentElement?.localName))throw Error('Expected an animations XML catalogue.');
-  var out=[],ids=new Set();
+  var out=[],ids=new Set(),seriesIds=new Set(),entryTags=['animation','video','movie'];
+  function field(n,...keys){for(var k of keys){var v=n.getAttribute(k)||Array.from(n.children).find(x=>x.localName===k)?.textContent;if(v&&v.trim())return v.trim()}return '';}
+  function parseEntry(n,seriesId='',episode=null){
+   if(!entryTags.includes(n.localName)||ids.size>=1000)return null;
+   var src=safePointer(field(n,'src','url','link','file','href')),id=field(n,'id')||(src&&new URL(src).pathname.split('/').pop().replace(/\.txt$/i,''));
+   if(!src||!watchId.test(id||'')||ids.has(id))return null;
+   var title=field(n,'title-'+CVLANG,'title','name');if(!title)return null;
+   var duration=field(n,'duration','seconds','length'),parts=duration.split(':').map(Number),seconds=parts.every(Number.isFinite)?parts.reduce((sum,n)=>sum*60+n,0):0;
+   ids.add(id);return {id:id,title:title.slice(0,250),src:src,duration:Math.max(0,Math.min(86400,seconds)),description:field(n,'description','summary').slice(0,1000),languages:field(n,'languages','language').slice(0,300),thumbnail:safeThumbnail(field(n,'thumbnail','poster','image')),searchTerms:[field(n,'title','name'),field(n,'title-en'),field(n,'title-ko'),field(n,'title-es'),field(n,'title-pt'),field(n,'title-ja'),field(n,'title-ru'),field(n,'tags','keywords')].join(' '),channel:(field(n,'channel','creator','author')||'ChillSpace Animation').slice(0,150),seriesId:seriesId,episode:episode,seriesTitle:''};
+  }
   for(var n of Array.from(d.documentElement.children)){
-   if(!['animation','video','movie'].includes(n.localName))continue;
-   function field(...keys){for(var k of keys){var v=n.getAttribute(k)||Array.from(n.children).find(x=>x.localName===k)?.textContent;if(v&&v.trim())return v.trim()}return '';}
-   var src=safePointer(field('src','url','link','file','href')),id=field('id')||(src&&new URL(src).pathname.split('/').pop().replace(/\.txt$/i,''));
-   if(!src||!/^[A-Za-z0-9_.-]{1,100}$/.test(id||'')||ids.has(id))continue;
-   var title=field('title-'+CVLANG,'title','name');if(!title)continue;
-   var duration=field('duration','seconds','length'),parts=duration.split(':').map(Number),seconds=parts.every(Number.isFinite)?parts.reduce((sum,n)=>sum*60+n,0):0;
-   ids.add(id);out.push({id:id,title:title.slice(0,250),src:src,duration:Math.max(0,Math.min(86400,seconds)),description:field('description','summary').slice(0,1000),languages:field('languages','language').slice(0,300),thumbnail:safeThumbnail(field('thumbnail','poster','image')),searchTerms:[field('title','name'),field('title-en'),field('title-ko'),field('title-es'),field('title-pt'),field('title-ja'),field('title-ru'),field('tags','keywords')].join(' '),channel:(field('channel','creator','author')||'ChillSpace Animation').slice(0,150)});
-   if(out.length>=1000)break;
+   if(n.localName==='series'){
+    var seriesId=field(n,'id');if(!watchId.test(seriesId)||seriesIds.has(seriesId))continue;
+    seriesIds.add(seriesId);var episodes=[],episodeNums=new Set();
+    for(var child of Array.from(n.children)){
+     if(!entryTags.includes(child.localName))continue;
+     var number=field(child,'ep'),ep=Number(number);
+     if(!/^\d+$/.test(number)||!Number.isSafeInteger(ep)||ep<1||episodeNums.has(ep))continue;
+     var item=parseEntry(child,seriesId,ep);if(!item)continue;
+     episodeNums.add(ep);episodes.push(item);
+    }
+    episodes.sort((a,b)=>a.episode-b.episode);
+    var seriesTitle=(field(n,'title-'+CVLANG,'title','name')||episodes.find(e=>e.episode===1)?.title||seriesId).slice(0,250);
+    for(var e of episodes){e.seriesTitle=seriesTitle;out.push(e);}
+   }else{
+    var item=parseEntry(n);if(item)out.push(item);
+   }
+   if(ids.size>=1000)break;
   }
   return out;
  }
@@ -2001,9 +2046,29 @@ const AnimationCatalogue=(function(){
   if(!match||match[1].length>2950000||match[1].length%4===1)throw Error('The text file must contain a valid OpTube UGC movie URL.');
   return 'https://optu.be/ugc#movie-'+match[1];
  }
- function descriptor(entry){var b=stableSeed(entry.id);return {base:b,index:0,title:entry.title,ch:entry.channel,views:'Animation',age:'ChillSpace movie',sub:entry.channel+(entry.languages?' · '+entry.languages:''),dur:entry.duration?catalogTime(entry.duration)+'+':'',kind:'animation',video:{kind:'animation',animationId:entry.id,entry:entry,totalMs:entry.duration*1000},description:entry.description};}
- return {load:load,parse:parse,resolve:resolve,descriptor:descriptor,list:()=>entries.slice(),state:()=>status};
+ function seriesLabel(entry){return entry.seriesId?entry.seriesTitle+' · Episode '+entry.episode:'';}
+ function descriptor(entry){var b=stableSeed(entry.id),series=seriesLabel(entry);return {base:b,index:0,title:entry.title,ch:entry.channel,views:'Animation',age:'ChillSpace movie',sub:entry.channel+(series?' · '+series:'')+(entry.languages?' · '+entry.languages:''),dur:entry.duration?catalogTime(entry.duration)+'+':'',kind:'animation',video:{kind:'animation',animationId:entry.id,entry:entry,totalMs:entry.duration*1000},description:entry.description};}
+ return {load:load,parse:parse,resolve:resolve,descriptor:descriptor,seriesLabel:seriesLabel,list:()=>entries.slice(),recommendations:recommendations,markWatched:markWatched,refreshWatched:refreshWatched,watchedKey:watchedKey,state:()=>status};
 })();
+// The embedded UGC player displays its actual elapsed/total playback time and
+// play/pause state. Credit only unique seconds advanced during visible playback;
+// opening a card, pausing, skipping ahead, or repeating a short section is not a view.
+function animationWatchSample(state,position,total,playing,now){
+ if(!playing||!Number.isFinite(position)||!Number.isFinite(total)||total<=0||position<0){state.last=null;return false;}
+ var last=state.last;
+ if(last){
+  var gap=(now-last.now)/1000,delta=position-last.position;
+  if(gap>=0&&gap<=2.5&&delta>0&&delta<=Math.ceil(gap)+1){
+   for(var sec=last.position;sec<position;sec++)if(sec<total)state.seconds.add(sec);
+  }
+ }
+ state.last={position:position,now:now};
+ return position>=total*.8&&state.seconds.size>=Math.ceil(total*.8);
+}
+function parseAnimationClock(value){
+ var parts=String(value||'').trim().split(':');
+ return parts.every(p=>/^\d+$/.test(p))?parts.reduce((n,p)=>n*60+Number(p),0):NaN;
+}
 function catalogueThumbnail(entry){
  if(entry.thumbnail){var img=document.createElement('img');img.src=entry.thumbnail;img.alt=entry.title;img.loading='lazy';img.decoding='async';img.onerror=function(){img.replaceWith(catalogueThumbnail({...entry,thumbnail:''}));};return img;}
  if(entry.id==='cat'||/miso|cat\.txt/i.test(entry.title+' '+entry.src)){var template=$('#catThumb');if(template?.content?.firstElementChild)return template.content.firstElementChild.cloneNode(true);}
@@ -3319,7 +3384,7 @@ var Player = (function(){
       bTitle=$('#wTitle'), bMeta=$('#wMeta'), bAv=$('#wAv'), bCh=$('#wCh'), bChSub=$('#wChSub'),
       subBtn=$('#wSubBtn'), likeBtn=$('#wLike'), likeN=$('#wLikeN'), shareBtn=$('#wShare'),
       sugRow=$('#wSug'), comList=$('#wComs'), comMore=$('#wMore'), comCount=$('#wComN');
-  var cur=null, raf=0, capT=0, guardT=0, gameFrame=null, animationFrame=null, animationFetch=null, animationRequest=0;
+  var cur=null, raf=0, capT=0, guardT=0, gameFrame=null, animationFrame=null, animationFetch=null, animationRequest=0, animationWatchTimer=0;
   function syncGame(){if(gameFrame&&gameFrame.contentWindow)gameFrame.contentWindow.postMessage({type:'chill-watch',paused:!cur||cur.paused||cur.done},'*');}
   function mountGame(){
     if(!cur||!cur.v.game)return;
@@ -3333,8 +3398,26 @@ var Player = (function(){
     if(location.protocol!=='file:')fetch(url,{method:'HEAD'}).then(function(r){if((r.status===404||r.status===410)&&gameFrame===f){var note=document.createElement('div');note.style.cssText='position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#171821;color:white';note.textContent='Game video will be available when '+v.game+'.html is uploaded.';f.remove();gameFrame=null;stage.appendChild(note);}}).catch(function(){});
   }
   function unmountAnimation(){
+    clearInterval(animationWatchTimer);animationWatchTimer=0;
     animationRequest++;if(animationFetch){animationFetch.abort();animationFetch=null;}
     if(animationFrame){animationFrame.remove();animationFrame=null;}
+  }
+  function trackAnimationView(owner,frame){
+    if(owner.v.entry.episode!==1||!owner.v.entry.seriesId)return;
+    var state={last:null,seconds:new Set()};
+    function sample(){
+      if(cur!==owner||animationFrame!==frame){clearInterval(animationWatchTimer);animationWatchTimer=0;return;}
+      try{
+        var doc=frame.contentDocument,clock=doc?.getElementById('timecode'),play=doc?.getElementById('togglePlay');
+        var parts=(clock?.textContent||'').split('/');
+        var active=!document.hidden&&!doc?.hidden&&play?.getAttribute('aria-label')==='Pause';
+        if(animationWatchSample(state,parseAnimationClock(parts[0]),parseAnimationClock(parts[1]),active,performance.now())){
+          clearInterval(animationWatchTimer);animationWatchTimer=0;
+          if(AnimationCatalogue.markWatched(owner.v.entry)){updateAnimationFeed();renderSearch();renderSug(owner.vd);}
+        }
+      }catch(e){state.last=null;} // cross-origin or unloaded frames never count as watched
+    }
+    animationWatchTimer=setInterval(sample,500);
   }
   function mountAnimation(owner){
     unmountAnimation();var token=animationRequest,entry=owner.v.entry,controller=new AbortController();
@@ -3349,7 +3432,7 @@ var Player = (function(){
       // No child fullscreen permission: UGC requests fullscreen on Play; keep it in this watch view.
       // The enclosing OpTube watch view still has its own fullscreen button.
       f.setAttribute('allow',"autoplay; fullscreen 'none'");f.setAttribute('referrerpolicy','no-referrer');
-      f.src=url;animationFrame=f;stage.replaceChildren(f);
+      f.src=url;animationFrame=f;stage.replaceChildren(f);trackAnimationView(owner,f);
     }).catch(function(error){if(active())note('Could not load this animation. '+(error.message||'Check the URL text file and CORS settings.'),true);}).finally(function(){clearTimeout(timer);if(animationFetch===controller)animationFetch=null;});
   }
   var likeState={n:0,on:false}, comR=null, comUsed=null, comShown=0, comTok=0;
@@ -3599,7 +3682,7 @@ var Player = (function(){
   /* ---------- watch page body: meta, up next, comments ---------- */
   function renderBody(vd){
     bTitle.textContent = vd.title;
-    bMeta.textContent = vd.video?.kind==='animation'?(vd.description||vd.sub):vd.views+' \u00b7 '+vd.age;
+    bMeta.textContent = vd.video?.kind==='animation'?[AnimationCatalogue.seriesLabel(vd.video.entry),vd.description||vd.sub].filter(Boolean).join(' · '):vd.views+' \u00b7 '+vd.age;
     var sum=0, s=vd.ch;
     for(var i=0;i<s.length;i++) sum+=s.charCodeAt(i);
     bAv.style.background = AV_COLORS[sum % AV_COLORS.length];
@@ -3639,7 +3722,7 @@ var Player = (function(){
     var dp=document.createElement('span'); dp.className='pill pill-dur'; dp.textContent=vd.dur;
     fig.appendChild(dp);
     var te=document.createElement('span'); te.className='s-t'; te.textContent=vd.title;
-    var c=document.createElement('span'); c.className='s-c'; c.textContent=vd.ch+' \u00b7 '+vd.views;
+    var c=document.createElement('span'); c.className='s-c'; c.textContent=(vd.kind==='animation'&&AnimationCatalogue.seriesLabel(vd.video.entry))||vd.ch+' \u00b7 '+vd.views;
     b.appendChild(fig); b.appendChild(te); b.appendChild(c);
     b.addEventListener('click', function(){ open(vd); });
     return b;
@@ -3647,7 +3730,7 @@ var Player = (function(){
   function renderSug(vd){
     sugRow.innerHTML='';
     var R=rngFor(vd.base ^ 0x3C6EF372);
-    AnimationCatalogue.list().filter(e=>e.id!==vd.video?.animationId).slice(0,6).forEach(e=>sugRow.appendChild(sugCard(AnimationCatalogue.descriptor(e))));
+    AnimationCatalogue.recommendations(vd.video?.animationId).slice(0,6).forEach(e=>sugRow.appendChild(sugCard(AnimationCatalogue.descriptor(e))));
     for(var k=0;k<12;k++) sugRow.appendChild(sugCard(buildVideo(R.i(1,0x7FFFFFFF))));
   }
   function renderComments(vd){
@@ -3797,7 +3880,7 @@ var Player = (function(){
     if(e.key.toLowerCase()==='f'){e.preventDefault();if(wasFull)revealControls();else toggleFull();return;}
     if(e.key==='Escape'){if(wasFull)exitFull();else teardown(false);}
   });
-  return {open:open, close:function(){ teardown(false); }, requestFullscreen:function(){ if(!root.hidden) toggleFull(); }};
+  return {open:open, close:function(){ teardown(false); }, refreshSuggestions:function(){if(cur)renderSug(cur.vd);}, requestFullscreen:function(){ if(!root.hidden) toggleFull(); }};
 })();
 
 /* Feed music previews removed: music plays as part of a video instead. */
@@ -4031,7 +4114,7 @@ function shuffleFeedItems(items){
 }
 var animationDeck=[],lastAnimationId=null,animationSlotCredit=1;
 function nextFeedAnimation(){
- if(!animationDeck.length)animationDeck=shuffleFeedItems(AnimationCatalogue.list());
+ if(!animationDeck.length)animationDeck=shuffleFeedItems(AnimationCatalogue.recommendations());
  if(!animationDeck.length)return null;
  // Avoid showing the same title twice in a row across cycle boundaries
  // whenever there is another title available.
@@ -4053,7 +4136,7 @@ function shuffledFeedSlots(n,take,previousAnimation){
  return slots;
 }
 function updateAnimationFeed(){
- var feed=$('#feed'),entries=AnimationCatalogue.list(),byId=new Map(entries.map(e=>[e.id,e])),seen=new Set();
+ var feed=$('#feed'),entries=AnimationCatalogue.recommendations(),byId=new Map(entries.map(e=>[e.id,e])),seen=new Set();
  // Refresh visible fallback cards in place if the online list arrives
  // later. Repeated titles from earlier cycles are intentional; only
  // remove entries that are no longer in the catalogue.
@@ -4083,10 +4166,12 @@ function searchKey(t){return String(t||'').normalize('NFKD').replace(/\p{M}/gu,'
 function renderSearch(){
  if(!searchOpen)return;
  var terms=searchKey(searchInput.value).trim().split(/\s+/).filter(Boolean);
- var results=AnimationCatalogue.list().map(e=>AnimationCatalogue.descriptor(e)).concat(gamesReady?XMLVideos.namedGames():[]);
+ // Explicit search and shared links can access any episode; an empty query
+ // is discovery, so it honours the same premiere gate as recommendations.
+ var results=(terms.length?AnimationCatalogue.list():AnimationCatalogue.recommendations()).map(e=>AnimationCatalogue.descriptor(e)).concat(gamesReady?XMLVideos.namedGames():[]);
  results=results.filter(vd=>{
    var animation=vd.kind==='animation';if(searchType!=='all'&&searchType!==(animation?'animation':'gaming'))return false;
-   var en=vd.video.entry||{},hay=searchKey([vd.title,vd.ch,vd.sub,vd.description,vd.gameName,vd.englishName,vd.video.game,vd.video.animationId,en.languages,en.searchTerms,en.src,animation?'animation animations movie movies cartoon cartoons':'gaming game games gameplay'].join(' '));
+   var en=vd.video.entry||{},hay=searchKey([vd.title,vd.ch,vd.sub,vd.description,vd.gameName,vd.englishName,vd.video.game,vd.video.animationId,en.languages,en.searchTerms,en.seriesTitle,en.seriesId,en.episode?'Episode '+en.episode:'',en.src,animation?'animation animations movie movies cartoon cartoons':'gaming game games gameplay'].join(' '));
    return terms.every(t=>hay.includes(t));
  });
  searchResults.replaceChildren();var frag=document.createDocumentFragment();results.forEach(vd=>frag.appendChild(makeCatalogueCard(vd)));searchResults.append(frag);
@@ -4108,13 +4193,14 @@ var feed = $('#feed');
 var sentinel = $('#sentinel');
 var made = 0;
 updateAnimationFeed();
-AnimationCatalogue.load().then(()=>{updateAnimationFeed();renderSearch();scheduleFeedCheck();var id=new URLSearchParams(location.search).get('animation');if(id){var entry=AnimationCatalogue.list().find(e=>e.id===id);if(entry)Player.open(AnimationCatalogue.descriptor(entry));else toast('Animation not found in the catalogue.');}});
+window.addEventListener('storage',function(event){if(event.key===AnimationCatalogue.watchedKey||event.key===null){AnimationCatalogue.refreshWatched();updateAnimationFeed();renderSearch();Player.refreshSuggestions();}});
+AnimationCatalogue.load().then(()=>{updateAnimationFeed();renderSearch();Player.refreshSuggestions();scheduleFeedCheck();var id=new URLSearchParams(location.search).get('animation');if(id){var entry=AnimationCatalogue.list().find(e=>e.id===id);if(entry)Player.open(AnimationCatalogue.descriptor(entry));else toast('Animation not found in the catalogue.');}});
 
 function addPosts(n){
   if(n<=0)return;
   // Keep roughly one card in three an animation on every batch, even
   // after the initial catalogue cycle has been exhausted.
-  var hasAnimations=AnimationCatalogue.list().length>0;
+  var hasAnimations=AnimationCatalogue.recommendations().length>0;
   // Carry the fractional slot budget between batches so the mobile feed's
   // two-card batches also average about one animation per three cards.
   animationSlotCredit=hasAnimations?animationSlotCredit+n:1;

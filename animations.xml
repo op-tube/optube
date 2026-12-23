@@ -1,5 +1,7 @@
 <animations>
-<animation id="cat" title="Lunch Court" src="/a/cat.txt" duration="180" languages="en" description="The devilish cat Biscuit steals their owner's burger. Justice is served, but not in the way the owner wanted."/>
-<animation id="biscuit-box-hotel" title="Biscuit’s Box Hotel" src="/a/biscuit-box-hotel.txt" duration="54" languages="en" description="Biscuit turns a fancy new cat chair into a luxury cardboard hotel."/>
-<animation id="burgerbot-fetch" title="BurgerBot Learns Fetch" src="/a/burgerbot-fetch.txt" duration="56" languages="en" description="BurgerBot attempts to train Biscuit, but the cat has a better idea."/>
+  <series id="lunchcourt">
+    <animation ep="1" id="cat" title="Lunch Court" src="/a/cat.txt" duration="180" languages="en" description="The devilish cat Biscuit steals their owner's burger. Justice is served, but not in the way the owner wanted."/>
+    <animation ep="2" id="biscuit-box-hotel" title="Biscuit’s Box Hotel" src="/a/biscuit-box-hotel.txt" duration="54" languages="en" description="Biscuit turns a fancy new cat chair into a luxury cardboard hotel."/>
+    <animation ep="3" id="burgerbot-fetch" title="BurgerBot Learns Fetch" src="/a/burgerbot-fetch.txt" duration="56" languages="en" description="BurgerBot attempts to train Biscuit, but the cat has a better idea."/>
+  </series>
 </animations>
