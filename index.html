@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OpTube by ChillSpace</title>
-<meta name="description" content="Watch original animations, narrated stories, ambient videos and game videos on OpTube by ChillSpace. Make and share your own movies with ChillSpace Animation.">
+<title>OpTube</title>
+<meta name="description" content="Watch original animations, narrated stories, ambient videos and game videos on OpTube. Make and share your own movies with OpTube Animation.">
 <link rel="canonical" href="https://optu.be/">
 <meta name="robots" content="index,follow">
-<meta property="og:title" content="OpTube by ChillSpace">
+<meta property="og:title" content="OpTube">
 <meta property="og:description" content="Discover original animated, narrated, ambient and gaming videos.">
 <meta property="og:url" content="https://optu.be/">
 <meta property="og:type" content="website">
@@ -592,7 +592,7 @@ html,body{max-width:100%;overflow-x:hidden}
 }
 
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://optu.be/#website", "url": "https://optu.be/", "name": "OpTube by ChillSpace", "description": "Watch original animated, narrated, ambient and gaming videos.", "publisher": {"@type": "Organization", "name": "ChillSpace", "url": "https://chillspace.ai/"}}, {"@type": "CollectionPage", "@id": "https://optu.be/#homepage", "url": "https://optu.be/", "name": "OpTube", "isPartOf": {"@id": "https://optu.be/#website"}, "inLanguage": ["en", "ko", "es", "pt-BR", "ja", "ru"], "about": {"@type": "WebApplication", "name": "ChillSpace Animation", "url": "https://optu.be/studio"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://optu.be/#website", "url": "https://optu.be/", "name": "OpTube", "description": "Watch original animated, narrated, ambient and gaming videos.", "publisher": {"@type": "Organization", "name": "ChillSpace", "url": "https://chillspace.ai/"}}, {"@type": "CollectionPage", "@id": "https://optu.be/#homepage", "url": "https://optu.be/", "name": "OpTube", "isPartOf": {"@id": "https://optu.be/#website"}, "inLanguage": ["en", "ko", "es", "pt-BR", "ja", "ru"], "about": {"@type": "WebApplication", "name": "ChillSpace Animation", "url": "https://optu.be/studio"}}]}</script>
 </head>
 <body>
 
@@ -613,7 +613,7 @@ html,body{max-width:100%;overflow-x:hidden}
       <rect x="7" y="7" width="106" height="106" rx="30" fill="none" stroke="url(#cvGrad)" stroke-width="11"/>
       <path d="M47 41 87 60 47 79Z" fill="#F0335B" stroke="#F0335B" stroke-width="10" stroke-linejoin="round"/>
     </svg>
-    <span class="wordmark">OpTube by ChillSpace</span>
+    <span class="wordmark">OpTube</span>
   </div>
   <div class="tools"><a class="studio-link" href="https://optu.be/studio" title="OpTube Animation Studio" aria-label="Open OpTube Animation Studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M8 4.5v15m8-15v15M3.5 9h4.5m8 0h4.5M3.5 15h4.5m8 0h4.5"/></svg><span>Studio</span></a>
     <a class="icon-btn" id="btnSettings" href="settings.html" aria-label="Settings" title="Settings">
@@ -774,9 +774,9 @@ html,body{max-width:100%;overflow-x:hidden}
     <rect class="sq" x="7" y="7" width="106" height="106" rx="30"/>
     <path class="tri" d="M47 41 87 60 47 79Z"/>
   </svg>
-  <div class="splash-word">OpTube by ChillSpace</div>
-  <div class="splash-tag">take it easy</div>
-  <div class="splash-foot">a chillspace app</div>
+  <div class="splash-word">OpTube</div>
+  <div class="splash-tag">Untangle yourself from the net.</div>
+  <div class="splash-foot">The video site designed to be healthy</div>
 </div>
 
 <script>
@@ -1965,7 +1965,7 @@ const ANIMATION_MANIFEST='https://optu.be/animations.xml';
 function stableSeed(s){var h=2166136261;for(var c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return (h>>>0)&0x7fffffff||1;}
 function catalogTime(seconds){seconds=Math.max(0,Math.round(Number(seconds)||0));return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');}
 const AnimationCatalogue=(function(){
- var fallback=[{id:'cat',title:'Lunch Court',src:'https://optu.be/a/cat.txt',duration:180,languages:'en',description:"The devilish cat Biscuit steals their owner's burger. Justice is served, but not in the way the owner wanted.",thumbnail:'',channel:'ChillSpace Animation',seriesId:'lunchcourt',seriesTitle:'Lunch Court',episode:1}];
+ var fallback=[{id:'cat',title:'Lunch Court',src:'https://optu.be/a/cat.txt',duration:180,languages:'en',description:"The devilish cat Biscuit steals their owner's burger. Justice is served, but not in the way the owner wanted.",thumbnail:'',channel:'OpTube Animation',seriesId:'lunchcourt',seriesTitle:'Lunch Court',episode:1}];
  var entries=fallback.slice(),status='loading',pending=null;
  var watchedKey='optube-animation-watched-v1',watchId=/^[A-Za-z0-9_.-]{1,100}$/;
  function storedWatched(){
@@ -2013,7 +2013,7 @@ const AnimationCatalogue=(function(){
    if(!src||!watchId.test(id||'')||ids.has(id))return null;
    var title=field(n,'title-'+CVLANG,'title','name');if(!title)return null;
    var duration=field(n,'duration','seconds','length'),parts=duration.split(':').map(Number),seconds=parts.every(Number.isFinite)?parts.reduce((sum,n)=>sum*60+n,0):0;
-   ids.add(id);return {id:id,title:title.slice(0,250),src:src,duration:Math.max(0,Math.min(86400,seconds)),description:field(n,'description','summary').slice(0,1000),languages:field(n,'languages','language').slice(0,300),thumbnail:safeThumbnail(field(n,'thumbnail','poster','image')),searchTerms:[field(n,'title','name'),field(n,'title-en'),field(n,'title-ko'),field(n,'title-es'),field(n,'title-pt'),field(n,'title-ja'),field(n,'title-ru'),field(n,'tags','keywords')].join(' '),channel:(field(n,'channel','creator','author')||'ChillSpace Animation').slice(0,150),seriesId:seriesId,episode:episode,seriesTitle:''};
+   ids.add(id);return {id:id,title:title.slice(0,250),src:src,duration:Math.max(0,Math.min(86400,seconds)),description:field(n,'description','summary').slice(0,1000),languages:field(n,'languages','language').slice(0,300),thumbnail:safeThumbnail(field(n,'thumbnail','poster','image')),searchTerms:[field(n,'title','name'),field(n,'title-en'),field(n,'title-ko'),field(n,'title-es'),field(n,'title-pt'),field(n,'title-ja'),field(n,'title-ru'),field(n,'tags','keywords')].join(' '),channel:(field(n,'channel','creator','author')||'OpTube Animation').slice(0,150),seriesId:seriesId,episode:episode,seriesTitle:''};
   }
   for(var n of Array.from(d.documentElement.children)){
    if(n.localName==='series'){
@@ -2056,7 +2056,7 @@ const AnimationCatalogue=(function(){
   return 'https://optu.be/ugc#movie-'+match[1];
  }
  function seriesLabel(entry){return entry.seriesId?entry.seriesTitle+' · Episode '+entry.episode:'';}
- function descriptor(entry){var b=stableSeed(entry.id),series=seriesLabel(entry);return {base:b,index:0,title:entry.title,ch:entry.channel,views:'Animation',age:'ChillSpace movie',sub:entry.channel+(series?' · '+series:'')+(entry.languages?' · '+entry.languages:''),dur:entry.duration?catalogTime(entry.duration)+'+':'',kind:'animation',video:{kind:'animation',animationId:entry.id,entry:entry,totalMs:entry.duration*1000},description:entry.description};}
+ function descriptor(entry){var b=stableSeed(entry.id),series=seriesLabel(entry);return {base:b,index:0,title:entry.title,ch:entry.channel,views:'Animation',age:'OpTube movie',sub:entry.channel+(series?' · '+series:'')+(entry.languages?' · '+entry.languages:''),dur:entry.duration?catalogTime(entry.duration)+'+':'',kind:'animation',video:{kind:'animation',animationId:entry.id,entry:entry,totalMs:entry.duration*1000},description:entry.description};}
  return {load:load,parse:parse,resolve:resolve,descriptor:descriptor,seriesLabel:seriesLabel,list:()=>entries.slice(),recommendations:recommendations,markWatched:markWatched,refreshWatched:refreshWatched,watchedKey:watchedKey,state:()=>status};
 })();
 // The embedded UGC player displays its actual elapsed/total playback time and
@@ -2083,7 +2083,7 @@ function catalogueThumbnail(entry){
  if(entry.id==='cat'||/miso|cat\.txt/i.test(entry.title+' '+entry.src)){var template=$('#catThumb');if(template?.content?.firstElementChild)return template.content.firstElementChild.cloneNode(true);}
  var svg=el('svg',{viewBox:'0 0 640 360',role:'img','aria-label':entry.title});var pal=rngFor(stableSeed(entry.id)).pick(PALETTES);
  el('rect',{width:640,height:360,fill:pal.bg},svg);el('circle',{cx:320,cy:160,r:80,fill:pal.c2},svg);el('path',{d:'M300 116 L300 204 L371 160Z',fill:pal.ink},svg);
- var tx=el('text',{x:320,y:285,'text-anchor':'middle','font-size':22,'font-family':'system-ui',fill:pal.ink},svg);tx.textContent='ChillSpace Animation';
+ var tx=el('text',{x:320,y:285,'text-anchor':'middle','font-size':22,'font-family':'system-ui',fill:pal.ink},svg);tx.textContent='OpTube Animation';
  return svg;
 }
 function videoThumbnail(vd,offset){
@@ -4139,7 +4139,7 @@ function makeCatalogueCard(vd){
  var isAnimation=vd.video.kind==='animation',art=document.createElement('article');art.className='post catalog-card'+(isAnimation?' featured-animation':'');
  if(isAnimation)art.dataset.animationId=vd.video.animationId;
  var thumb=document.createElement('button');thumb.type='button';thumb.className='thumb featured-thumb';thumb.setAttribute('aria-label','Watch '+vd.title);thumb.append(videoThumbnail(vd,0));
- var tag=document.createElement('span');tag.className='featured-tag';tag.textContent=isAnimation?'ChillSpace Animation':'Gaming';thumb.append(tag);
+ var tag=document.createElement('span');tag.className='featured-tag';tag.textContent=isAnimation?'OpTube Animation':'Gaming';thumb.append(tag);
  var play=document.createElement('span');play.className='featured-play';play.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l12-7z" fill="currentColor"/></svg>';thumb.append(play);
  if(vd.dur){var dur=document.createElement('span');dur.className='pill pill-dur';dur.textContent=vd.dur;thumb.append(dur);}
  var meta=document.createElement('div');meta.className='meta';var avatar=document.createElement('span');avatar.className='avatar featured-avatar';avatar.textContent=isAnimation?'C':'G';avatar.setAttribute('aria-hidden','true');
