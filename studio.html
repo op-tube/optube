@@ -101,7 +101,7 @@ body[data-theme="light"] .library-footer{color:#64697f}
 <body>
 <header class="topbar"><div class="brand"><div class="logo"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><defs><linearGradient id="studioLogoGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3DDC84"/><stop offset=".28" stop-color="#A9D94E"/><stop offset=".55" stop-color="#F0335B"/><stop offset="1" stop-color="#8E44E2"/></linearGradient></defs><rect x="3" y="3" width="34" height="34" rx="10" stroke="url(#studioLogoGradient)" stroke-width="3"/><path d="M15.5 13.5 29 20 15.5 26.5Z" fill="#F0335B" stroke="#F0335B" stroke-width="2.6" stroke-linejoin="round"/></svg></div><div><h1>OpTube <span>Animation Studio</span></h1><small>Create, animate, share</small></div></div><div class="project"><input id="movieName" aria-label="Movie name" value="Untitled movie"><span id="saveStatus">Saved locally</span></div><div class="top-actions"><button id="themeToggle" class="button neutral theme-toggle" title="Switch to light mode" aria-label="Switch to light mode" aria-pressed="false"><span data-icon="sun"></span><span class="theme-label">Light mode</span></button><span class="vertical-line theme-sep"></span><button class="icon-btn" id="undo" title="Undo (Ctrl+Z)"><span data-icon="undo"></span></button><button class="icon-btn" id="redo" title="Redo"><span data-icon="redo"></span></button><span class="vertical-line"></span><button id="openProject" class="button neutral"><span data-icon="folder"></span> Open XML</button><button id="preview" class="button neutral"><span data-icon="play"></span> Preview</button><button id="languageBtn" class="button neutral" title="Language settings and subtitles"><span data-icon="globe"></span> Language</button><button id="shareBtn" class="button neutral"><span data-icon="share"></span> Share</button><button id="exportBtn" class="button primary"><span data-icon="download"></span> Export</button></div></header>
 <main class="studio">
-<aside class="library pane"><div class="panel-title"><div><h2>Scene library</h2><p>Make it your own.</p></div><button id="newMovie" class="icon-btn" title="New movie"><span data-icon="file"></span></button></div><div class="tabs"><button id="bgTab" class="active"><span data-icon="landscape"></span> Backgrounds</button><button id="objTab"><span data-icon="cube"></span> Objects</button></div><div class="library-content"><div class="lib-intro"><h3 id="libTitle">Background Maker</h3><p id="libDesc">Choose a preset for your first frame.</p></div><div id="searchWrap" class="search"><span data-icon="search"></span><input id="presetSearch" placeholder="Search presets…" aria-label="Search presets"></div><button id="importAsset" class="button neutral full" type="button">Import custom SVG</button><button id="addSolid" class="button neutral full hidden" type="button">Add 3D-style shape</button><button id="createFood" class="button primary full hidden" type="button"><span data-icon="plus"></span> Create food</button><div id="presetGrid" class="preset-grid"></div></div><div id="bgCustomize"><div class="section-label">Customize</div><label class="field">Scene mode<select id="bgSceneMode"><option value="2d">2D (classic)</option><option value="2.5d">2.5D (depth and perspective)</option></select></label><div id="bgDepthSettings" class="hidden"><div class="field-pair"><label class="field">Horizon Y<input type="number" id="bgHorizon" min="70" max="410" step="5" value="226"></label><label class="field">Focal length<input type="number" id="bgFocal" min="600" max="1600" step="50" value="900"></label></div><label class="check-row"><input id="bgDepthFloor" type="checkbox"> Perspective floor overlay</label><p class="form-note">Positive Z is farther away. Lower focal length gives stronger perspective.</p></div><label class="field">Time of day<select id="bgTime"><option value="day">Daylight</option><option value="sunset">Sunset</option><option value="night">Night</option></select></label><div class="color-row"><label>Sky <input type="color" id="skyColor" value="#a9dcf4"></label><label>Ground <input type="color" id="groundColor" value="#7fbd83"></label></div><button class="button primary full" id="applyBg"><span data-icon="check"></span> Create Background</button></div><div class="library-footer"><span data-icon="info"></span><span>Presets are editable vector artwork.</span></div></aside>
+<aside class="library pane"><div class="panel-title"><div><h2>Scene library</h2><p>Make it your own.</p></div><button id="newMovie" class="icon-btn" title="New movie"><span data-icon="file"></span></button></div><div class="tabs"><button id="bgTab" class="active"><span data-icon="landscape"></span> Backgrounds</button><button id="objTab"><span data-icon="cube"></span> Objects</button></div><div class="library-content"><div class="lib-intro"><h3 id="libTitle">Background Maker</h3><p id="libDesc">Choose a preset for your first frame.</p></div><div id="searchWrap" class="search"><span data-icon="search"></span><input id="presetSearch" placeholder="Search presets…" aria-label="Search presets"></div><button id="importAsset" class="button neutral full" type="button">Import custom SVG</button><button id="reuseAsset" class="button neutral full" type="button">Reuse movie artwork</button><button id="addSolid" class="button neutral full hidden" type="button">Add 3D-style shape</button><button id="createFood" class="button primary full hidden" type="button"><span data-icon="plus"></span> Create food</button><div id="presetGrid" class="preset-grid"></div></div><div id="bgCustomize"><div class="section-label">Customize</div><label class="field">Scene mode<select id="bgSceneMode"><option value="2d">2D (classic)</option><option value="2.5d">2.5D (depth and perspective)</option></select></label><div id="bgDepthSettings" class="hidden"><div class="field-pair"><label class="field">Horizon Y<input type="number" id="bgHorizon" min="70" max="410" step="5" value="226"></label><label class="field">Focal length<input type="number" id="bgFocal" min="600" max="1600" step="50" value="900"></label></div><label class="check-row"><input id="bgDepthFloor" type="checkbox"> Perspective floor overlay</label><p class="form-note">Positive Z is farther away. Lower focal length gives stronger perspective.</p></div><label class="field">Time of day<select id="bgTime"><option value="day">Daylight</option><option value="sunset">Sunset</option><option value="night">Night</option></select></label><div class="color-row"><label>Sky <input type="color" id="skyColor" value="#a9dcf4"></label><label>Ground <input type="color" id="groundColor" value="#7fbd83"></label></div><button class="button primary full" id="applyBg"><span data-icon="check"></span> Create Background</button></div><div class="library-footer"><span data-icon="info"></span><span>Presets are editable vector artwork.</span></div></aside>
 <section class="workspace"><div class="workspace-head"><div class="breadcrumb"><span>Movie</span><span data-icon="chevron"></span><b id="frameTitle">Frame 1</b><span class="frame-pill" id="durationPill">3.0s</span></div><div class="workspace-tools"><button class="icon-btn active" id="selectTool" title="Select and move"><span data-icon="cursor"></span></button><button class="icon-btn" id="fitBtn" title="Fit canvas"><span data-icon="maximize"></span></button><select id="zoom" aria-label="Canvas zoom"><option value="1">Fit</option><option value="0.75">75%</option><option value="0.5">50%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></div></div><div class="stage-area" id="stageArea"><div class="stage-wrap" id="stageWrap"><div class="canvas-label"><span><span class="live-dot"></span> STAGE</span><span>960 × 540</span></div><svg id="stage" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" aria-label="Animation stage"></svg><div id="selectionTip" class="canvas-hint" role="status">Choose a background to get started</div></div></div><div class="stage-bottom"><div><button class="button neutral" id="editBg"><span data-icon="landscape"></span> Edit Background</button><button class="button neutral" id="addObj"><span data-icon="plus"></span> Create Objects</button></div><button class="button primary" id="createTransition"><span data-icon="transition"></span> Create Transition</button></div><div id="transitionBanner" class="transition-banner hidden"></div></section>
 <aside class="inspector pane"><div class="panel-title"><div><h2>Inspector</h2><p id="inspectorSub">Frame settings</p></div><span class="panel-icon" data-icon="sliders"></span></div><div id="inspectorBody" class="inspector-body"></div><div class="layers"><div class="section-head"><h3>Layers</h3><button class="icon-btn" id="addLayer" title="Add object"><span data-icon="plus"></span></button></div><div id="layerList"></div></div></aside>
 </main>
@@ -117,8 +117,8 @@ body[data-theme="light"] .library-footer{color:#64697f}
 <h3>1. Output format and required structure (version 1.0)</h3>
 <p>Return a UTF-8 XML document, not HTML, JSON, Markdown or prose. A movie has only four element names: <code>newbg</code>, <code>newobject</code>, <code>transition</code>, <code>zoom</code>. The first <code>newbg</code> is the one document root, is also frame 1's background, and contains every other record as a direct, self-closing child. Close the root with <code>&lt;/newbg&gt;</code>. Do not add a movie, slide, frame, track, SVG or animation wrapper tag. Do not add namespaces, DTDs or external entities. Escape ampersands, double quotes and less-than signs in attributes as <code>&amp;amp;</code>, <code>&amp;quot;</code> and <code>&amp;lt;</code>; preserve Unicode dialogue. Use normal decimal numbers with a dot, seconds rather than milliseconds, lower-case hyphenated preset and animation names, and double-quoted attributes.</p>
 <table><thead><tr><th>Record</th><th>Required attributes</th><th>Optional attributes</th></tr></thead><tbody>
-<tr><th><code>newbg</code></th><td><code>id</code> (unique across movie), <code>preset</code>, <code>frame</code> (positive integer), <code>length</code> (minimum frame duration in seconds)</td><td>First/root only: <code>movie</code> title, <code>schema="OpTube v1"</code>, <code>music="[]"</code>. Every BG: <code>sky</code>, <code>ground</code> hex colors, <code>time="day|sunset|night"</code>, <code>transition="cut"</code> (incoming), <code>duration</code> (transition length), <code>svg</code> or <code>image</code> for custom assets.</td></tr>
-<tr><th><code>newobject</code></th><td><code>id</code>, <code>preset</code>, numeric <code>x</code>, <code>y</code>, <code>frame</code></td><td><code>name</code>, <code>scale="1"</code>, <code>rotation="0"</code> degrees, <code>opacity="1"</code>, <code>facing="right|left"</code>, <code>color</code>, <code>skin</code>, <code>hair</code> hex colors, <code>text</code> (speech-bubble preset), <code>svg</code> (custom SVG). Later records with same ID in another frame represent the same actor. Order objects back to front.</td></tr>
+<tr><th><code>newbg</code></th><td><code>id</code> (unique across movie), <code>preset</code> or <code>asset</code>, <code>frame</code> (positive integer), <code>length</code> (minimum frame duration in seconds)</td><td>First/root only: <code>movie</code> title, <code>schema="OpTube v1"</code>, <code>music="[]"</code>, <code>assets</code> (optional JSON dictionary). Every BG: <code>sky</code>, <code>ground</code> hex colors, <code>time="day|sunset|night"</code>, <code>transition="cut"</code> (incoming), <code>duration</code> (transition length), <code>svg</code> or <code>image</code> for custom assets.</td></tr>
+<tr><th><code>newobject</code></th><td><code>id</code>, <code>preset</code> or <code>asset</code>, numeric <code>x</code>, <code>y</code>, <code>frame</code></td><td><code>name</code>, <code>scale="1"</code>, <code>rotation="0"</code> degrees, <code>opacity="1"</code>, <code>facing="right|left"</code>, <code>color</code>, <code>skin</code>, <code>hair</code> hex colors, <code>text</code> (speech-bubble preset), <code>svg</code> (custom SVG). Later records with same ID in another frame represent the same actor. Order objects back to front.</td></tr>
 <tr><th><code>transition</code></th><td><code>object1</code> (ID present in source frame), <code>animation</code>, <code>frame</code> (source frame number)</td><td><code>object2</code> only for two-object interactions or background changes, <code>duration</code>, <code>delay="0"</code>, <code>ease="linear|ease-in|ease-out|ease-in-out"</code>, <code>loop="true|false"</code> and animation-specific attributes.</td></tr>
 <tr><th><code>zoom</code></th><td><code>frame, scale</code></td><td><code>x, y, delay, duration, ease</code>; scale 1 restores full frame, duration 0 cuts.</td></tr></tbody></table>
 <h3>2. Scene and timeline rules</h3>
@@ -134,6 +134,19 @@ body[data-theme="light"] .library-footer{color:#64697f}
 <li>Object order is back to front in XML. Keep small characters visible: place them beside tables or list them after foreground props; check all frames and animated paths. For realistic furniture use <code>stretchX="1.5" stretchY="0.85"</code> in <code>newobject</code> (independent 0.05–12 multipliers; default 1). Place item anchors on the actual top edge of the stretched table. Do not use stretch to replace uniform scale.</li>
 <li>Camera cues use <code>&lt;zoom frame="4" x="610" y="250" scale="2" delay="1" duration="1.5" ease="ease-in-out" /&gt;</code>. X and Y are the centre in 960×540 world coordinates; scale 1–8. Delay and duration are seconds from frame start; duration 0 cuts instantly. A cue at scale=1 restores the full frame. Multiple cues are processed by delay. Zoom carries into following frames with the same visual background; changed backgrounds reset it automatically. Keep speakers in the visible crop and never crop subtitles (they are drawn after the zoom).</li>
 <li>Use stable character IDs and distinct numeric <code>voiceSlot</code> values per cast member when writing speech. Explicit voice names override automatic selection when available; pitch (0–2) and rate (0.1–10) further distinguish characters. Chrome on Windows may expose too few distinct voices; ensure mouth motion and subtitles clarify speakers. Robot speech animates its display mouth.</li></ul>
+<h3 id="asset-guide">Reusable artwork — compact XML</h3>
+<p>For long movies, declare each recurring character, prop and distinct location once in the root <code>assets</code> attribute. It is a JSON object whose keys are local asset IDs (letters, digits, underscores, dots or hyphens; start with a letter or underscore). Each definition has <code>kind="object"</code> or <code>kind="background"</code> and a valid <code>preset</code>. A <code>newobject</code> or <code>newbg</code> can use <code>asset="your-id"</code> instead of repeating the artwork. This includes the root background itself. All definitions are embedded in the movie, never fetched from the web. Do not put <code>asset</code> inside another asset definition.</p>
+<p>Shared object appearance fields: <code>preset, name, color, skin, hair, svg, svgSide, svgBack, foodConfig, shape3d, noShadow, text, stretchX, stretchY</code>. Background fields: <code>preset, svg, image, sky, ground, time</code>. Use ordinary JSON strings, numbers or booleans. Keep object IDs, frame numbers, coordinates, rotation, scale, opacity, depth, camera settings, durations and transitions in the individual records. Every instance attribute overrides the corresponding shared value. Asset IDs are not object IDs: transitions still target actual instance IDs, and the same actor retains its own ID across frames.</p>
+<p>Use one JSON dictionary only, on the root. Escape the JSON for its XML attribute delimiter: single quotes around the attribute allow JSON's double quotes directly; encode apostrophes as <code>&amp;apos;</code>, ampersands as <code>&amp;amp;</code> and literal less-than as <code>&amp;lt;</code>. JSON string escaping is still required for embedded SVG quotes and newlines. Never repeat an unchanged SVG (including front, side and back views) in every frame. Give distinct locations their own assets; don't reuse an unrelated location simply to save bytes.</p>
+<pre>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;newbg id="bg1" asset="park-set" frame="1" length="4" movie="Reusable artwork" schema="OpTube v1" assets='{"park-set":{"kind":"background","preset":"park"},"lead":{"kind":"object","preset":"human","name":"Alex","color":"#7193a1"}}'&gt;
+  &lt;newobject id="alex" asset="lead" x="250" y="420" frame="1"/&gt;
+  &lt;transition object1="alex" animation="walk" autoMatch="true" duration="4" frame="1"/&gt;
+  &lt;newbg id="bg2" asset="park-set" frame="2" length="3" transition="cut"/&gt;
+  &lt;newobject id="alex" asset="lead" x="550" y="420" frame="2" color="#507fa3"/&gt;
+&lt;/newbg&gt;</pre>
+<p>Studio automatically deduplicates repeated art when exporting XML or sharing. Its Reuse movie artwork button creates a new instance with independent editable properties. Old inline XML and CSAM share links remain readable; to send an XML file to an older player, choose Inline Animation XML. Compact files use the same OpTube v1 schema and 16 MiB XML share limit; the updated player needs no external asset files. URL encoding remains binary CSAM v1 with DEFLATE and Base64URL.</p>
+<p>Imported note data may also be stored in a lossless table inside <code>music</code>: a track's <code>noteFields</code> is an array of ordered property-name arrays, and <code>noteRows</code> contains rows starting with the zero-based field-list index followed by values in that exact order. All other track fields stay intact. Use normal <code>notes</code> objects when writing new movies; Studio compacts them automatically when beneficial. Do not add both forms to a track.</p>
 <h3 id="depth-guide">Optional 2.5D scenes (pure SVG)</h3>
 <p>Opt in per frame with <code>sceneMode="2.5d"</code> on <code>newbg</code>. Omit it or set <code>sceneMode="2d"</code> for classic 2D. Older files and links require no changes. This mode uses lightweight SVG billboard projection and a bounded low-poly painter, not a full 3D renderer.</p>
 <table><thead><tr><th>Record / attribute</th><th>Meaning and limits</th></tr></thead><tbody>
@@ -269,7 +282,7 @@ body[data-theme="light"] .library-footer{color:#64697f}
 <pre id="validateResult" class="validation-output" aria-live="polite">No XML checked yet.</pre>
 <h3>8. Share and embed</h3>
 <p>Export XML for a lossless editable project. The studio's Share button generates two equivalent compressed links: <code>https://optu.be/studio#movie-BASE64URL</code> (editable) and <code>https://optu.be/ugc#movie-BASE64URL</code> (full movie, watch-only). The existing CSAM v1 format is unchanged. Old studio and UGC URLs remain importable through Open a movie link; redirect the old hosts to the new URLs to open old shared links directly. Do not invent the payload: use Share, or encode UTF-8 XML in the CSAM v1 binary envelope: ASCII CSAM, byte version 1, byte encoding 1 (zlib DEFLATE) or 0 (raw UTF-8), unsigned 32-bit big-endian original byte length, unsigned 32-bit big-endian CRC32 of original XML, then compressed/raw XML. Convert to unpadded Base64URL. The player validates length and checksum. To embed, use an iframe with the UGC link as src, allow="autoplay; fullscreen", allowfullscreen and a 16:9 aspect ratio. Browser speech audio may require pressing Play; video downloads do not capture live browser TTS, while HTML preserves it.</p>
-<p><b>Suggested AI prompt:</b> Read https://optu.be/studio and its OpTube Animation XML guide, write an original movie as well-formed UTF-8 XML with only the four allowed record tags, use stable object IDs and explicit frame membership, supply English plus requested translations, and check the example and validation checklist before returning the XML file.</p>
+<p><b>Suggested AI prompt:</b> Read https://optu.be/studio and its OpTube Animation XML guide, write an original movie as well-formed UTF-8 XML with only the four allowed record tags, use stable object IDs and explicit frame membership, define recurring artwork once using the root assets dictionary and refer to it using asset IDs, supply English plus requested translations, and check the example and validation checklist before returning the XML file.</p>
 </section>
 <script id="engineSource">
 const Engine=(()=>{
@@ -1404,11 +1417,154 @@ const split=a=>String(a||'').split('+');
 const has=(a,s)=>split(a).some(n=>s.has(n));
 const pairs=new Set(E.groups.Interactions);
 function attrs(obj){return Object.entries(obj).filter(([k,v])=>v!=null&&typeof v!=='object'&&/^[A-Za-z_][A-Za-z0-9_.:-]*$/.test(k)).map(([k,v])=>' '+k+'="'+E.esc(v).replace(/\r/g,'&#13;').replace(/\n/g,'&#10;').replace(/\t/g,'&#9;')+'"').join('')}
-function toXML(movie){
+// Embedded reusable assets. Keep the four OpTube v1 tags; the optional root
+// assets attribute is an XML-escaped JSON dictionary, just like music.
+// IDs are local to a movie; no network access or recursive definitions.
+const ASSET_FIELDS={
+ background:['preset','svg','image','sky','ground','time'],
+ object:['preset','svg','svgSide','svgBack','foodConfig','name','color','skin','hair','shape3d','noShadow','text','stretchX','stretchY']
+};
+const assetId=id=>typeof id==='string'&&/^[A-Za-z_][A-Za-z0-9_.-]{0,127}$/.test(id)&&!['__proto__','constructor','prototype'].includes(id);
+const validPreset=(kind,p)=>typeof p==='string'&&(kind==='background'?Object.hasOwn(E.bgPresets,p)||['svg','image'].includes(p):Object.hasOwn(E.objPresets,p)||p==='svg');
+const isScalar=v=>typeof v==='string'||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v);
+const visualKey=(kind,a,heavyOnly=false)=>{
+ const fields=ASSET_FIELDS[kind],heavy=fields.some(k=>['svg','svgSide','svgBack','image','foodConfig'].includes(k)&&a[k]!=null&&a[k]!=='');
+ return JSON.stringify([kind,...fields.filter(k=>!heavyOnly||!heavy||['preset','svg','svgSide','svgBack','image','foodConfig'].includes(k)).map(k=>[k,a[k]??null])]);
+};
+function appearance(kind,a){let o={};for(let k of ASSET_FIELDS[kind]||[])if(isScalar(a[k]))o[k]=a[k];return o;}
+function assetTable(input,coerce=false){
+ if(input==null||input==='')return Object.create(null);
+ let obj=typeof input==='string'?(()=>{try{return JSON.parse(input)}catch{throw Error('The root assets attribute must contain a JSON object.')}})():input;
+ if(!obj||typeof obj!=='object'||Array.isArray(obj))throw Error('The root assets attribute must contain a JSON object.');
+ let out=Object.create(null),entries=Object.entries(obj);if(entries.length>50000)throw Error('Too many embedded assets.');
+ for(let [id,a] of entries){
+  if(!assetId(id)||!a||typeof a!=='object'||Array.isArray(a)||!ASSET_FIELDS[a.kind]||!Object.hasOwn(ASSET_FIELDS,a.kind))throw Error('Invalid asset definition: '+id+'. Use kind="object" or "background".');
+  let kind=a.kind,b={kind};
+  for(let [k,v] of Object.entries(a)){if(k==='kind')continue;if(!ASSET_FIELDS[kind].includes(k)||!isScalar(v))throw Error('Asset '+id+' has an invalid appearance field: '+k+'.');b[k]=coerce?String(v):v;}
+  if(!validPreset(kind,b.preset))throw Error('Asset '+id+' needs a valid '+kind+' preset.');
+  out[id]=b;
+ }
+ return out;
+}
+function resolveAsset(kind,record,table){
+ if(!Object.hasOwn(record,'asset'))return {...record};
+ let id=record.asset,def=table[id];if(!assetId(id)||!def)throw Error('Unknown '+kind+' asset: '+String(id)+'.');
+ if(def.kind!==kind)throw Error('Asset '+id+' is a '+def.kind+', not a '+kind+'.');
+ const {kind:_,...look}=def,{asset:__,...instance}=record;
+ return {...look,...instance}; // Instance attributes override the shared appearance.
+}
+// Group identical large artwork even when an instance has a different name,
+// colour or stretch. Keep per-instance differences outside the asset table.
+function dedupeRecords(records,existing={},xml=true){
+ let table=assetTable(existing,xml),groups=new Map(),byKey=new Map(),used=new Set();
+ for(let [id,def] of Object.entries(table)){let k=visualKey(def.kind,def,true);if(!byKey.has(k))byKey.set(k,[]);byKey.get(k).push(id);}
+ for(let r of records){
+  const kind=r.kind;if(!kind)continue;
+  r.a=resolveAsset(kind,r.a,table);
+  if(!validPreset(kind,r.a.preset))continue;
+  let k=visualKey(kind,r.a,true);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);
+ }
+ let next=1,makeId=()=>{while(Object.hasOwn(table,'a'+next))next++;return 'a'+next++;},equal=(a,b)=>xml?String(a)===String(b):Object.is(a,b);
+ for(let [key,group] of groups){
+  let kind=group[0].kind,common=appearance(kind,group[0].a);
+  for(let k of Object.keys(common))if(group.some(r=>!Object.hasOwn(r.a,k)||!equal(r.a[k],common[k])))delete common[k];
+  let id='',def;
+  // Preserve authored asset IDs (and unused definitions) in the edit library.
+  // A changed instance never mutates the shared definition.
+  for(let candidate of byKey.get(key)||[]){
+   let d=table[candidate];if(Object.keys(d).filter(k=>k!=='kind').every(k=>group.every(r=>Object.hasOwn(r.a,k)))){id=candidate;def=d;break;}
+  }
+  if(!def){
+   if(group.length<2||!common.preset)continue;
+   let nextId=makeId(),d={kind,...common};
+   // Do not make a dictionary entry if the inline spelling is smaller.
+   let old=attrs(common).length*group.length,newSize=attrs({asset:nextId}).length*group.length+E.esc(JSON.stringify({[nextId]:d})).length+16;
+   if(old<=newSize)continue;
+   id=nextId;def=d;table[id]=def;
+  }
+  for(let r of group){let a={...r.a};for(let [k,v] of Object.entries(def))if(k!=='kind'&&Object.hasOwn(a,k)&&equal(a[k],v))delete a[k];r.a={...a,asset:id};used.add(id);}
+ }
+ return {table,used:used.size};
+}
+function packMusic(music){
+ return (music||[]).map(track=>{
+  // Optional exact note-table encoding. Only reshapes existing JSON events:
+  // all values, extra fields, event order and original source XML are retained.
+  if(!track||!Array.isArray(track.notes)||track.notes.length<24||Object.hasOwn(track,'noteFields')||Object.hasOwn(track,'noteRows')||track.notes.some(n=>!n||typeof n!=='object'||Array.isArray(n)||Object.values(n).some(v=>v===undefined||typeof v==='function'||typeof v==='symbol')))return track;
+  let layouts=[],rows=[],seen=new Map();
+  for(let n of track.notes){let keys=Object.keys(n),key=JSON.stringify(keys);if(!seen.has(key)){seen.set(key,layouts.length);layouts.push(keys);}rows.push([seen.get(key),...keys.map(k=>n[k])]);}
+  let {notes,...meta}=track,packed={...meta,noteFields:layouts,noteRows:rows};
+  return JSON.stringify(packed).length<JSON.stringify(track).length?packed:track;
+ });
+}
+function unpackMusic(music){
+ if(!Array.isArray(music))throw Error('music must be a JSON array.');
+ return music.map(t=>{
+  if(!t||typeof t!=='object'||Array.isArray(t))return t;
+  if(Array.isArray(t.notes))return t;
+  if(!Object.hasOwn(t,'noteRows')&&!Object.hasOwn(t,'noteFields'))return t;
+  let {noteRows:rows,noteFields:fields,...meta}=t;
+  if(!Array.isArray(rows)||!Array.isArray(fields)||fields.length>4096||rows.length>1000000||fields.some(f=>!Array.isArray(f)||f.length>128||f.some(k=>typeof k!=='string')||new Set(f).size!==f.length))throw Error('Invalid compact music note table.');
+  let notes=rows.map(r=>{if(!Array.isArray(r)||!Number.isInteger(r[0])||r[0]<0||r[0]>=fields.length||r.length!==fields[r[0]].length+1)throw Error('Invalid compact music note row.');return Object.fromEntries(fields[r[0]].map((k,i)=>[k,r[i+1]]));});
+  return {...meta,notes};
+ });
+}
+function recordList(movie){
+ let records=[];
+ movie.frames.forEach((f,i)=>{
+  let a={...f.bg,frame:i+1,length:f.duration};delete a.assets;records.push({tag:'newbg',kind:'background',a});
+  for(let o of f.objects||[])records.push({tag:'newobject',kind:'object',a:{...o,frame:i+1}});
+  for(let t of f.transitions||[])records.push({tag:'transition',a:{...E.resolveAutoMotion(f,movie.frames[i+1],t),frame:i+1}});
+  for(let z of f.zooms||[])records.push({tag:'zoom',a:{...z,frame:i+1}});
+ });return records;
+}
+function writeRecords(records,existing={},compact=true){
+ let dict;
+ if(compact){let result=dedupeRecords(records,existing,true);dict=result.table;}
+ else for(let r of records)if(r.kind)r.a=resolveAsset(r.kind,r.a,existing);
+ if(compact&&Object.keys(dict).length)records[0].a.assets=JSON.stringify(dict);else delete records[0].a.assets;
+ let lines=['<?xml version="1.0" encoding="UTF-8"?>','<newbg'+attrs(records[0].a)+'>'];
+ for(let r of records.slice(1))lines.push('  <'+r.tag+attrs(r.a)+' />');
+ lines.push('</newbg>');return lines.join('\n');
+}
+// The Studio can make lossless compact local autosaves too. The editor uses
+// resolved, independent records so changing one object never mutates others.
+function packProject(movie){
+ let records=[],frames=movie.frames.map(f=>{let g={...f,bg:{...f.bg},objects:(f.objects||[]).map(o=>({...o}))};records.push({kind:'background',a:g.bg,set:a=>g.bg=a});g.objects.forEach((o,i)=>records.push({kind:'object',a:o,set:a=>g.objects[i]=a}));return g;});
+ let {table}=dedupeRecords(records,movie.assetLibrary||{},false);records.forEach(r=>r.set(r.a));
+ return {...movie,frames,music:packMusic(movie.music),assetLibrary:table,assetFormat:1};
+}
+function unpackProject(saved){
+ if(saved?.assetFormat!==1)return saved;
+ let {assetFormat:_,assetLibrary,...movie}=saved,table=assetTable(assetLibrary,false);
+ return {...movie,assetLibrary:table,music:unpackMusic(movie.music||[]),frames:movie.frames.map(f=>({...f,bg:resolveAsset('background',f.bg,table),objects:(f.objects||[]).map(o=>resolveAsset('object',o,table))}))};
+}
+function projectAssets(movie,kind){
+ let out=[],seen=new Set(),add=(a,label,source)=>{
+  if(!a?.preset)return;let look=appearance(kind,a),k=visualKey(kind,look);
+  if(seen.has(k))return;seen.add(k);out.push({look,label:String(label||look.name||E.title(look.preset)),source});
+ };
+ for(let [id,def] of Object.entries(movie.assetLibrary||{}))if(def.kind===kind)add(def,def.name||id,'Saved asset');
+ movie.frames.forEach((f,i)=>{if(kind==='background')add(f.bg,f.bg.scene||E.title(f.bg.preset),'Frame '+(i+1));else for(let o of f.objects||[])add(o,o.name,'Frame '+(i+1));});
+ return out;
+}
+
+function toXML(movie,{compact=true}={}){
  if(!movie?.frames?.length)throw Error('The movie has no frames.');
- let frames=movie.frames,f=frames[0],root={...f.bg,frame:1,length:f.duration,movie:movie.name,schema:'OpTube v1',music:JSON.stringify(movie.music||[])};
- let lines=['<?xml version="1.0" encoding="UTF-8"?>','<newbg'+attrs(root)+'>'];
- frames.forEach((f,i)=>{if(i)lines.push('  <newbg'+attrs({...f.bg,frame:i+1,length:f.duration})+' />');for(let o of f.objects||[])lines.push('  <newobject'+attrs({...o,frame:i+1})+' />');for(let t of f.transitions||[])lines.push('  <transition'+attrs({...E.resolveAutoMotion(f,frames[i+1],t),frame:i+1})+' />');for(let z of f.zooms||[])lines.push('  <zoom'+attrs({...z,frame:i+1})+' />')});lines.push('</newbg>');return lines.join('\n')
+ let records=recordList(movie),root=records[0].a;
+ Object.assign(root,{movie:movie.name,schema:'OpTube v1',music:JSON.stringify(compact?packMusic(movie.music):movie.music||[])});
+ return writeRecords(records,movie.assetLibrary||{},compact);
+}
+// Compact a valid source document directly, without normalizing poses or
+// changing its authored attributes. Useful for updating existing XML files.
+function compactXML(xml){
+ if(typeof xml!=='string'||/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml))throw Error('Invalid movie XML.');
+ let doc=new DOMParser().parseFromString(xml,'application/xml'),root=doc.documentElement;
+ if(doc.querySelector('parsererror')||root?.tagName!=='newbg'||root.namespaceURI)throw Error('Use a well-formed OpTube XML document.');
+ let records=[root,...root.children].map(n=>({tag:n.tagName,kind:n.tagName==='newbg'?'background':n.tagName==='newobject'?'object':null,a:Object.fromEntries([...n.attributes].map(x=>[x.name,x.value]))}));
+ let existing=assetTable(root.getAttribute('assets'),true);delete records[0].a.assets;
+ if(records[0].a.music!=null){let m=unpackMusic(JSON.parse(records[0].a.music));records[0].a.music=JSON.stringify(packMusic(m));}
+ return writeRecords(records,existing,true);
 }
 function normalize(project){
  for(let i=0;i<project.frames.length-1;i++){
@@ -1433,9 +1589,10 @@ function parseXML(xml){
  if(doc.querySelector('parsererror'))throw Error('This movie contains invalid XML.');
  let nodes=[...doc.querySelectorAll('newbg,newobject,transition,zoom')];
  if(!nodes.length)throw Error('No OpTube XML records were found.');
- const root=nodes.find(n=>n.tagName==='newbg'),name=root?.getAttribute('movie')||'Imported movie';
- let music=[];
- try{let m=JSON.parse(root?.getAttribute('music')||'[]');if(Array.isArray(m))music=m.filter(t=>t&&typeof t==='object'&&Array.isArray(t.notes))}catch{}
+ const root=nodes.find(n=>n.tagName==='newbg'),name=root?.getAttribute('movie')||'Imported movie',library=assetTable(root?.getAttribute('assets'),true);
+ let music=[],rawMusic;
+ try{rawMusic=JSON.parse(root?.getAttribute('music')||'[]')}catch{rawMusic=[];}
+ if(Array.isArray(rawMusic))music=unpackMusic(rawMusic).filter(t=>t&&typeof t==='object'&&Array.isArray(t.notes));
  let frames=[],current=-1;
  function ensure(i){while(frames.length<=i){let prev=frames[frames.length-1];frames.push({id:E.uid('frame'),duration:3,bg:prev?{...E.clone(prev.bg),id:E.uid('bg'),transition:'cut'}:E.defaultBg('studio'),objects:[],transitions:[],zooms:[]})}return frames[i]}
  for(let node of nodes){
@@ -1443,13 +1600,14 @@ function parseXML(xml){
   let i=node.hasAttribute('frame')?Math.max(0,Math.floor(E.num(a.frame,1))-1):tag==='newbg'?current+1:Math.max(0,current);
   if(i>10000)throw Error('The movie has too many frames.');
   let f=ensure(i);current=i;delete a.frame;
-  if(tag==='newbg'){let {length,movie:_,music:__,schema,...bg}=a;f.bg={...E.defaultBg(E.bgPresets[bg.preset]?bg.preset:'studio'),...bg};f.duration=Math.max(.05,E.num(length,3))}
+  if(tag==='newbg'||tag==='newobject')a=resolveAsset(tag==='newbg'?'background':'object',a,library);
+  if(tag==='newbg'){let {length,movie:_,music:__,schema,assets,...bg}=a;f.bg={...E.defaultBg(E.bgPresets[bg.preset]?bg.preset:'studio'),...bg};f.duration=Math.max(.05,E.num(length,3))}
   else if(tag==='newobject'){let o={...E.defaultObject(a.preset||'box'),...a};for(let k of ['x','y','scale','rotation','opacity','stretchX','stretchY'])o[k]=E.num(o[k],['scale','opacity','stretchX','stretchY'].includes(k)?1:0);for(let k of ['z','rotationY','rotationX'])if(a[k]!=null)o[k]=E.num(a[k]);f.objects.push(o)}
   else if(tag==='zoom'){f.zooms.push(a)}
   else {a.animation=String(a.animation||'fade').split('+').map(x=>E.allNames.has(x)?x:'fade').join('+');f.transitions.push(a)}
  }
  for(let f of frames){for(let t of f.transitions){if(t.object1===f.bg.id&&t.object2){let n=frames.find(z=>z.bg.id===t.object2);if(n)n.bg.transition=t.animation}}}
- return normalize({name,frames,music,pending:false});
+ return normalize({name,frames,music,pending:false,...(Object.keys(library).length?{assetLibrary:library}:{})});
 }
 // Strict authoring validator. Legacy import remains compatible with unwrapped XML snippets.
 function validateXML(xml){
@@ -1458,13 +1616,23 @@ function validateXML(xml){
  if(/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml))return {valid:false,errors:['DOCTYPE and ENTITY are not allowed.'],warnings};
  const doc=new DOMParser().parseFromString(xml,'application/xml'),root=doc.documentElement;
  if(doc.querySelector('parsererror')||root?.tagName!=='newbg'||root.namespaceURI)return {valid:false,errors:['Use well-formed XML with one un-namespaced <newbg> root.'],warnings};
- let frames=new Map(),records=[root,...root.children],seenBgIds=new Set();
+ let frames=new Map(),records=[root,...root.children],seenBgIds=new Set(),library;
+ try{library=assetTable(root.getAttribute('assets'),true);}catch(e){return {valid:false,errors:[e.message],warnings};}
+ // Validate definitions themselves, even if not yet used in a frame.
+ for(let [id,a] of Object.entries(library)){
+  if(a.preset==='svg')try{E.validateSVG(a.svg)}catch(e){add(null,'Asset '+id+': '+e.message);}
+  if(a.kind==='background'&&a.preset==='image'&&!E.safeBackgroundImage(a.image))add(null,'Asset '+id+': invalid embedded raster image.');
+  for(let k of ['svgSide','svgBack'])if(a[k])try{E.validateSVG(a[k])}catch(e){add(null,'Asset '+id+' '+k+': '+e.message);}
+ }
  let validId=v=>!!v&&/^[A-Za-z_][A-Za-z0-9_.-]*$/.test(v);
  let finite=v=>v!==null&&v!==''&&Number.isFinite(Number(v)),positive=v=>finite(v)&&+v>0;
  for(let n of records){
   let tag=n.tagName,a=Object.fromEntries([...n.attributes].map(x=>[x.name,x.value])),i=Number(a.frame);
   if(!['newbg','newobject','transition','zoom'].includes(tag)||n.namespaceURI){add(null,'Only newbg, newobject, transition and zoom elements are supported.');continue;}
   if(n!==root&&n.children.length){add(i,tag+' must be self-closing (no child elements).');continue;}
+  if(n!==root&&Object.hasOwn(a,'assets')){add(i,'Only the root may define assets.');continue;}
+  if(tag==='newbg'||tag==='newobject'){try{a=resolveAsset(tag==='newbg'?'background':'object',a,library);}catch(e){add(i,e.message);continue;}}
+  else if(Object.hasOwn(a,'asset')){add(i,'Only backgrounds and objects may reference assets.');continue;}
   if(!Number.isInteger(i)||i<1||i>10001){add(null,'Every record needs an integer frame from 1 to 10001.');continue;}
   if(n===root&&i!==1)add(i,'The root must be frame 1.');
   if(!frames.has(i))frames.set(i,{bg:null,objects:new Map(),transitions:[],zooms:[]});
@@ -1528,7 +1696,7 @@ function validateXML(xml){
   }
  }
  if(!root.getAttribute('movie'))warnings.push('Add a movie name to the root record.');
- if(root.hasAttribute('music'))try{if(!Array.isArray(JSON.parse(root.getAttribute('music'))))throw Error()}catch{add(1,'music must be a JSON array stored as an escaped XML attribute.')}
+ if(root.hasAttribute('music'))try{unpackMusic(JSON.parse(root.getAttribute('music')))}catch(e){add(1,e.message||'music must be a JSON array stored as an escaped XML attribute.')}
  if(!errors.length)try{parseXML(xml)}catch(e){add(null,e.message)}
  return {valid:!errors.length,errors,warnings,frames:max};
 }
@@ -1587,7 +1755,7 @@ async function links(movie){
 }
 async function open(input){return parseXML(await decodeXML(input))}
 function hasAudio(movie){return (movie.music||[]).some(t=>t.notes?.length)||movie.frames.some(f=>(f.transitions||[]).some(t=>split(t.animation).some(x=>['talk','sing','talk-to'].includes(x))))}
-return {EDIT_URL,WATCH_URL,toXML,parseXML,normalize,encodeXML,decodeXML,extractPayload,links,open,hasAudio,validateXML,MAX_BYTES};
+return {EDIT_URL,WATCH_URL,toXML,compactXML,parseXML,normalize,encodeXML,decodeXML,extractPayload,links,open,hasAudio,validateXML,packProject,unpackProject,projectAssets,MAX_BYTES};
 })();
 
 </script><script>
@@ -1756,10 +1924,10 @@ function setTheme(theme,persist=true){
 }
 function blankMovie(){return {name:'Untitled movie',frames:[{id:E.uid('frame'),duration:3,bg:E.defaultBg('house'),objects:[],transitions:[]}],music:[],pending:true}}
 let movie=blankMovie(),index=0,selected=null,library='bg',draft=clone(movie.frames[0].bg),editingBg=true,undo=[],redo=[],link=null,playing=false,speechState={},lastToast=0,drag=null,exporting=false;
-try{const saved=JSON.parse(localStorage.getItem('chillspace-animation-v1'));if(saved?.frames?.length){movie=saved;movie.music??=[];draft=clone(movie.frames[0].bg);editingBg=!!movie.pending;}}catch{}
+try{const saved=JSON.parse(localStorage.getItem('chillspace-animation-v1'));if(saved?.frames?.length){movie=MovieFormat.unpackProject(saved);movie.music??=[];draft=clone(movie.frames[0].bg);editingBg=!!movie.pending;}}catch{}
 const frame=()=>movie.frames[index],currentObject=()=>frame()?.objects.find(o=>o.id===selected),currentTransition=()=>frame()?.transitions||[];
 function notice(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(lastToast);lastToast=setTimeout(()=>$('toast').classList.remove('show'),3300)}
-function save(){try{localStorage.setItem('chillspace-animation-v1',JSON.stringify(movie));$('saveStatus').textContent='Saved locally'}catch{$('saveStatus').textContent='Storage full · export XML'}$('undo').disabled=!undo.length;$('redo').disabled=!redo.length}
+function save(){try{localStorage.setItem('chillspace-animation-v1',JSON.stringify(MovieFormat.packProject(movie)));$('saveStatus').textContent='Saved locally'}catch{$('saveStatus').textContent='Storage full · export XML'}$('undo').disabled=!undo.length;$('redo').disabled=!redo.length}
 function snapshot(){undo.push(clone(movie));if(undo.length>70)undo.shift();redo=[]}
 function commit(fn,opts={}){if(playing)stop();snapshot();fn();save();if(!opts.noRender)renderAll()}
 function undoAction(){if(!undo.length)return;stop();redo.push(clone(movie));movie=undo.pop();index=Math.min(index,movie.frames.length-1);selected=null;draft=clone(frame().bg);editingBg=false;save();renderAll()}
@@ -1767,7 +1935,7 @@ function redoAction(){if(!redo.length)return;stop();undo.push(clone(movie));movi
 function setIndex(i,keepLink=false){if(playing)stop();if(link?.step===2&&keepLink&&i!==link.sourceIndex){notice('Select the second object in the source frame.');return}index=E.clamp(i,0,movie.frames.length-1);selected=null;draft=clone(frame().bg);editingBg=!!movie.pending;if(!keepLink)link=null;renderAll();requestAnimationFrame(()=>$('frameList').querySelector('.frame-item.active')?.scrollIntoView({block:'nearest',inline:'nearest'}))}
 function setLibrary(tab,edit=false){library=tab;if(tab==='bg'){editingBg=edit||movie.pending;draft=clone(frame().bg)}else editingBg=false;$('presetSearch').value='';renderLibrary();renderStage()}
 function renderLibrary(){const bg=library==='bg';$('bgTab').classList.toggle('active',bg);$('objTab').classList.toggle('active',!bg);$('libTitle').textContent=bg?(movie.pending?'Background Maker':'Background Maker'):'Object Maker';$('libDesc').textContent=bg?(movie.pending?'Choose a preset for your first frame.':'Choose and customize a scene preset.'):'Click a preset to add it to this frame.';$('bgCustomize').classList.toggle('hidden',!bg);let query=$('presetSearch').value.toLowerCase();$('presetGrid').innerHTML=Object.entries(bg?E.bgPresets:E.objPresets).filter(([p,d])=>d.name.toLowerCase().includes(query)||p.includes(query)).map(([p,d])=>{let active=bg&&draft.preset===p;return '<button class="preset '+(!bg?'obj ':'')+(active?'active':'')+'" data-preset="'+p+'" title="'+esc(d.name)+'">'+(bg?'<svg viewBox="0 0 960 540">'+E.background({...E.defaultBg(p),time:draft.time})+'</svg>':'<svg viewBox="-100 -205 200 218">'+E.objectArt(E.defaultObject(p))+'</svg>')+'<span class="name">'+esc(d.name)+'</span>'+(active?'<span class="selected-check">✓</span>':'')+'</button>'}).join('')||'<p class="empty-text">No matching presets.</p>';
-$('addSolid').classList.toggle('hidden',bg||!E.depthMode(frame().bg));$('createFood').classList.toggle('hidden',bg);$('importAsset').textContent=bg?'Import background (SVG or image)':'Import custom SVG object';
+$('addSolid').classList.toggle('hidden',bg||!E.depthMode(frame().bg));$('createFood').classList.toggle('hidden',bg);$('importAsset').textContent=bg?'Import background (SVG or image)':'Import custom SVG object';$('reuseAsset').textContent=bg?'Reuse movie background':'Reuse movie object';
  if(bg&&['svg','image'].includes(draft.preset))$('presetGrid').insertAdjacentHTML('afterbegin','<button type="button" class="preset active" id="customBgTile"><svg viewBox="0 0 960 540">'+E.background(draft)+'</svg><span class="name">Custom background</span><span class="selected-check">✓</span></button>');
  if($('customBgTile'))$('customBgTile').onclick=()=>customAssetDialog(true);
  if(bg){$('bgSceneMode').value=E.depthMode(draft)?'2.5d':'2d';$('bgDepthSettings').classList.toggle('hidden',!E.depthMode(draft));$('bgHorizon').value=E.clamp(E.num(draft.horizon,226),70,410);$('bgFocal').value=E.clamp(E.num(draft.focalLength,900),600,1600);$('bgDepthFloor').checked=draft.depthFloor===true||draft.depthFloor==='true';$('bgTime').value=draft.time||'day';$('skyColor').value=E.color(draft.sky,E.bgPresets[draft.preset]?.sky||'#a7d8ef').slice(0,7);$('groundColor').value=E.color(draft.ground,E.bgPresets[draft.preset]?.ground||'#87bb8a').slice(0,7);$('applyBg').innerHTML=icon('check')+(movie.pending?' Create Background':' Apply Background');}
@@ -1851,6 +2019,21 @@ function customAssetDialog(backgroundMode=false,replaceId=null){
   if(backgroundMode){draft={...draft,preset:raw?'svg':'image'};delete draft.svg;delete draft.image;if(raw)draft.svg=raw;else draft.image=image;editingBg=true;selected=null;closeModal();applyBackground();}
   else {commit(()=>{if(movie.pending&&editingBg)frame().bg={...draft,id:frame().bg.id};movie.pending=false;editingBg=false;if(replaceId&&old){old.svg=raw;old.preset='svg';delete old.foodConfig;selected=old.id;}else {let o={...E.defaultObject('svg'),name:'Custom SVG',svg:raw};frame().objects.push(o);selected=o.id;}});closeModal();notice('Custom object added · rigged parts animate automatically.')}
  };refresh();
+}
+function reuseAssetDialog(){
+ const bg=library==='bg',items=MovieFormat.projectAssets(movie,bg?'background':'object');
+ if(!items.length){modal('Reuse movie artwork','No saved artwork of this type yet.','<p class="form-note">Create or import artwork first. You can then reuse it in any frame.</p>','<button class="button neutral" id="closeReuse">Close</button>');$('closeReuse').onclick=closeModal;return;}
+ modal(bg?'Reuse a background':'Reuse an object','Choose artwork from this movie. The new instance is independently editable; repeated artwork is stored just once in compact XML.',
+ '<label class="field">Find artwork<input id="reuseSearch" type="search" placeholder="Search names and presets"></label><label class="field">Artwork<select id="reuseChoice"></select></label><div class="asset-preview"><svg id="reusePreview" viewBox="'+(bg?'0 0 960 540':'-100 -205 200 218')+'"></svg></div><p id="reuseInfo" class="form-note"></p>',
+ '<button class="button neutral" id="cancelReuse">Cancel</button><button class="button primary" id="applyReuse">Use artwork</button>');
+ function refresh(){let item=items[Number($('reuseChoice').value)];if(!$('reuseChoice').value||!item){$('reusePreview').innerHTML='';$('reuseInfo').textContent='No matching artwork.';$('applyReuse').disabled=true;return;}
+  let a=item.look;$('reusePreview').innerHTML=bg?E.background(a):E.objectArt({...E.defaultObject(a.preset),...a});$('reuseInfo').textContent=item.source+' · '+E.title(a.preset);$('applyReuse').disabled=false;}
+ function filter(){let q=$('reuseSearch').value.trim().toLowerCase(),matches=items.map((item,i)=>({item,i})).filter(({item})=>(item.label+' '+item.look.preset+' '+item.source).toLowerCase().includes(q));$('reuseChoice').innerHTML=matches.map(({item,i})=>'<option value="'+i+'">'+esc(item.label+' · '+item.source)+'</option>').join('');if(matches.length)$('reuseChoice').value=String(matches[0].i);refresh();}
+ $('reuseSearch').oninput=filter;$('reuseChoice').onchange=refresh;$('cancelReuse').onclick=closeModal;
+ $('applyReuse').onclick=()=>{let item=items[Number($('reuseChoice').value)];if(!$('reuseChoice').value||!item)return;let a={...item.look};closeModal();
+  if(bg){let defaults=E.defaultBg(a.preset);draft={...draft,preset:a.preset,sky:defaults.sky,ground:defaults.ground,time:defaults.time,...a};for(let k of ['svg','image'])if(!Object.hasOwn(a,k))delete draft[k];delete draft.scene;editingBg=true;selected=null;applyBackground();}
+  else {commit(()=>{if(movie.pending&&editingBg)frame().bg={...draft,id:frame().bg.id};movie.pending=false;editingBg=false;let o={...E.defaultObject(a.preset,480+(frame().objects.length%5-2)*50,418-(frame().objects.length%3)*20),...a};frame().objects.push(o);selected=o.id;});notice('Reused artwork · drag to position');}
+ };filter();
 }
 function directionalViewsDialog(o){
  modal('Directional SVG views','The main SVG is the front. Draw the side facing right with one visible eye, and the rear with no eyes or mouth. Label eyes, mouth and other forward-facing details with data-cs-part. All artwork is embedded and sanitized.',
@@ -2163,7 +2346,7 @@ async function shareDialog(){
   if(request!==shareRequest||!$('dialog').open||!$('shareStatus'))return;
   let row=(id,title,desc,url,ic)=>'<div class="share-option"><div class="section-head"><div class="share-kind"><span class="share-icon">'+icon(ic)+'</span><div><b>'+title+'</b><small>'+desc+'</small></div></div></div><textarea class="share-url" readonly id="share-'+id+'" spellcheck="false" aria-label="'+title+' URL" rows="3">'+esc(url)+'</textarea><div class="modal-actions"><button class="button primary" data-copy-link="'+id+'">'+icon('duplicate')+' Copy link</button><a class="button neutral" href="'+esc(url)+'" target="_blank" rel="noopener">Open link</a></div></div>';
   let caution=l.edit.length>16000?'<p class="export-note"><b>Long link:</b> some messaging apps may truncate it. Export XML instead if sharing fails.</p>':'';
-  modal('Share movie','The entire movie is encoded in each link; nothing is uploaded to a server.',
+  modal('Share movie','The movie is compacted automatically and encoded entirely in each link; nothing is uploaded to a server.',
    row('edit','OpTube Animation Studio','Watch, then edit a copy',l.edit,'film')+row('watch','OpTube UGC','Fullscreen watch-only player',l.watch,'play')+'<label class="field">Embed in your website<textarea id="embedCode" class="share-url" rows="3" readonly>'+esc('<iframe src="'+l.watch+'" title="'+esc(movie.name)+'" allow="autoplay; fullscreen" allowfullscreen loading="lazy" style="width:100%;aspect-ratio:16/9;border:0"></iframe>')+'</textarea></label><button class="button neutral" id="copyEmbed">'+icon('duplicate')+' Copy embed code</button>'+caution+'<p class="form-note">'+l.payload.length.toLocaleString()+' characters of movie data. Anyone with the link can open it.</p><button class="text-button" id="openShareInput">Open a shared movie link</button>',
    '<button class="button neutral" id="closeShare">Done</button>');
   $('closeShare').onclick=closeModal;$('openShareInput').onclick=openSharedInput;$('copyEmbed').onclick=()=>copyShareLink($('embedCode').value,$('embedCode'));
@@ -2215,12 +2398,12 @@ async function exportVideo(format){
  }catch(e){if(!controller.signal.aborted){closeModal();notice(e.message+' Try another video format or HTML.')}}finally{dialog.removeEventListener('cancel',abort);exporting=false}
 }
 function exportDialog(){let h='<div class="export-note"><b>XML is recommended.</b> OpTube v1 XML preserves editable objects, transitions, custom settings, music and TTS-driven mouth sync. Other formats are playback exports.</div><div class="choice-list">'+[
-['xml','code','OpTube Animation XML','Editable · OpTube v1','Recommended'],['vp9','video','WebM (VP9 preferred)','Music + dialogue subtitles · browser encoder',''],['mp4','video','MP4','Music + dialogue subtitles · browser encoder',''],['svg','landscape','SVG with SMIL','Animated vector artwork + dialogue subtitles · no audio',''],['html','globe','HTML for iframe','Standalone player with automatic dialogue timing and music','']
+['xml','code','OpTube Animation XML','Editable · compact reusable artwork','Recommended'],['xml-inline','code','Inline Animation XML','Editable · for older players',''],['vp9','video','WebM (VP9 preferred)','Music + dialogue subtitles · browser encoder',''],['mp4','video','MP4','Music + dialogue subtitles · browser encoder',''],['svg','landscape','SVG with SMIL','Animated vector artwork + dialogue subtitles · no audio',''],['html','globe','HTML for iframe','Standalone player with automatic dialogue timing and music','']
 ].map(([id,ic,ttl,desc,b])=>'<button class="choice" data-export="'+id+'">'+icon(ic)+'<div><b>'+ttl+'</b><small>'+desc+'</small></div>'+(b?'<span class="label-tag">'+b+'</span>':icon('download'))+'</button>').join('')+'</div>';
-modal('Export movie','Choose a format for your animation.',h,'<button class="button neutral" id="closeExport">Cancel</button>');$('closeExport').onclick=closeModal;document.querySelectorAll('[data-export]').forEach(el=>el.onclick=async()=>{let f=el.dataset.export;if(f==='xml'){download(exportXML(),'application/xml','xml');closeModal();notice('Editable XML exported')}else if(f==='svg'){download(exportSMIL(),'image/svg+xml','svg');closeModal();notice('Animated SVG exported')}else if(f==='html'){try{await exportHTML();closeModal();notice('HTML player exported')}catch(e){notice('Unable to export HTML: '+e.message)}}else exportVideo(f)})}
-function schemaDialog(){modal('OpTube Animation XML','OpTube v1: four XML record tags for editable projects.','<p class="form-note">The first <code>&lt;newbg&gt;</code> is the XML document root and stores movie metadata. Every following record is a self-closing <code>newbg</code>, <code>newobject</code> <code>transition</code> or <code>zoom</code>. Frame numbers are one-based; length is frame time in seconds. Unknown attributes are retained. Speech can include translations using attributes such as <code>text-ko</code> or <code>text-es</code>; <code>text</code> is the default English fallback.</p><pre>'+esc('<?xml version="1.0" encoding="UTF-8"?>\n<newbg id="bg1" preset="house" frame="1" length="3">\n  <newobject id="person1" preset="human" x="120" y="380" frame="1" />\n  <transition object1="person1" animation="walk+talk" startx="120" starty="380" endx="600" endy="380" text="Nice day!" voice="en-GB" mouthSync="tts" duration="3" frame="1" />\n  <newbg id="bg2" preset="forest" transition="slide-left" frame="2" length="3" />\n  <newobject id="person1" preset="human" x="600" y="380" frame="2" />\n</newbg>')+'</pre><p class="form-note">Background transitions may specify old and new background IDs. Single-object locomotion uses only object1. When autoMatch="true", live start/end coordinates are inferred from the two frames. Interactions use object1 and object2; eating removes the target from the next frame. Music data and original XML are stored in the first background’s music attribute.</p><p class="form-note">For optional 2.5D, use <code>sceneMode=&quot;2.5d&quot;</code> on newbg, <code>z</code> and <code>rotationY</code> on objects, and <code>startz</code>/<code>endz</code> or automatic matching for motion. The <a href="#depth-guide" id="depthSchemaLink">2.5D AI guide</a> documents camera and geometry settings.</p>','<button class="button primary" id="schemaDone">Done</button>');$('schemaDone').onclick=closeModal;if($('depthSchemaLink'))$('depthSchemaLink').onclick=closeModal}
+modal('Export movie','Choose a format for your animation.',h,'<button class="button neutral" id="closeExport">Cancel</button>');$('closeExport').onclick=closeModal;document.querySelectorAll('[data-export]').forEach(el=>el.onclick=async()=>{let f=el.dataset.export;if(f==='xml'||f==='xml-inline'){download(f==='xml'?exportXML():MovieFormat.toXML(movie,{compact:false}),'application/xml','xml');closeModal();notice('Editable XML exported')}else if(f==='svg'){download(exportSMIL(),'image/svg+xml','svg');closeModal();notice('Animated SVG exported')}else if(f==='html'){try{await exportHTML();closeModal();notice('HTML player exported')}catch(e){notice('Unable to export HTML: '+e.message)}}else exportVideo(f)})}
+function schemaDialog(){modal('OpTube Animation XML','OpTube v1: four XML record tags for editable projects.','<p class="form-note">The first <code>&lt;newbg&gt;</code> is the XML document root and stores movie metadata. Every following record is a self-closing <code>newbg</code>, <code>newobject</code> <code>transition</code> or <code>zoom</code>. Frame numbers are one-based; length is frame time in seconds. Unknown attributes are retained. Speech can include translations using attributes such as <code>text-ko</code> or <code>text-es</code>; <code>text</code> is the default English fallback.</p><pre>'+esc('<?xml version="1.0" encoding="UTF-8"?>\n<newbg id="bg1" preset="house" frame="1" length="3">\n  <newobject id="person1" preset="human" x="120" y="380" frame="1" />\n  <transition object1="person1" animation="walk+talk" startx="120" starty="380" endx="600" endy="380" text="Nice day!" voice="en-GB" mouthSync="tts" duration="3" frame="1" />\n  <newbg id="bg2" preset="forest" transition="slide-left" frame="2" length="3" />\n  <newobject id="person1" preset="human" x="600" y="380" frame="2" />\n</newbg>')+'</pre><p class="form-note">Background transitions may specify old and new background IDs. Single-object locomotion uses only object1. When autoMatch="true", live start/end coordinates are inferred from the two frames. Interactions use object1 and object2; eating removes the target from the next frame. Music data and original XML are stored in the first background’s music attribute. Reuse artwork with the first background’s <code>assets</code> dictionary and <code>asset</code> on individual objects or backgrounds. Read the <a href="#asset-guide" id="assetSchemaLink">reusable asset guide</a>.</p><p class="form-note">For optional 2.5D, use <code>sceneMode=&quot;2.5d&quot;</code> on newbg, <code>z</code> and <code>rotationY</code> on objects, and <code>startz</code>/<code>endz</code> or automatic matching for motion. The <a href="#depth-guide" id="depthSchemaLink">2.5D AI guide</a> documents camera and geometry settings.</p>','<button class="button primary" id="schemaDone">Done</button>');$('schemaDone').onclick=closeModal;if($('depthSchemaLink'))$('depthSchemaLink').onclick=closeModal;if($('assetSchemaLink'))$('assetSchemaLink').onclick=closeModal}
 $('movieName').onchange=()=>commit(()=>movie.name=$('movieName').value.trim()||'Untitled movie');$('undo').onclick=undoAction;$('redo').onclick=redoAction;$('bgTab').onclick=()=>setLibrary('bg',true);$('objTab').onclick=()=>setLibrary('obj');$('presetSearch').oninput=renderLibrary;$('bgSceneMode').onchange=()=>{draft.sceneMode=$('bgSceneMode').value;editingBg=true;renderLibrary();renderStage()};$('bgHorizon').onchange=()=>{draft.horizon=E.clamp(E.num($('bgHorizon').value,226),70,410);editingBg=true;renderStage()};$('bgFocal').onchange=()=>{draft.focalLength=E.clamp(E.num($('bgFocal').value,900),600,1600);editingBg=true;renderStage()};$('bgDepthFloor').onchange=()=>{draft.depthFloor=$('bgDepthFloor').checked?'true':'false';editingBg=true;renderStage()};$('addSolid').onclick=solidDialog;$('bgTime').onchange=()=>{draft.time=$('bgTime').value;editingBg=true;renderStage();renderLibrary()};$('skyColor').oninput=()=>{draft.sky=$('skyColor').value;editingBg=true;renderStage()};$('groundColor').oninput=()=>{draft.ground=$('groundColor').value;editingBg=true;renderStage()};$('applyBg').onclick=applyBackground;$('editBg').onclick=()=>setLibrary('bg',true);$('addObj').onclick=$('addLayer').onclick=()=>setLibrary('obj');$('createTransition').onclick=startTransition;$('newFrame').onclick=()=>duplicateFrame(movie.frames.length-1);$('openProject').onclick=()=>$('projectFile').click();$('newMovie').onclick=()=>{modal('Start a new movie?','Your current local project will be replaced. Export XML first if you want to keep a copy.','<div class="choice-list"><button class="choice" id="backupNow">'+icon('download')+'<div><b>Download current XML</b><small>Save an editable copy before starting over.</small></div></button></div>','<button class="button neutral" id="cancelNew">Cancel</button><button class="button primary" id="confirmNew">New movie</button>');$('cancelNew').onclick=closeModal;$('backupNow').onclick=()=>download(exportXML(),'application/xml','xml');$('confirmNew').onclick=()=>{commit(()=>{movie=blankMovie();index=0;selected=null;draft=clone(frame().bg);editingBg=true;library='bg';link=null});closeModal()}};
-$('createFood').onclick=()=>foodDialog();$('importAsset').onclick=()=>customAssetDialog(library==='bg');$('musicBtn').onclick=musicDialog;$('exportBtn').onclick=exportDialog;$('playBtn').onclick=()=>playing?stop():play(movie.frames.slice(0,index).reduce((s,f)=>s+f.duration,0));$('preview').onclick=()=>playing?stop():play(0);$('firstFrame').onclick=()=>setIndex(0);$('lastFrame').onclick=()=>setIndex(movie.frames.length-1);$('previousFrame').onclick=()=>setIndex(index-1);$('nextFrame').onclick=()=>setIndex(index+1);$('selectTool').onclick=()=>{selected=null;editingBg=false;renderStage();renderInspector();renderLayers()};$('fitBtn').onclick=()=>{$('zoom').value='1';$('stageWrap').style.width='min(100%,1000px)'};$('zoom').onchange=()=>{$('stageWrap').style.width=(+ $('zoom').value*100)+'%'};
+$('createFood').onclick=()=>foodDialog();$('importAsset').onclick=()=>customAssetDialog(library==='bg');$('reuseAsset').onclick=reuseAssetDialog;$('musicBtn').onclick=musicDialog;$('exportBtn').onclick=exportDialog;$('playBtn').onclick=()=>playing?stop():play(movie.frames.slice(0,index).reduce((s,f)=>s+f.duration,0));$('preview').onclick=()=>playing?stop():play(0);$('firstFrame').onclick=()=>setIndex(0);$('lastFrame').onclick=()=>setIndex(movie.frames.length-1);$('previousFrame').onclick=()=>setIndex(index-1);$('nextFrame').onclick=()=>setIndex(index+1);$('selectTool').onclick=()=>{selected=null;editingBg=false;renderStage();renderInspector();renderLayers()};$('fitBtn').onclick=()=>{$('zoom').value='1';$('stageWrap').style.width='min(100%,1000px)'};$('zoom').onchange=()=>{$('stageWrap').style.width=(+ $('zoom').value*100)+'%'};
 document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||$('dialog').open)return;if(e.key===' '){e.preventDefault();playing?stop():play(0)}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redoAction():undoAction()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoAction()}if(e.key==='Escape'&&link){link=null;renderLink();renderStage()}if(e.key==='Delete'&&currentObject())$('deleteObj').click();if(e.key==='ArrowLeft'&&!link)setIndex(index-1);if(e.key==='ArrowRight'&&!link)setIndex(index+1)});
 $('themeToggle').onclick=()=>setTheme(chosenTheme==='light'?'dark':'light');$('shareBtn').onclick=shareDialog;$('languageBtn').onclick=languageDialog;setTheme(chosenTheme,false);normalizeTransitions(movie);icons();renderAll();window.addEventListener?.('hashchange',checkSharedHash);checkSharedHash();
 
