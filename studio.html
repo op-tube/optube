@@ -94,11 +94,14 @@ body[data-theme="light"] .library-footer{color:#64697f}
 @media(max-width:800px){.brand{min-width:0}}
 @media(max-width:400px){.brand h1{white-space:normal}}
 
+#createFood{margin:0 0 10px}.food-preview{min-height:150px;margin-bottom:14px}.food-preview svg{max-height:175px}.food-garnish{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:13px}.food-garnish input{accent-color:var(--accent)}
+
+#addSolid{margin:0 0 8px}#bgDepthSettings{padding:8px;border:1px solid var(--border);border-radius:8px;margin:6px 0 10px}#depthCameraPreview{display:block;background:#171925;margin:0 0 14px}
 </style></head>
 <body>
 <header class="topbar"><div class="brand"><div class="logo"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><defs><linearGradient id="studioLogoGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3DDC84"/><stop offset=".28" stop-color="#A9D94E"/><stop offset=".55" stop-color="#F0335B"/><stop offset="1" stop-color="#8E44E2"/></linearGradient></defs><rect x="3" y="3" width="34" height="34" rx="10" stroke="url(#studioLogoGradient)" stroke-width="3"/><path d="M15.5 13.5 29 20 15.5 26.5Z" fill="#F0335B" stroke="#F0335B" stroke-width="2.6" stroke-linejoin="round"/></svg></div><div><h1>OpTube <span>Animation Studio</span></h1><small>Create, animate, share</small></div></div><div class="project"><input id="movieName" aria-label="Movie name" value="Untitled movie"><span id="saveStatus">Saved locally</span></div><div class="top-actions"><button id="themeToggle" class="button neutral theme-toggle" title="Switch to light mode" aria-label="Switch to light mode" aria-pressed="false"><span data-icon="sun"></span><span class="theme-label">Light mode</span></button><span class="vertical-line theme-sep"></span><button class="icon-btn" id="undo" title="Undo (Ctrl+Z)"><span data-icon="undo"></span></button><button class="icon-btn" id="redo" title="Redo"><span data-icon="redo"></span></button><span class="vertical-line"></span><button id="openProject" class="button neutral"><span data-icon="folder"></span> Open XML</button><button id="preview" class="button neutral"><span data-icon="play"></span> Preview</button><button id="languageBtn" class="button neutral" title="Language settings and subtitles"><span data-icon="globe"></span> Language</button><button id="shareBtn" class="button neutral"><span data-icon="share"></span> Share</button><button id="exportBtn" class="button primary"><span data-icon="download"></span> Export</button></div></header>
 <main class="studio">
-<aside class="library pane"><div class="panel-title"><div><h2>Scene library</h2><p>Make it your own.</p></div><button id="newMovie" class="icon-btn" title="New movie"><span data-icon="file"></span></button></div><div class="tabs"><button id="bgTab" class="active"><span data-icon="landscape"></span> Backgrounds</button><button id="objTab"><span data-icon="cube"></span> Objects</button></div><div class="library-content"><div class="lib-intro"><h3 id="libTitle">Background Maker</h3><p id="libDesc">Choose a preset for your first frame.</p></div><div id="searchWrap" class="search"><span data-icon="search"></span><input id="presetSearch" placeholder="Search presets…" aria-label="Search presets"></div><button id="importAsset" class="button neutral full" type="button">Import custom SVG</button><div id="presetGrid" class="preset-grid"></div></div><div id="bgCustomize"><div class="section-label">Customize</div><label class="field">Time of day<select id="bgTime"><option value="day">Daylight</option><option value="sunset">Sunset</option><option value="night">Night</option></select></label><div class="color-row"><label>Sky <input type="color" id="skyColor" value="#a9dcf4"></label><label>Ground <input type="color" id="groundColor" value="#7fbd83"></label></div><button class="button primary full" id="applyBg"><span data-icon="check"></span> Create Background</button></div><div class="library-footer"><span data-icon="info"></span><span>Presets are editable vector artwork.</span></div></aside>
+<aside class="library pane"><div class="panel-title"><div><h2>Scene library</h2><p>Make it your own.</p></div><button id="newMovie" class="icon-btn" title="New movie"><span data-icon="file"></span></button></div><div class="tabs"><button id="bgTab" class="active"><span data-icon="landscape"></span> Backgrounds</button><button id="objTab"><span data-icon="cube"></span> Objects</button></div><div class="library-content"><div class="lib-intro"><h3 id="libTitle">Background Maker</h3><p id="libDesc">Choose a preset for your first frame.</p></div><div id="searchWrap" class="search"><span data-icon="search"></span><input id="presetSearch" placeholder="Search presets…" aria-label="Search presets"></div><button id="importAsset" class="button neutral full" type="button">Import custom SVG</button><button id="addSolid" class="button neutral full hidden" type="button">Add 3D-style shape</button><button id="createFood" class="button primary full hidden" type="button"><span data-icon="plus"></span> Create food</button><div id="presetGrid" class="preset-grid"></div></div><div id="bgCustomize"><div class="section-label">Customize</div><label class="field">Scene mode<select id="bgSceneMode"><option value="2d">2D (classic)</option><option value="2.5d">2.5D (depth and perspective)</option></select></label><div id="bgDepthSettings" class="hidden"><div class="field-pair"><label class="field">Horizon Y<input type="number" id="bgHorizon" min="70" max="410" step="5" value="226"></label><label class="field">Focal length<input type="number" id="bgFocal" min="600" max="1600" step="50" value="900"></label></div><label class="check-row"><input id="bgDepthFloor" type="checkbox"> Perspective floor overlay</label><p class="form-note">Positive Z is farther away. Lower focal length gives stronger perspective.</p></div><label class="field">Time of day<select id="bgTime"><option value="day">Daylight</option><option value="sunset">Sunset</option><option value="night">Night</option></select></label><div class="color-row"><label>Sky <input type="color" id="skyColor" value="#a9dcf4"></label><label>Ground <input type="color" id="groundColor" value="#7fbd83"></label></div><button class="button primary full" id="applyBg"><span data-icon="check"></span> Create Background</button></div><div class="library-footer"><span data-icon="info"></span><span>Presets are editable vector artwork.</span></div></aside>
 <section class="workspace"><div class="workspace-head"><div class="breadcrumb"><span>Movie</span><span data-icon="chevron"></span><b id="frameTitle">Frame 1</b><span class="frame-pill" id="durationPill">3.0s</span></div><div class="workspace-tools"><button class="icon-btn active" id="selectTool" title="Select and move"><span data-icon="cursor"></span></button><button class="icon-btn" id="fitBtn" title="Fit canvas"><span data-icon="maximize"></span></button><select id="zoom" aria-label="Canvas zoom"><option value="1">Fit</option><option value="0.75">75%</option><option value="0.5">50%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></div></div><div class="stage-area" id="stageArea"><div class="stage-wrap" id="stageWrap"><div class="canvas-label"><span><span class="live-dot"></span> STAGE</span><span>960 × 540</span></div><svg id="stage" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" aria-label="Animation stage"></svg><div id="selectionTip" class="canvas-hint" role="status">Choose a background to get started</div></div></div><div class="stage-bottom"><div><button class="button neutral" id="editBg"><span data-icon="landscape"></span> Edit Background</button><button class="button neutral" id="addObj"><span data-icon="plus"></span> Create Objects</button></div><button class="button primary" id="createTransition"><span data-icon="transition"></span> Create Transition</button></div><div id="transitionBanner" class="transition-banner hidden"></div></section>
 <aside class="inspector pane"><div class="panel-title"><div><h2>Inspector</h2><p id="inspectorSub">Frame settings</p></div><span class="panel-icon" data-icon="sliders"></span></div><div id="inspectorBody" class="inspector-body"></div><div class="layers"><div class="section-head"><h3>Layers</h3><button class="icon-btn" id="addLayer" title="Add object"><span data-icon="plus"></span></button></div><div id="layerList"></div></div></aside>
 </main>
@@ -131,10 +134,35 @@ body[data-theme="light"] .library-footer{color:#64697f}
 <li>Object order is back to front in XML. Keep small characters visible: place them beside tables or list them after foreground props; check all frames and animated paths. For realistic furniture use <code>stretchX="1.5" stretchY="0.85"</code> in <code>newobject</code> (independent 0.05–12 multipliers; default 1). Place item anchors on the actual top edge of the stretched table. Do not use stretch to replace uniform scale.</li>
 <li>Camera cues use <code>&lt;zoom frame="4" x="610" y="250" scale="2" delay="1" duration="1.5" ease="ease-in-out" /&gt;</code>. X and Y are the centre in 960×540 world coordinates; scale 1–8. Delay and duration are seconds from frame start; duration 0 cuts instantly. A cue at scale=1 restores the full frame. Multiple cues are processed by delay. Zoom carries into following frames with the same visual background; changed backgrounds reset it automatically. Keep speakers in the visible crop and never crop subtitles (they are drawn after the zoom).</li>
 <li>Use stable character IDs and distinct numeric <code>voiceSlot</code> values per cast member when writing speech. Explicit voice names override automatic selection when available; pitch (0–2) and rate (0.1–10) further distinguish characters. Chrome on Windows may expose too few distinct voices; ensure mouth motion and subtitles clarify speakers. Robot speech animates its display mouth.</li></ul>
+<h3 id="depth-guide">Optional 2.5D scenes (pure SVG)</h3>
+<p>Opt in per frame with <code>sceneMode="2.5d"</code> on <code>newbg</code>. Omit it or set <code>sceneMode="2d"</code> for classic 2D. Older files and links require no changes. This mode uses lightweight SVG billboard projection and a bounded low-poly painter, not a full 3D renderer.</p>
+<table><thead><tr><th>Record / attribute</th><th>Meaning and limits</th></tr></thead><tbody>
+<tr><td><code>newbg sceneMode horizon focalLength depthFloor</code></td><td>Horizon in world pixels: 70–410 (226 default). Focal length: 600–1600 (900 default; smaller means stronger perspective). Optional <code>depthFloor="true"</code> draws a perspective ground plane over the background below the horizon. Leave false for detailed illustrated sets.</td></tr>
+<tr><td><code>newobject z</code></td><td>−300 (near) to 1600 (far), default 0. X/Y are unprojected 960×540 coordinates, not the rendered screen position. Positive Z moves the foot anchor toward the horizon and reduces apparent size. Objects are automatically painted far-to-near; XML order breaks ties at the same depth. Use equal Z for props on a table.</td></tr>
+<tr><td><code>newobject rotationY rotationX shape3d</code></td><td>Yaw in degrees: 0 front, 45 three-quarter, 90 side, 180 rear. Pitch/tilt for solids: −38 to 38. <code>shape3d="auto"</code> renders box, table, chair, house, book, phone and ball as simple shaded solids; <code>flat</code> preserves native vector art. <code>cuboid</code>, <code>cylinder</code>, <code>sphere</code> create primitives. Auto solids default to yaw 28°, flat sprites 0°. Optional <code>noShadow="true"</code> disables added depth shadow.</td></tr>
+<tr><td><code>newobject svgSide svgBack</code></td><td>Optional XML-escaped side and rear SVG drawings for custom assets. Rig each drawing using the same data-cs-part/pivot conventions. The player smoothly blends front, side and rear drawings near the view boundaries. Match their viewBox, proportions, costume, foot anchor and rig pivots; draw the side facing right and omit visible facial features on the rear. Missing views use foreshortened flat artwork. Built-in human facial features follow a continuous curved projection.</td></tr>
+<tr><td><code>transition startz endz autoFace</code></td><td>Walk/run/move/etc. can interpolate Z in addition to X/Y. Set <code>autoMatch="true"</code> to infer all coordinates from matching IDs in the next frame. Walk, run and sneak turn toward the route and return to the destination facing; <code>autoFace="false"</code> keeps the authored yaw.</td></tr>
+<tr><td><code>transition animation="rotate-y" fromYaw toYaw</code></td><td>Turn an object about its vertical axis. Use explicit degrees (including full turns such as 0 to 360), or <code>autoMatch="true"</code> to turn the shortest way to the next pose. For a quick, natural turn use duration 0.35–0.8 and ease="ease-in-out". The player calculates intermediate angles on every available display refresh, so do not create dozens of tiny XML frames. Beat-synced dance turns rotate through depth in 2.5D. Composites are accepted.</td></tr>
+<tr><td><code>zoom z yaw pitch</code></td><td>Depth-camera dolly: −360…360; camera yaw: −45…45°, pitch: −25…25°. These optional settings interpolate with the existing x/y/scale/duration/delay/ease. Positive camera Z moves toward the scene. Use <code>scale="1" z="0" yaw="0" pitch="0" x="480" y="270"</code> to reset the view. Changed backgrounds reset the camera automatically.</td></tr>
+</tbody></table>
+<p>Depth projection: with horizon H, focal F and camera depth C, the size ratio is clamped F / max(F/3, F + Z − C). At the neutral camera, X projects toward 480 and Y toward H by this ratio. Keep the environment consistent: a character's world coordinates and step duration should match the path. Do not manually shrink a character as well as changing Z. Camera angles provide a stylised pan/tilt and parallax, not a full orbit behind a painted background. Avoid large numbers of overlapping solids; use original SVG artwork for detailed scenery.</p>
+<pre>&lt;newbg id="bg1" preset="park" frame="1" length="4" movie="Depth demo" schema="OpTube v1" sceneMode="2.5d" horizon="226" focalLength="900"&gt;
+  &lt;newobject id="walker" preset="human" frame="1" x="440" y="425" z="0" rotationY="0"/&gt;
+  &lt;newobject id="crate" preset="box" frame="1" x="590" y="430" z="80" shape3d="cuboid" rotationY="32"/&gt;
+  &lt;transition object1="walker" animation="walk" frame="1" autoMatch="true" duration="4"/&gt;
+  &lt;zoom frame="1" x="480" y="270" scale="1.1" z="75" yaw="8" pitch="3" delay="0" duration="4" ease="ease-in-out"/&gt;
+  &lt;newbg id="bg2" preset="park" frame="2" length="3" sceneMode="2.5d" horizon="226" focalLength="900"/&gt;
+  &lt;newobject id="walker" preset="human" frame="2" x="540" y="425" z="550" rotationY="180"/&gt;
+  &lt;newobject id="crate" preset="box" frame="2" x="590" y="430" z="80" shape3d="cuboid" rotationY="32"/&gt;
+&lt;/newbg&gt;</pre>
+<h3>Food props and natural movement</h3>
+<p>Do not substitute a burger for unrelated food. Use Object Maker → Create food for roast potatoes, roast dinner, pizza, sandwiches, cake, soup, pasta, rice, fruit or custom-shaped bites. For AI-written movies, embed an original, location-appropriate food SVG using <code>preset="svg"</code> and the XML-escaped <code>svg</code> attribute. The player renders it as ordinary vector artwork. Set its scale and stretch to suit the dish; place its bottom anchor at the actual table surface and list it after the table. Eat, bite and drink work with custom SVG food exactly as they do with built-in props. Omit consumed food in the next frame.</p>
+<pre>&lt;newobject id="roasties" frame="1" preset="svg" name="Roast potatoes" x="480" y="364" scale="0.55" svg="&amp;lt;svg xmlns=&amp;quot;http://www.w3.org/2000/svg&amp;quot; viewBox=&amp;quot;0 0 120 60&amp;quot;&amp;gt;&amp;lt;ellipse cx=&amp;quot;60&amp;quot; cy=&amp;quot;45&amp;quot; rx=&amp;quot;55&amp;quot; ry=&amp;quot;14&amp;quot; fill=&amp;quot;#eeeae1&amp;quot;/&amp;gt;&amp;lt;path d=&amp;quot;M23 38L17 24L30 13L45 17L50 31L39 44Z M55 37L51 20L66 12L79 22L78 38L66 45Z M82 38L79 26L91 17L106 23L108 35L96 44Z&amp;quot; fill=&amp;quot;#d8a04d&amp;quot; stroke=&amp;quot;#ad7435&amp;quot; stroke-width=&amp;quot;2&amp;quot;/&amp;gt;&amp;lt;/svg&amp;gt;" /&gt;</pre>
+<p>Walk, run and sneak infer the route from matching object IDs and use jointed movement with distance-based strides, softer starts and stops, and restrained arm swings. Choose a duration that matches the distance. For custom SVG character rigs, optionally nest <code>forearm-left</code> / <code>forearm-right</code>, <code>hand-left</code> / <code>hand-right</code>, <code>shin-left</code> / <code>shin-right</code>, and <code>foot-left</code> / <code>foot-right</code> inside their corresponding arm or leg groups, using the existing <code>data-cs-part</code> and pivot attributes. Existing rigid rigs remain compatible.</p>
 <h3>Coordinated choreography</h3><p>For a group dance, use one dance transition per character with the same <code>danceMoves="step-touch:4,arm-wave:4,clap:2,hop:2,turn:2,pose:2"</code> and <code>beatSync="music"</code>. Available moves: groove, step-touch, arm-wave, clap, turn, hop, kick, body-roll, pose, robot. Each number is a positive beat count. Equal <code>danceOffset="0"</code> produces unison; offsets 0, 1, 2 generate a ripple. Without a soundtrack the routine uses two beats per second. Use the Studio's Choreograph group control and avoid competing dance cues on the same character.</p>
 <h3>3. Presets and supported animation names</h3>
 <p><b>Background presets:</b> <code>house, forest, city, beach, mountains, space, room, classroom, cafe, desert, park, studio, office, home-kitchen, bakery, warehouse, train-station, community-hall, courtroom, festival, garden-shed, pond, restaurant, shop, hospital, theatre, library, bus-stop, meeting-room, street-market, gym, office-reception, svg, image</code>.</p><p><b>Object presets:</b> <code>human, cat, dog, rabbit, bird, burger, tree, car, ball, flower, cloud, sun, apple, cup, chair, table, lamp, book, phone, house, star, fish, speech, robot, door, hat, box, svg</code>.</p>
-<table><thead><tr><th>Family</th><th>Valid animation values</th></tr></thead><tbody><tr><th>Background</th><td><code>cut, fade, fade-through-black, fade-through-white, dissolve, slide-left, slide-right, slide-up, slide-down, push-left, push-right, push-up, push-down, wipe-left, wipe-right, wipe-up, wipe-down, iris-in, iris-out, curtain, blinds, checkerboard, zoom-in, zoom-out, cross-zoom, whip-pan, blur-dissolve, flip-horizontal, flip-vertical, spin, page-turn, morph, glitch, camera-pan, ken-burns, parallax-scroll, day-night, weather-rain-in, weather-snow-in, weather-fog-in, lightning, flash, screen-shake</code></td></tr><tr><th>Locomotion</th><td><code>walk, run, sneak, jump, hop, fall, fly, swim, crawl, climb, slide-motion, roll, drive, float, bob, sway, bounce-loop, orbit, follow-path, teleport</code></td></tr><tr><th>Appearance</th><td><code>appear, pop-in, disappear, pop-out, fade-in, fade-out, slide-in-left, slide-in-right, slide-in-top, slide-in-bottom, slide-out-left, slide-out-right, slide-out-top, slide-out-bottom, zoom-in, zoom-out, grow, shrink, drop-in, spawn, despawn, materialize, explode, assemble, build</code></td></tr><tr><th>Properties</th><td><code>move, scale, rotate, flip, tint, recolor, opacity, squash-stretch, hide, show, layer, swap-variant, morph</code></td></tr><tr><th>Idle</th><td><code>idle-breath, blink, look-around, head-turn, nod-yes, shake-no, tail-wag, ear-twitch, hover, wiggle, shiver, spin-in-place, pulse, rotate-loop, sleep-zzz, snore</code></td></tr><tr><th>Character</th><td><code>talk, sing, laugh, cry, angry, surprised, think, wave, point, shrug, clap, cheer, dance, sleep, wake, scared, wink, smile, frown, yawn, sneeze, cough</code></td></tr><tr><th>Interactions</th><td><code>eat, bite, drink, kiss, hug, hit, punch, slap, kick, push, pull, grab, hold, pick-up, put-down, carry, throw, catch, give, receive, high-five, handshake, pet, feed, scare, chase, follow, flee, sit-on, ride, open, close, enter, exit, attach, detach, combine, merge, swap-positions, collide, bump, stack, pour, cut, fight, talk-to, dance-with, play</code></td></tr></tbody></table>
+<table><thead><tr><th>Family</th><th>Valid animation values</th></tr></thead><tbody><tr><th>Background</th><td><code>cut, fade, fade-through-black, fade-through-white, dissolve, slide-left, slide-right, slide-up, slide-down, push-left, push-right, push-up, push-down, wipe-left, wipe-right, wipe-up, wipe-down, iris-in, iris-out, curtain, blinds, checkerboard, zoom-in, zoom-out, cross-zoom, whip-pan, blur-dissolve, flip-horizontal, flip-vertical, spin, page-turn, morph, glitch, camera-pan, ken-burns, parallax-scroll, day-night, weather-rain-in, weather-snow-in, weather-fog-in, lightning, flash, screen-shake</code></td></tr><tr><th>Locomotion</th><td><code>walk, run, sneak, jump, hop, fall, fly, swim, crawl, climb, slide-motion, roll, drive, float, bob, sway, bounce-loop, orbit, follow-path, teleport</code></td></tr><tr><th>Appearance</th><td><code>appear, pop-in, disappear, pop-out, fade-in, fade-out, slide-in-left, slide-in-right, slide-in-top, slide-in-bottom, slide-out-left, slide-out-right, slide-out-top, slide-out-bottom, zoom-in, zoom-out, grow, shrink, drop-in, spawn, despawn, materialize, explode, assemble, build</code></td></tr><tr><th>Properties</th><td><code>move, scale, rotate, rotate-y, flip, tint, recolor, opacity, squash-stretch, hide, show, layer, swap-variant, morph</code></td></tr><tr><th>Idle</th><td><code>idle-breath, blink, look-around, head-turn, nod-yes, shake-no, tail-wag, ear-twitch, hover, wiggle, shiver, spin-in-place, pulse, rotate-loop, sleep-zzz, snore</code></td></tr><tr><th>Character</th><td><code>talk, sing, laugh, cry, angry, surprised, think, wave, point, shrug, clap, cheer, dance, sleep, wake, scared, wink, smile, frown, yawn, sneeze, cough</code></td></tr><tr><th>Interactions</th><td><code>eat, bite, drink, kiss, hug, hit, punch, slap, kick, push, pull, grab, hold, pick-up, put-down, carry, throw, catch, give, receive, high-five, handshake, pet, feed, scare, chase, follow, flee, sit-on, ride, open, close, enter, exit, attach, detach, combine, merge, swap-positions, collide, bump, stack, pour, cut, fight, talk-to, dance-with, play</code></td></tr></tbody></table>
 <p><b>Useful parameters:</b> movement <code>startx starty endx endy facing speed bounce height hops lean path</code>; path is a series of numeric x,y points; idle <code>period amplitude angle loop</code>; rotation <code>fromAngle toAngle loops</code>; scale <code>fromScale toScale</code>; opacity <code>from to</code>; recolor <code>toColor</code>; interactions <code>bites sips distance offsetx offsety arc</code>; background <code>duration direction softness originx originy turns intensity</code>. Most parameters have defaults; omit anything not needed. Specify exact next-frame state rather than assuming an animation changes stored objects.</p>
 <h3>4. Multilingual dialogue, subtitles and music</h3>
 <p>Use <code>animation="talk"</code> (or <code>sing</code>, <code>talk-to</code>, <code>walk+talk</code>). <code>text</code> is the default English dialogue; add translations as <code>text-ko</code>, <code>text-es</code>, <code>text-pt-BR</code>, <code>text-ja</code>, <code>text-ru</code> or any valid BCP 47 language ID. The player follows browser locale by default, matches exact then compatible language, then English. The language menu can override audio and turn on subtitles. Supply translations yourself; the engine does not translate automatically. Use <code>voice="en-GB"</code>, <code>rate="1.0"</code>, <code>pitch="1.0"</code>, <code>mouthSync="tts"</code>. Browser TTS availability varies; mouths follow the available speech events and timing.</p>
@@ -152,7 +180,7 @@ body[data-theme="light"] .library-footer{color:#64697f}
 <tr><td><code>eyes, eye-left, eye-right</code></td><td>Vertical squash for blinking; set pivot at eye center.</td></tr>
 <tr><td><code>tail, head</code></td><td>Rotate on tail-wag/head gesture when supplied; set pivot at the attachment joint.</td></tr>
 </tbody></table>
-<p>Supported SVG elements: SVG, groups, paths, rectangles, circles, ellipses, lines, polygons, polylines, text/tspan, basic local gradients, clip paths and masks. Use explicit presentation attributes and local <code>url(#id)</code> references. Scripts, event handlers, external images/URLs, stylesheets, foreignObject and unsupported elements/attributes are discarded from rendering; convert complex CSS or external art to supported vector shapes. Custom art is fitted into a 152×195 object envelope, bottom-centred at x/y. Background SVGs use <code>preset="svg"</code>, embed <code>svg</code> as an escaped attribute and cover the canvas. A background raster uses <code>preset="image"</code> and an embedded <code>image="data:image/png;base64,..."</code> (PNG/JPEG/WebP/GIF; no remote links). Use compact art: share links are limited to 2 MiB of uncompressed XML.</p>
+<p>Supported SVG elements: SVG, groups, paths, rectangles, circles, ellipses, lines, polygons, polylines, text/tspan, basic local gradients, clip paths and masks. Use explicit presentation attributes and local <code>url(#id)</code> references. Scripts, event handlers, external images/URLs, stylesheets, foreignObject and unsupported elements/attributes are discarded from rendering; convert complex CSS or external art to supported vector shapes. Custom art is fitted into a 152×195 object envelope, bottom-centred at x/y. Background SVGs use <code>preset="svg"</code>, embed <code>svg</code> as an escaped attribute and cover the canvas. A background raster uses <code>preset="image"</code> and an embedded <code>image="data:image/png;base64,..."</code> (PNG/JPEG/WebP/GIF; no remote links). Use compact art: share links support up to 16 MiB of uncompressed XML. Large compressed URLs may still exceed the limits of some browsers and sharing services.</p>
 <pre id="rigExample">&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 100 140&quot;&gt;
   &lt;g data-cs-part=&quot;leg-left&quot; data-cs-pivot-x=&quot;40&quot; data-cs-pivot-y=&quot;91&quot;&gt;
     &lt;path d=&quot;M40 91 L40 132&quot; stroke=&quot;#56617a&quot; stroke-width=&quot;12&quot; stroke-linecap=&quot;round&quot;/&gt;
@@ -251,7 +279,7 @@ house:{name:'House',sky:'#a7d8ef',ground:'#87bb8a'},forest:{name:'Forest',sky:'#
 Object.assign(bgPresets,{"office": {"name": "Office", "sky": "#e0e7ec", "ground": "#a8b3c2"}, "home-kitchen": {"name": "Home kitchen", "sky": "#f3e5ca", "ground": "#d6b59b"}, "bakery": {"name": "Bakery", "sky": "#f4d3b4", "ground": "#b88d72"}, "warehouse": {"name": "Warehouse", "sky": "#b9c7d0", "ground": "#8996a3"}, "train-station": {"name": "Train station", "sky": "#a3c6dc", "ground": "#a4a9af"}, "community-hall": {"name": "Community hall", "sky": "#e8d8bc", "ground": "#b29c83"}, "courtroom": {"name": "Hearing room", "sky": "#e6d6bc", "ground": "#af9176"}, "festival": {"name": "Festival", "sky": "#b6def0", "ground": "#a5c48e"}, "garden-shed": {"name": "Garden shed", "sky": "#dac5a0", "ground": "#a69270"}, "pond": {"name": "Pond", "sky": "#b8e0ef", "ground": "#a2c98e"}, "restaurant": {"name": "Restaurant", "sky": "#e9b7a5", "ground": "#ac8571"}, "shop": {"name": "Shop", "sky": "#c8d9e7", "ground": "#b0bac8"}, "hospital": {"name": "Hospital", "sky": "#d9eceb", "ground": "#b0cacc"}, "theatre": {"name": "Theatre", "sky": "#483959", "ground": "#62536e"}, "library": {"name": "Library", "sky": "#ead5b9", "ground": "#ad977e"}, "bus-stop": {"name": "Bus stop", "sky": "#b7d6e5", "ground": "#a8b7ba"}, "meeting-room": {"name": "Meeting room", "sky": "#e0dbe8", "ground": "#a8a5bb"}, "street-market": {"name": "Street market", "sky": "#c4dfed", "ground": "#b9ad96"}, "gym": {"name": "Gym", "sky": "#d6e1e8", "ground": "#c8ad82"}, "office-reception": {"name": "Office reception", "sky": "#d6e8ea", "ground": "#99b4bb"}});
 const objPresets={human:{name:'Human',color:'#7c6acb'},cat:{name:'Cat',color:'#e7a96f'},dog:{name:'Dog',color:'#bc885d'},rabbit:{name:'Rabbit',color:'#e7e0dd'},bird:{name:'Bird',color:'#75b8db'},burger:{name:'Burger',color:'#ecb064'},tree:{name:'Tree',color:'#6fa785'},car:{name:'Car',color:'#da7080'},ball:{name:'Ball',color:'#ec9a5d'},flower:{name:'Flower',color:'#eb94b8'},cloud:{name:'Cloud',color:'#f4f7ff'},sun:{name:'Sun',color:'#f8c769'},apple:{name:'Apple',color:'#e95869'},cup:{name:'Cup',color:'#94c0e7'},chair:{name:'Chair',color:'#ab835f'},table:{name:'Table',color:'#c59a76'},lamp:{name:'Lamp',color:'#f5ce8d'},book:{name:'Book',color:'#927dc5'},phone:{name:'Phone',color:'#7a8da7'},house:{name:'House',color:'#eac4a3'},star:{name:'Star',color:'#ffda78'},fish:{name:'Fish',color:'#e8a373'},speech:{name:'Speech bubble',color:'#ffffff'},robot:{name:'Robot',color:'#9fb6d9'},door:{name:'Door',color:'#b68a68'},hat:{name:'Hat',color:'#706b9e'},box:{name:'Box',color:'#caa17b'}};
 const bgNames='cut fade fade-through-black fade-through-white dissolve slide-left slide-right slide-up slide-down push-left push-right push-up push-down wipe-left wipe-right wipe-up wipe-down iris-in iris-out curtain blinds checkerboard zoom-in zoom-out cross-zoom whip-pan blur-dissolve flip-horizontal flip-vertical spin page-turn morph glitch camera-pan ken-burns parallax-scroll day-night weather-rain-in weather-snow-in weather-fog-in lightning flash screen-shake'.split(' ');
-const groups={Locomotion:'walk run sneak jump hop fall fly swim crawl climb slide-motion roll drive float bob sway bounce-loop orbit follow-path teleport',Appearance:'appear pop-in disappear pop-out fade-in fade-out slide-in-left slide-in-right slide-in-top slide-in-bottom slide-out-left slide-out-right slide-out-top slide-out-bottom zoom-in zoom-out grow shrink drop-in spawn despawn materialize explode assemble build',Properties:'move scale rotate flip tint recolor opacity squash-stretch hide show layer swap-variant morph',Idle:'idle-breath blink look-around head-turn nod-yes shake-no tail-wag ear-twitch hover wiggle shiver spin-in-place pulse rotate-loop sleep-zzz snore',Character:'talk sing laugh cry angry surprised think wave point shrug clap cheer dance sleep wake scared wink smile frown yawn sneeze cough',Interactions:'eat bite drink kiss hug hit punch slap kick push pull grab hold pick-up put-down carry throw catch give receive high-five handshake pet feed scare chase follow flee sit-on ride open close enter exit attach detach combine merge swap-positions collide bump stack pour cut fight talk-to dance-with play'};
+const groups={Locomotion:'walk run sneak jump hop fall fly swim crawl climb slide-motion roll drive float bob sway bounce-loop orbit follow-path teleport',Appearance:'appear pop-in disappear pop-out fade-in fade-out slide-in-left slide-in-right slide-in-top slide-in-bottom slide-out-left slide-out-right slide-out-top slide-out-bottom zoom-in zoom-out grow shrink drop-in spawn despawn materialize explode assemble build',Properties:'move scale rotate rotate-y flip tint recolor opacity squash-stretch hide show layer swap-variant morph',Idle:'idle-breath blink look-around head-turn nod-yes shake-no tail-wag ear-twitch hover wiggle shiver spin-in-place pulse rotate-loop sleep-zzz snore',Character:'talk sing laugh cry angry surprised think wave point shrug clap cheer dance sleep wake scared wink smile frown yawn sneeze cough',Interactions:'eat bite drink kiss hug hit punch slap kick push pull grab hold pick-up put-down carry throw catch give receive high-five handshake pet feed scare chase follow flee sit-on ride open close enter exit attach detach combine merge swap-positions collide bump stack pour cut fight talk-to dance-with play'};
 for(let k in groups)groups[k]=groups[k].split(' ');
 const allNames=new Set([...bgNames,...Object.values(groups).flat()]);
 const R=(x,y,w,h,f,rx=0,extra='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+f+'" '+extra+'/>',C=(x,y,r,f,extra='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" '+extra+'/>',E=(x,y,rx,ry,f,extra='')=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" '+extra+'/>',P=(d,f,stroke='none',sw=1,extra='')=>'<path d="'+d+'" fill="'+f+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>',G=(s,t='',extra='')=>'<g transform="'+t+'" '+extra+'>'+s+'</g>',line=(x,y,x2,y2,f,sw=4)=>P('M'+x+' '+y+'L'+x2+' '+y2,'none',f,sw),txt=(x,y,s,f,size=20,extra='')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+f+'" font-family="system-ui,sans-serif" '+extra+'>'+esc(s)+'</text>';
@@ -265,7 +293,7 @@ const svgAssetCache=new Map();let svgInstance=0;
 const SVG_NS='http://www.w3.org/2000/svg';
 const vectorTags=new Set('svg g path rect circle ellipse line polygon polyline text tspan defs linearGradient radialGradient stop clipPath mask'.split(' '));
 const vectorAttrs=new Set('x y x1 y1 x2 y2 cx cy r rx ry width height d points transform fill fill-opacity fill-rule stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset stroke-miterlimit opacity font-family font-size font-weight text-anchor dominant-baseline dx dy rotate gradientUnits gradientTransform offset stop-color stop-opacity spreadMethod fx fy fr clip-path clip-rule clipPathUnits mask maskUnits maskContentUnits id viewBox preserveAspectRatio'.split(' '));
-const rigParts=new Set('arm-left arm-right leg-left leg-right arm leg mouth mouth-open mouth-closed eyes eye-left eye-right tail head wing-left wing-right'.split(' '));
+const rigParts=new Set('arm-left arm-right leg-left leg-right forearm-left forearm-right hand-left hand-right shin-left shin-right foot-left foot-right arm leg mouth mouth-open mouth-closed eyes eye-left eye-right tail head wing-left wing-right'.split(' '));
 function parseSVGAsset(raw){
  raw=String(raw||'');if(!raw.trim()||raw.length>250000)throw Error('SVG must contain artwork and be under 250,000 characters.');
  if(svgAssetCache.has(raw))return svgAssetCache.get(raw);
@@ -306,10 +334,18 @@ function renderSVGAsset(raw,state={},backgroundMode=false){
   const rotate=a=>'rotate('+num(a)+' '+px+' '+py+')';
   const squash=(x,y)=>'translate('+px+' '+py+') scale('+x+' '+y+') translate('+(-px)+' '+(-py)+')';
   if(!backgroundMode){switch(part){
-   case'arm':case'arm-left':case'wing-left':transform=rotate(state.arm);break;
-   case'arm-right':case'wing-right':transform=rotate(-num(state.arm));break;
-   case'leg':case'leg-left':transform=rotate(state.leg);break;
-   case'leg-right':transform=rotate(-num(state.leg));break;
+   case'arm':case'arm-left':case'wing-left':transform=rotate(state.armLeft??state.arm);break;
+   case'arm-right':case'wing-right':transform=rotate(state.armRight??-num(state.arm));break;
+   case'leg':case'leg-left':transform=rotate(state.legLeft??state.leg);break;
+   case'leg-right':transform=rotate(state.legRight??-num(state.leg));break;
+   case'forearm-left':transform=rotate(state.elbowLeft);break;
+   case'forearm-right':transform=rotate(state.elbowRight);break;
+   case'hand-left':transform=rotate(state.wristLeft);break;
+   case'hand-right':transform=rotate(state.wristRight);break;
+   case'shin-left':transform=rotate(state.kneeLeft);break;
+   case'shin-right':transform=rotate(state.kneeRight);break;
+   case'foot-left':transform=rotate(state.ankleLeft);break;
+   case'foot-right':transform=rotate(state.ankleRight);break;
    case'tail':transform=rotate(state.tail);break;
    case'head':transform=rotate(state.head);break;
    case'mouth':transform=squash(1,.15+.85*mouth);break;
@@ -366,7 +402,7 @@ function extraBackground(p,sky,ground,night,sunset){
  return a+(night?R(0,0,960,540,'#26314d44'):sunset?R(0,0,960,540,'#e48b5522'):'');
 }
 
-function background(b){if(b?.preset==='svg'&&b.svg){let a=renderSVGAsset(b.svg,{},true);if(a)return R(0,0,W,H,'#20232f')+a;}if(b?.preset==='image'&&safeBackgroundImage(b.image))return R(0,0,W,H,'#20232f')+'<image x="0" y="0" width="960" height="540" preserveAspectRatio="xMidYMid slice" href="'+esc(b.image)+'"/>';const preset=bgPresets[b?.preset]?b.preset:'studio',base=bgPresets[preset],night=b?.time==='night',sunset=b?.time==='sunset',sky=night?'#28344f':sunset?'#f3bda0':color(b?.sky,base.sky),ground=color(b?.ground,base.ground),sun=night?'#e7edf7':sunset?'#f8d2a4':'#fcf5cf';
+function flatBackground(b){if(b?.preset==='svg'&&b.svg){let a=renderSVGAsset(b.svg,{},true);if(a)return R(0,0,W,H,'#20232f')+a;}if(b?.preset==='image'&&safeBackgroundImage(b.image))return R(0,0,W,H,'#20232f')+'<image x="0" y="0" width="960" height="540" preserveAspectRatio="xMidYMid slice" href="'+esc(b.image)+'"/>';const preset=bgPresets[b?.preset]?b.preset:'studio',base=bgPresets[preset],night=b?.time==='night',sunset=b?.time==='sunset',sky=night?'#28344f':sunset?'#f3bda0':color(b?.sky,base.sky),ground=color(b?.ground,base.ground),sun=night?'#e7edf7':sunset?'#f8d2a4':'#fcf5cf';
 let a=R(0,0,W,H,sky);
 if(["office", "home-kitchen", "bakery", "warehouse", "train-station", "community-hall", "courtroom", "festival", "garden-shed", "pond", "restaurant", "shop", "hospital", "theatre", "library", "bus-stop", "meeting-room", "street-market", "gym", "office-reception"].includes(preset))return extraBackground(preset,sky,ground,night,sunset);
 if(preset==='space'){a=R(0,0,W,H,color(b?.sky,'#263152'));for(let i=0;i<65;i++)a+=C((i*113.23)%W,(i*79.41)%H,i%7===0?2.6:1.3,i%4?'#fff9':'#f3dca6');a+=C(710,170,94,'#ada3d6')+G(E(710,170,143,24,'none','stroke="#d5c9eb" stroke-width="10" opacity=".9"'),'rotate(-24 710 170)')+hill('M0 418 Q175 365 400 437T960 416V540H0Z',ground)+E(150,466,70,15,'#737ca8')+E(753,507,110,24,'#737ca8');return a;}
@@ -393,8 +429,110 @@ default:a+=hill('M0 303Q167 229 337 307T680 290T960 318V540H0Z','#8fb9a0')+hill(
 if(preset!=='city'&&preset!=='beach'&&preset!=='desert')for(let i=0;i<19;i++){let x=(i*131+32)%960,y=435+(i*53)%94;a+=P('M'+x+' '+y+'l-4 -10m4 10l7 -12','none','#497f633f',2);}
 return a+(night?R(0,0,960,540,'#29345555'):sunset?R(0,0,960,540,'#e3846b16'):'');
 }
-function person(o,s){let f=color(o.color,'#7c6acb'),skin=color(o.skin,'#e7b797'),hair=color(o.hair,'#55445a'),leg=s.leg||0,arm=s.arm||0,m=s.mouth||0,eyes=s.blink?1:4;let a=E(0,3,30,7,'#20213726')+G(P('M-13 -54L-15 -7','none','#41465f',13)+P('M-15 -6h-11','none','#323746',10),'rotate('+leg+' -13 -54)')+G(P('M13 -54L15 -7','none','#41465f',13)+P('M15 -6h11','none','#323746',10),'rotate('+(-leg)+' 13 -54)')+G(P('M-24 -101L-38 -73','none',f,13)+C(-38,-72,7,skin),'rotate('+arm+' -24 -101)')+G(P('M24 -101L38 -73','none',f,13)+C(38,-72,7,skin),'rotate('+(-arm)+' 24 -101)')+R(-25,-113,50,64,f,15)+R(-9,-127,18,19,skin,4)+C(0,-151,32,skin)+P('M-31 -152Q-40 -191 -4 -188Q28 -188 33 -156L24 -158Q9 -179 -18 -165L-27 -144Z',hair)+E(-10,-151,3.3,eyes,'#3b3545')+E(11,-151,3.3,eyes,'#3b3545')+(m?E(1,-136,7,Math.max(2,m*7),'#70424b'):P('M-8 -138Q0 -131 8 -138','none','#88565a',2.4));return a}
-function animal(p,o,s){let f=color(o.color,objPresets[p].color),eye='#463b4b',leg=s.leg||0,m=s.mouth||0;let a=E(0,2,57,8,'#20213724')+G(P('M-40 -39Q-77 -73 -61 -96','none',f,11),'rotate('+(s.tail||0)+' -40 -39)')+E(-9,-39,44,29,f);for(let i of [-33,-12,21,34])a+=G(P('M'+i+' -26L'+(i+2)+' 0','none',f,12),'rotate('+(i%2===0?leg:-leg)+' '+i+' -26)');a+=C(34,-67,31,f);
+// Broad surfaces keep their original palette, with a very subtle vertical light gradient.
+function shadeColor(hex,amount){
+ let h=String(hex).replace(/^#/,'');if(h.length===3)h=h.split('').map(v=>v+v).join('');
+ if(!/^[0-9a-f]{6}$/i.test(h))return hex;
+ return '#'+[0,2,4].map(i=>Math.round(mix(parseInt(h.slice(i,i+2),16),amount>0?255:0,Math.abs(amount))).toString(16).padStart(2,'0')).join('');
+}
+const shadedBackgroundCache=new Map();
+function background(b){
+ let art=flatBackground(b);
+ if(b?.preset==='svg'||b?.preset==='image')return art;
+ let key=art,template=shadedBackgroundCache.get(key);
+ if(!template){
+  let defs='',colors=new Map();
+  function paint(tag){
+   let m=tag.match(/fill="(#[0-9a-f]{6}|#[0-9a-f]{3})"/i);
+   if(!m)return tag;
+   let w=+(tag.match(/ width="([\d.]+)"/)||[])[1],h=+(tag.match(/ height="([\d.]+)"/)||[])[1];
+   let broad=tag.startsWith('<rect')&&w*h>=9500 || tag.startsWith('<path')&&/V540H0Z/i.test(tag);
+   if(!broad)return tag;
+   let c=m[1],id=colors.get(c);
+   if(!id){if(colors.size>=12)return tag;id='shade-ID-'+colors.size;colors.set(c,id);
+    defs+='<linearGradient id="'+id+'" x1="0%" y1="0%" x2="10%" y2="100%"><stop offset="0" stop-color="'+shadeColor(c,.065)+'"/><stop offset=".52" stop-color="'+c+'"/><stop offset="1" stop-color="'+shadeColor(c,-.055)+'"/></linearGradient>';
+   }
+   return tag.replace(m[0],'fill="url(#'+id+')"');
+  }
+  let shaded=art.replace(/<(?:rect|path)\b[^>]*>/g,paint);
+  // A low-opacity stage-wide light falloff also softens large illustrated shapes.
+  defs+='<linearGradient id="shade-ID-light" x1="0%" y1="0%" x2="15%" y2="100%"><stop offset="0" stop-color="#ffffff" stop-opacity=".035"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#293044" stop-opacity=".045"/></linearGradient>';
+  template='<defs>'+defs+'</defs>'+shaded+R(0,0,W,H,'url(#shade-ID-light)',0,'pointer-events="none"');
+  if(shadedBackgroundCache.size>=48)shadedBackgroundCache.delete(shadedBackgroundCache.keys().next().value);shadedBackgroundCache.set(key,template);
+ }
+ let prefix='shade-'+(++svgInstance)+'-';return template.replace(/shade-ID-/g,prefix);
+}
+const roundPose=n=>Math.round(n*100)/100;
+const joint=(x,y,len,angle)=>[roundPose(x-Math.sin(angle*Math.PI/180)*len),roundPose(y+Math.cos(angle*Math.PI/180)*len)];
+function limbPath(a,b,c,col,width){
+ return P('M'+a.join(' ')+'L'+b.join(' ')+'L'+c.join(' '),'none',col,width);
+}
+function person(o,s){
+ let f=color(o.color,'#7c6acb'),skin=color(o.skin,'#e7b797'),hair=color(o.hair,'#55445a'),leg=num(s.leg),arm=num(s.arm),m=s.mouth||0,eyes=s.blink?1:4;
+ const pants='#41465f',shoe='#323746';
+ function legArt(side){
+  let left=side<0,hip=[side*13,-54],angle=left?(s.legLeft??leg):(s.legRight??-leg),knee=left?s.kneeLeft:s.kneeRight,foot=left?s.footLeft:s.footRight;
+  let k,end;
+  if(foot){
+   // Two-bone inverse kinematics: a planted foot stays on the ground, then swings forward.
+   end=[roundPose(hip[0]+foot.x),roundPose(-7+foot.y)];
+   let dx=end[0]-hip[0],dy=end[1]-hip[1],dist=Math.hypot(dx,dy)||.001,L=27,M=25,d=clamp(dist,2.01,L+M-.01);
+   if(dist!==d){dx*=d/dist;dy*=d/dist;end=[roundPose(hip[0]+dx),roundPose(hip[1]+dy)];}
+   let along=(L*L-M*M+d*d)/(2*d),bend=Math.sqrt(Math.max(0,L*L-along*along)),dir=s.gaitSign||1;
+   k=[roundPose(hip[0]+dx/d*along+dy/d*bend*dir),roundPose(hip[1]+dy/d*along-dx/d*bend*dir)];
+  }else{
+   k=joint(...hip,24,angle+side*4);end=joint(...k,23,angle+num(knee)-side*3);
+  }
+  if(foot){
+   let restK=joint(...hip,24,side*4),restEnd=joint(...restK,23,side);k=k.map((n,i)=>roundPose(mix(restK[i],n,foot.env)));end=end.map((n,i)=>roundPose(mix(restEnd[i],n,foot.env)));
+  }
+  let toe=end[0]+(foot?mix(side*9,12,foot.env):side*9);
+  return limbPath(hip,k,end,left?shadeColor(pants,-.075):pants,12)+P('M'+end[0]+' '+end[1]+'L'+roundPose(toe)+' '+end[1],'none',shoe,9);
+ }
+ function armArt(side){
+  let left=side<0,angle=left?(s.armLeft??arm):(s.armRight??-arm),elbow=left?s.elbowLeft:s.elbowRight,wrist=left?s.wristLeft:s.wristRight,shoulder=[side*24,-101];
+  let upper=angle-side*15,k=joint(...shoulder,17,upper),fore=upper+num(elbow,side*7),hand=joint(...k,15,fore);
+  return limbPath(shoulder,k,hand,left?shadeColor(f,-.06):f,12)+G(E(0,1,5.7,7,skin)+E(side*4,-1,2.4,3.7,skin),'translate('+hand.join(' ')+') rotate('+roundPose(fore+num(wrist))+')');
+ }
+ let a=E(0,3,30,7,'#20213726')+legArt(-1)+legArt(1)+armArt(-1)+R(-25,-113,50,64,f,15)+R(-9,-127,18,19,skin,4)+armArt(1);
+ let head;
+ if(s.depthYaw!=null){
+  // Project facial features around an approximate head sphere at every display frame.
+  // Smooth visibility as an eye or mouth passes behind the silhouette.
+  let y=rad(s.depthYaw),c=Math.cos(y),si=Math.sin(y),back=smooth((-c+.12)/.66);
+  let px=(angle,r=23)=>roundPose(Math.sin(y+rad(angle))*r),vis=(angle)=>smooth((Math.cos(y+rad(angle))+.03)/.30);
+  let frontHair=P('M-31 -152Q-40 -191 -4 -188Q28 -188 33 -156L24 -158Q9 -179 -18 -165L-27 -144Z',hair);
+  let rearHair=P('M-31 -148Q-38 -187 -5 -188Q33 -192 34 -153L25 -136Q10 -127 -19 -133L-31 -148Z',hair);
+  head=C(0,-151,32,skin)+G(frontHair,'translate('+roundPose(-si*3)+' 0)');
+  if(back>0)head+=G(rearHair,'','opacity="'+roundPose(back)+'"');
+  let earVis=smooth((Math.abs(si)-.12)/.63);
+  if(earVis>0)head+=G(E(roundPose(-si*24),-149,4.8,7,shadeColor(skin,-.08)),'','opacity="'+roundPose(earVis*(1-back*.55))+'"');
+  for(let a of [-25,27]){let v=vis(a);if(v>.001)head+=G(E(px(a),-151,roundPose(3.3*(.45+.55*Math.abs(Math.cos(y+rad(a))))),eyes,'#3b3545'),'','opacity="'+roundPose(v)+'"');}
+  let v=vis(0),nx=px(0,29),nose=3*si*earVis;
+  if(v>.001){head+=G(P('M'+nx+' -148l'+roundPose(nose)+' 5','none',shadeColor(skin,-.15),1.5),'','opacity="'+roundPose(v)+'"');
+   let mx=px(0,23),mw=roundPose(7*(.38+.62*Math.max(0,c)));
+   head+=G(m?E(mx,-136,mw,Math.max(1.5,m*7),'#70424b'):P('M'+roundPose(mx-mw)+' -138Q'+mx+' -131 '+roundPose(mx+mw)+' -138','none','#88565a',2.2),'','opacity="'+roundPose(v)+'"');
+  }
+ }else if(s.depthView==='back'){
+  head=C(0,-151,32,skin)+P('M-31 -148Q-38 -187 -5 -188Q33 -192 34 -153L25 -136Q10 -127 -19 -133L-31 -148Z',hair)+P('M-15 -167Q4 -180 20 -164','none',shadeColor(hair,.12),2);
+ }else if(s.depthView==='side'){
+  head=C(-3,-151,31,skin)+P('M24 -163Q30 -156 30 -151L38 -144L29 -140Q28 -134 20 -130Z',skin)+P('M-31 -149Q-37 -188 -5 -188Q25 -188 29 -161L14 -167Q9 -149 -9 -143L-18 -131Z',hair)+E(-8,-149,6,8,shadeColor(skin,-.07))+E(17,-151,3.3,eyes,'#3b3545')+(m?E(25,-136,5,Math.max(1.5,m*6),'#70424b'):P('M21 -136Q25 -133 30 -136','none','#88565a',2));
+ }else if(s.depthView==='three-quarter'){
+  head=C(0,-151,32,skin)+P('M-31 -151Q-38 -191 -4 -188Q29 -188 33 -156L24 -158Q9 -179 -18 -165L-27 -144Z',hair)+E(-17,-150,4.5,7,shadeColor(skin,-.06))+E(2,-151,3.3,eyes,'#3b3545')+E(19,-151,2.2,eyes,'#3b3545')+P('M11 -149l5 5','none',shadeColor(skin,-.15),1.4)+(m?E(12,-136,6,Math.max(2,m*7),'#70424b'):P('M5 -138Q12 -132 19 -138','none','#88565a',2.3));
+ }else head=C(0,-151,32,skin)+P('M-31 -152Q-40 -191 -4 -188Q28 -188 33 -156L24 -158Q9 -179 -18 -165L-27 -144Z',hair)+E(-10,-151,3.3,eyes,'#3b3545')+E(11,-151,3.3,eyes,'#3b3545')+(m?E(1,-136,7,Math.max(2,m*7),'#70424b'):P('M-8 -138Q0 -131 8 -138','none','#88565a',2.4));
+ a+=G(head,'rotate('+num(s.head)+' 0 -125)');
+ return a;
+}
+function animal(p,o,s){
+ let f=color(o.color,objPresets[p].color),eye='#463b4b',leg=num(s.leg),m=s.mouth||0;
+ function paw(i,j){
+  let far=j===0||j===2,foot=(j===0||j===3)?s.footLeft:s.footRight,upper=(j===0||j===3)?leg:-leg,col=far?shadeColor(f,-.09):f;
+  let start=[i,-26],k,end;
+  if(foot){end=[roundPose(i+foot.x*.57),roundPose(foot.y*.62)];k=[roundPose((i+end[0])/2+((j<2?-3:3)+Math.max(0,-foot.y)*.25)*foot.env),roundPose((-26+end[1])/2)];}
+  else{k=joint(i,-26,13,upper);end=joint(...k,13,upper+(j<2?10:-10)*Math.min(1,Math.abs(leg)/25));}
+  return limbPath(start,k,end,col,11)+E(end[0]+2,end[1],6,4,col);
+ }
+ let a=E(0,2,57,8,'#20213724')+G(P('M-40 -39Q-77 -73 -61 -96','none',f,11),'rotate('+num(s.tail)+' -40 -39)')+paw(-33,0)+paw(21,2)+E(-9,-39,44,29,f)+paw(-12,1)+paw(34,3)+C(34,-67,31,f);
 if(p==='dog')a+=E(10,-75,13,27,'#8e674f')+E(58,-77,12,27,'#8e674f')+E(39,-52,22,15,'#e6c6a6')+C(43,-57,5,eye);
 else if(p==='rabbit')a+=G(E(21,-111,10,35,f)+E(21,-111,5,26,'#e8bfc4'),'rotate(-7 21 -90)')+G(E(45,-111,10,34,f)+E(45,-111,5,25,'#e8bfc4'),'rotate(10 45 -90)')+C(39,-56,5,'#c78b9a');
 else a+=P('M8 -84L10 -116L31 -93ZM40 -94L62 -116L61 -82Z',f)+P('M13 -93L15 -106L25 -94ZM49 -94L58 -105L56 -91Z','#d98997')+P('M34 -58L44 -58L39 -53Z','#9b6473')+line(21,-54,5,-60,'#8a7586',1.6)+line(55,-54,70,-60,'#8a7586',1.6);
@@ -422,17 +560,206 @@ case'door':a=R(-43,-138,86,138,'#735b52',4)+R(-35,-130,70,130,f,3)+R(-25,-120,50
 case'hat':a=E(0,-4,60,10,f)+R(-35,-47,70,43,f,13)+R(-35,-20,70,10,'#fff3');break;
 default:a=R(-45,-75,90,75,f,3)+R(-8,-75,16,75,'#f5dab4a0')+P('M-45 -75L-29 -93H59L45 -75Z','#dfbd99')+P('M45 -75L59 -93V-17L45 0Z','#ad8265');}
 return a}
+// Food Maker emits ordinary, self-contained SVG assets (no raster canvas, WebGL or WASM).
+const foodPresets={
+ 'roast-potatoes':{name:'Roast potatoes',base:'#d49a45',accent:'#a86d32',count:7,serving:'plate'},
+ 'roast-dinner':{name:'Roast dinner',base:'#b47648',accent:'#d99b45',count:5,serving:'plate'},
+ 'pizza':{name:'Pizza',base:'#e9ba66',accent:'#bf5441',count:8,serving:'plate'},
+ 'sandwich':{name:'Sandwich',base:'#dbb277',accent:'#799657',count:2,serving:'plate'},
+ 'cake':{name:'Cake',base:'#d9a172',accent:'#f2d2c9',count:1,serving:'plate'},
+ 'soup':{name:'Soup',base:'#ce8150',accent:'#edcc86',count:6,serving:'bowl'},
+ 'pasta':{name:'Pasta',base:'#e6bc6f',accent:'#b95b46',count:8,serving:'plate'},
+ 'rice':{name:'Rice',base:'#eae5d3',accent:'#d5b57f',count:8,serving:'bowl'},
+ 'fruit':{name:'Fruit',base:'#db6a56',accent:'#eda34d',count:7,serving:'plate'},
+ 'custom-bites':{name:'Custom bites',base:'#d4ae75',accent:'#b27d4f',count:6,serving:'plate'}
+};
+function foodConfig(input={}){
+ let kind=Object.hasOwn(foodPresets,input.kind)?input.kind:'roast-potatoes',d=foodPresets[kind];
+ return {kind,name:String(input.name||d.name).slice(0,100),base:color(input.base,d.base),accent:color(input.accent,d.accent),count:Math.round(clamp(num(input.count,d.count),1,16)),serving:['plate','bowl','loose'].includes(input.serving)?input.serving:d.serving,garnish:input.garnish===true||input.garnish==='true',shape:['irregular','round','square','triangle'].includes(input.shape)?input.shape:'irregular'};
+}
+function foodSVG(input={}){
+ let c=foodConfig(input),{kind,base,accent,count,serving,garnish,shape}=c;
+ let dark=shadeColor(base,-.26),light=shadeColor(base,.19),a='',k='';
+ const pos=(i,n,rx=43,ry=13)=>{let q=i*2.3999632297,r=n===1?0:Math.sqrt((i+.55)/n);return [roundPose(80+Math.cos(q)*rx*r),roundPose(58+Math.sin(q)*ry*r)]};
+ const grad=(id,col)=>'<linearGradient id="'+id+'" x1="12%" y1="0%" x2="52%" y2="100%"><stop offset="0" stop-color="'+shadeColor(col,.19)+'"/><stop offset=".65" stop-color="'+col+'"/><stop offset="1" stop-color="'+shadeColor(col,-.21)+'"/></linearGradient>';
+ const defs='<defs>'+grad('base',base)+grad('accent',accent)+grad('plate','#eeeae1')+'</defs>';
+ function bite(x,y,size,i,form='irregular',col='url(#base)'){
+   let r=size,rot=(i*41)%65-32,d;
+   if(form==='round')return G(E(0,1,r,r*.76,col)+E(-r*.28,-r*.25,r*.29,r*.13,'#fff3'),'translate('+x+' '+y+') rotate('+rot+')');
+   if(form==='square')d='M'+(-r)+' '+(-r*.55)+'Q'+(-r)+' '+(-r*.8)+' '+(-r*.5)+' '+(-r*.8)+'H'+(r*.7)+'Q'+r+' '+(-r*.8)+' '+r+' 0V'+(r*.62)+'L'+(-r*.8)+' '+(r*.72)+'Z';
+   else if(form==='triangle')d='M'+(-r)+' '+(r*.65)+'L0 '+(-r)+'L'+r+' '+(r*.65)+'Z';
+   else d='M'+(-r*.96)+' '+(-r*.22)+'L'+(-r*.48)+' '+(-r*.84)+'L'+(r*.22)+' '+(-r*.9)+'L'+(r*.88)+' '+(-r*.48)+'L'+r+' '+(r*.23)+'L'+(r*.42)+' '+(r*.75)+'L'+(-r*.55)+' '+(r*.68)+'Z';
+   return G(P(d,col,dark,1.15)+P('M'+(-r*.65)+' '+(-r*.23)+'L'+(-r*.33)+' '+(-r*.56)+'L'+(r*.2)+' '+(-r*.62),'none',light,2.1)+P('M'+(r*.42)+' '+(r*.45)+'L'+(r*.68)+' '+(r*.05),'none',accent,2.2),'translate('+x+' '+y+') rotate('+rot+')');
+ }
+ if(serving!=='loose')a+=E(80,76,67,9,'#30314324')+E(80,66,69,23,'url(#plate)')+E(80,65,57,17,'#d9dcd9')+E(80,63,55,15,'#f9f6ec');
+ if(serving==='bowl')a+=P('M21 57Q28 89 80 91Q132 89 139 57Z','url(#plate)','#c1c4c1',1.2)+E(80,57,59,20,'#d6d8d2')+E(80,57,54,16,'#f2eee4');
+ if(kind==='pizza'){
+  k=E(80,56,53,24,'url(#base)')+E(80,54,46,19,'#d48a46')+E(80,53,43,17,'#f2cb76');
+  for(let i=0;i<count;i++){let [x,y]=pos(i,count,37,13);k+=E(x,y-4,5.5,3.8,'url(#accent)');}
+  k+=P('M36 53L124 53M80 35V71M48 40L112 66M48 66L112 40','none','#9d673455',.9);
+ }else if(kind==='sandwich'){
+  for(let i=0;i<Math.min(4,count);i++){let x=58+i*Math.min(21,44/Math.max(1,count-1)),y=57-i%2*8;k+=G(P('M-29 10L0 -22L30 12Z','url(#base)',dark,1.3)+P('M-29 8L-23 5L-16 9L-8 5L0 9L7 5L15 9L22 5L30 9','none','url(#accent)',5)+P('M-29 2L0 -30L30 4Z','url(#base)',dark,1.3)+P('M-20 -1L0 -23L21 -1','none',light,1.9),'translate('+x+' '+y+')');}
+ }else if(kind==='cake'){
+  let h=clamp(count*5+17,22,42);
+  k=P('M35 '+(61-h)+'L81 '+(46-h)+'L125 '+(60-h)+'V65L81 80L35 65Z','url(#base)',dark,1.1)+P('M35 '+(55-h/2)+'L81 '+(70-h/2)+'L125 '+(55-h/2)+'V'+(61-h/2)+'L81 '+(76-h/2)+'L35 '+(61-h/2)+'Z','url(#accent)')+P('M35 '+(61-h)+'L81 '+(46-h)+'L125 '+(60-h)+'L81 '+(76-h)+'Z','url(#accent)')+C(81,52-h,5,'#b64e54')+P('M81 '+(47-h)+'q5 -7 9 -5','none','#689252',1.5);
+ }else if(kind==='soup'){
+  k=E(80,57,52,15,'url(#base)');
+  for(let i=0;i<count;i++){let [x,y]=pos(i,count,41,11);k+=E(x,y-1,3.7,1.7,'url(#accent)');}
+  k+=P('M39 56Q66 47 89 53','none','#fff5',1.8);
+ }else if(kind==='rice'||kind==='pasta'){
+  k=E(80,57,48,19,'url(#base)');
+  for(let i=0;i<count*5;i++){let [x,y]=pos(i,count*5,46,15);
+   k+=kind==='rice'?G(E(0,0,3.8,1.55,i%5?'url(#base)':'url(#accent)'),'translate('+x+' '+(y-3)+') rotate('+((i*47)%180)+')'):P('M'+(x-7)+' '+(y-4)+'q7 -8 11 -1t9 1','none',i%6?light:accent,3);
+  }
+ }else{
+  let hasMeat=kind==='roast-dinner';
+  if(hasMeat)k+=P('M36 45Q37 26 56 30Q77 23 86 42L83 58Q65 72 43 62Z','url(#base)',dark,1.3)+P('M44 43Q60 33 76 44M45 49Q60 40 75 49','none',light,2.7);
+  let pieces=[];
+  for(let i=0;i<count;i++){
+   let [x,y]=pos(i,count,hasMeat?34:48,16);if(hasMeat)x+=17;
+   pieces.push({x,y,i});
+  }
+  pieces.sort((a,b)=>a.y-b.y);
+  for(let {x,y,i} of pieces){let size=clamp(26/Math.sqrt(count)*1.4,8,21);k+=bite(x,y-6,size,i,kind==='fruit'?'round':kind==='custom-bites'?shape:'irregular',hasMeat||kind==='fruit'&&i%2?'url(#accent)':'url(#base)');}
+  if(hasMeat)for(let i=0;i<6;i++)k+=C(27+i*3,61+(i*5)%7,3.7,'#7e9e62');
+ }
+ if(garnish){for(let i=0;i<7;i++){let [x,y]=pos(i,7,38,11);k+=G(E(-2,0,3.2,1.4,'#63844c')+E(2,-2,3.2,1.2,'#84a263'),'translate('+x+' '+(y-7)+') rotate('+i*37+')');}}
+ a+=k;
+ if(serving==='bowl')a+=P('M22 60Q80 85 138 60Q130 81 113 87Q80 96 47 87Q30 81 22 60Z','url(#plate)','#bfc4bf',1.1);
+ // Crop the viewBox around the actual artwork, with the bottom at the table anchor.
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 13 144 '+(serving==='bowl'?81:serving==='plate'?72:68)+'">'+defs+a+'</svg>';
+}
 function defaultBg(p='house'){let d=bgPresets[p]||bgPresets.house;return {id:uid('bg'),preset:p,sky:d.sky,ground:d.ground,time:'day',transition:'cut'}}
 function defaultObject(p,x=480,y=418){return {id:uid(p),preset:p,name:objPresets[p]?.name||title(p),x,y,scale:1,stretchX:1,stretchY:1,rotation:0,opacity:1,color:objPresets[p]?.color||'#caa17b',skin:'#e7b797',hair:'#55445a',facing:'right'}}
+// Optional 2.5D mode. All projection, face sorting and lighting are ordinary JS
+// and SVG. A bounded number of polygons per solid avoids a software rasterizer.
+const DEPTH_MIN=-300,DEPTH_MAX=1600,DEPTH_CAM=360;
+const depthMode=b=>b?.sceneMode==='2.5d'||(b?.sceneMode==null&&b?.mode==='2.5d');
+const depthZ=z=>clamp(num(z),DEPTH_MIN,DEPTH_MAX);
+const horizon=b=>clamp(num(b?.horizon,226),70,410);
+const focalLength=b=>clamp(num(b?.focalLength,900),600,1600);
+const rad=a=>a*Math.PI/180;
+const wrapYaw=a=>((num(a)+180)%360+360)%360-180;
+const angleMix=(a,b,p)=>num(a)+wrapYaw(num(b)-num(a))*p;
+const truthy=v=>v===true||v==='true';
+function projectPoint(x,y,z,bg,camera={}){
+ let d=depthZ(z),f=focalLength(bg),h=horizon(bg),camZ=clamp(num(camera.z),-DEPTH_CAM,DEPTH_CAM);
+ let factor=clamp(f/Math.max(f/3,f+d-camZ),.25,3),cx=num(camera.x,W/2),cy=num(camera.y,H/2),yaw=rad(clamp(num(camera.yaw),-45,45)),pitch=rad(clamp(num(camera.pitch),-25,25));
+ // Pan is compensated by distance, so the crop translates near objects faster.
+ let px=W/2+(num(x)-W/2)*factor+(cx-W/2)*(1-factor)-Math.sin(yaw)*150*factor;
+ let py=h+(num(y)-h)*factor+(cy-H/2)*(1-factor)+Math.sin(pitch)*125*factor;
+ return {x:px,y:py,factor,z:d};
+}
+function unprojectPoint(x,y,z,bg,camera={}){
+ let p=projectPoint(0,0,z,bg,camera);return {x:(num(x)-p.x)/p.factor,y:(num(y)-p.y)/p.factor};
+}
+function depthBackdrop(b,camera={}){
+ let art=background(b);if(!depthMode(b))return art;
+ if(truthy(b.depthFloor)){
+  let h=horizon(b),ground=color(b.ground,bgPresets[b.preset]?.ground||'#b5b5c3'),id='depth-floor-'+(++svgInstance);
+  art+='<defs><linearGradient id="'+id+'" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="'+shadeColor(ground,.12)+'"/><stop offset="1" stop-color="'+shadeColor(ground,-.1)+'"/></linearGradient></defs>'+R(0,h,W,H-h,'url(#'+id+')');
+  for(let x=-720;x<=1680;x+=160)art+=P('M480 '+h+'L'+x+' 540','none','#393f5816',1.5);
+  for(let j=1;j<=8;j++){let y=h+(H-h)*Math.pow(j/8,1.9);art+=line(0,roundPose(y),W,roundPose(y),'#393f5816',1.4);}
+ }
+ let dx=(num(camera.x,W/2)-W/2)*.50-Math.sin(rad(num(camera.yaw)))*48,dy=(num(camera.y,H/2)-H/2)*.50+Math.sin(rad(num(camera.pitch)))*38;
+ let zoom=1+Math.max(Math.abs(dx)*2/W,Math.abs(dy)*2/H)+Math.max(0,num(camera.z))/360*.04;
+ return Math.abs(dx)+Math.abs(dy)+Math.abs(zoom-1)>.00001?G(art,'translate('+roundPose(W/2+dx)+' '+roundPose(H/2+dy)+') scale('+roundPose(zoom)+') translate(-480 -270)'):art;
+}
+// Fixed, low-poly primitives; faces are projected, backface-culled and painted far to near.
+const depthShapes=['auto','flat','cuboid','cylinder','sphere'];
+const autoSolids=new Set(['box','table','chair','house','ball','book','phone']);
+function cuboid(w,h,d,x=0,y=0,z=0,fill='#b49577'){
+ let a=x-w/2,b=x+w/2,t=y-h,u=y,v=z-d/2,q=z+d/2,verts=[[a,t,v],[b,t,v],[b,u,v],[a,u,v],[a,t,q],[b,t,q],[b,u,q],[a,u,q]];
+ return {verts,faces:[[0,3,2,1],[4,5,6,7],[0,1,5,4],[3,7,6,2],[0,4,7,3],[1,2,6,5]],fill};
+}
+function cylinder(r,h,fill){
+ let sides=12,verts=[],faces=[];
+ for(let j=0;j<2;j++)for(let i=0;i<sides;i++){let a=i*2*Math.PI/sides;verts.push([Math.cos(a)*r,j===0?-h:0,Math.sin(a)*r]);}
+ // Increasing circle angle is clockwise in the XZ plane, so top normals point upward.
+ faces.push(Array.from({length:sides},(_,i)=>i));faces.push(Array.from({length:sides},(_,i)=>sides*2-1-i));
+ for(let i=0;i<sides;i++){let j=(i+1)%sides;faces.push([i,i+sides,j+sides,j]);}
+ return {verts,faces,fill};
+}
+function roof(fill){
+ return {verts:[[-65,-92,-38],[65,-92,-38],[0,-142,-38],[-65,-92,38],[65,-92,38],[0,-142,38]],faces:[[0,1,2],[3,5,4],[0,3,4,1],[0,2,5,3],[1,4,5,2]],fill};
+}
+function makeSolidModel(p,shape,fill){
+ if(shape==='cylinder')return [cylinder(39,80,fill)];
+ if(shape==='cuboid'||p==='box')return [cuboid(90,75,68,0,0,0,fill)];
+ if(p==='table'){
+  let model=[cuboid(152,14,72,0,-47,0,fill)];for(let x of [-61,61])for(let z of [-25,25])model.push(cuboid(12,47,12,x,0,z,shadeColor(fill,-.16)));return model;
+ }
+ if(p==='chair'){
+  let model=[cuboid(58,10,52,0,-43,0,fill),cuboid(54,49,11,0,-53,21,shadeColor(fill,-.04))];
+  for(let x of [-22,22])for(let z of [-19,19])model.push(cuboid(9,43,9,x,0,z,shadeColor(fill,-.13)));return model;
+ }
+ if(p==='house')return [cuboid(118,93,70,0,0,0,fill),roof('#a66f71'),cuboid(23,46,2,0,0,-36,'#886e62'),cuboid(28,25,2,-34,-48,-36,'#9fc8d4'),cuboid(28,25,2,34,-48,-36,'#9fc8d4')];
+ if(p==='book')return [cuboid(85,68,19,0,0,0,fill),cuboid(79,61,17,1,-3,1,'#f0e6d4'),cuboid(3,68,20,-40,0,0,shadeColor(fill,-.14))];
+ if(p==='phone')return [cuboid(58,92,12,0,0,0,fill),cuboid(49,73,1,0,-12,-6.5,'#b8d0db')];
+ return [cuboid(90,75,68,0,0,0,fill)];
+}
+const solidCache=new Map();
+function solidModel(p,shape,fill){let key=p+'|'+shape+'|'+fill,model=solidCache.get(key);if(!model){model=makeSolidModel(p,shape,fill);if(solidCache.size>=64)solidCache.delete(solidCache.keys().next().value);solidCache.set(key,model);}return model;}
+function drawSolid(model,yaw,pitch){
+ let y=rad(yaw),p=rad(pitch),cy=Math.cos(y),sy=Math.sin(y),cp=Math.cos(p),sp=Math.sin(p),faces=[];
+ function rotate(v){let [x,h,z]=v,X=x*cy+z*sy,Z=-x*sy+z*cy;return [X,h*cp-Z*sp,h*sp+Z*cp];}
+ for(let mesh of model){let v=mesh.verts.map(rotate);for(let face of mesh.faces){
+  let a=v[face[0]],b=v[face[1]],c=v[face[2]],u=b.map((n,i)=>n-a[i]),w=c.map((n,i)=>n-a[i]),nx=u[1]*w[2]-u[2]*w[1],ny=u[2]*w[0]-u[0]*w[2],nz=u[0]*w[1]-u[1]*w[0],len=Math.hypot(nx,ny,nz)||1;
+  if(nz>=-.00001)continue;
+  let z=face.reduce((t,k)=>t+v[k][2],0)/face.length,light=clamp(-ny/len*.14-nx/len*.10-.025,-.20,.18);
+  let d='M'+face.map(k=>roundPose(v[k][0])+' '+roundPose(v[k][1])).join('L')+'Z';
+  faces.push({z,art:P(d,shadeColor(mesh.fill,light),shadeColor(mesh.fill,-.23),.7,'data-depth-face="true"')});
+ }}
+ // A small model-level pitch suggests the top surface; retain the nominal foot anchor.
+ return faces.sort((a,b)=>b.z-a.z).map(v=>v.art).join('');
+}
+function depthSolid(o){let shape=depthShapes.includes(o.shape3d)?o.shape3d:'auto';return shape!=='flat'&&(shape!=='auto'||autoSolids.has(o.preset));}
+function defaultDepthYaw(o){return depthSolid(o)?28:0;}
+function depthAppearance(o,s){
+ let shape=depthShapes.includes(o.shape3d)?o.shape3d:'auto',solid=depthSolid(o);
+ let fill=color(s.color||o.color,objPresets[o.preset]?.color||'#b49577'),yaw=wrapYaw(num(s.yaw,num(o.rotationY,solid?28:0))-num(s.cameraYaw)),pitch=clamp(num(o.rotationX,0)+num(s.cameraPitch),-38,38);
+ if(solid){
+  let art,sh=truthy(o.noShadow)?'':E(0,5,o.preset==='table'?76:43,9,'#20213725');
+  if(shape==='sphere'||shape==='auto'&&o.preset==='ball'){
+   let id='depth-ball-'+(++svgInstance);art='<defs><radialGradient id="'+id+'" cx="32%" cy="25%" r="80%"><stop offset="0" stop-color="'+shadeColor(fill,.29)+'"/><stop offset=".58" stop-color="'+fill+'"/><stop offset="1" stop-color="'+shadeColor(fill,-.25)+'"/></radialGradient></defs>'+C(0,-39,39,'url(#'+id+')');
+  }else art=drawSolid(solidModel(o.preset,shape,fill),yaw,clamp(16+pitch,-45,50));
+  return {art:sh+art,flip:1,width:1,solid:true};
+ }
+ let abs=Math.abs(yaw),width=1,flip=o.facing==='left'?-1:1,art;
+ // Continuous silhouettes and angle-based visibility. Directional assets are
+ // blended only near their neighbouring view boundaries (at most two renders).
+ const cosine=Math.abs(Math.cos(rad(yaw))),sideFlip=yaw<0?-1:1;
+ if(o.preset==='human'){
+  width=.72+.28*cosine;
+  art=person({...o,color:fill},{...s,depthYaw:yaw});flip=1;
+ }else if(o.preset==='svg'&&o.svg&&(o.svgSide||o.svgBack)){
+  width=.66+.34*cosine;
+  let front=()=>objectArt(o,s),side=()=>o.svgSide?renderSVGAsset(o.svgSide,s)||front():front(),rear=()=>o.svgBack?renderSVGAsset(o.svgBack,{...s,mouth:0})||front():front();
+  let draw=(fn,mirror,alpha)=>alpha>.001?G(fn(),'scale('+mirror+' 1)',alpha<.999?'opacity="'+roundPose(alpha)+'"':''):'';
+  let f1,f2,flip1,flip2,m;
+  if(abs<=90){f1=front;f2=side;flip1=flip;flip2=sideFlip;m=smooth((abs-32)/35);}
+  else{f1=side;f2=rear;flip1=sideFlip;flip2=1;m=smooth((abs-111)/27);}
+  // Keep overlapping silhouettes opaque instead of fading the entire
+  // character through the scenery. Blend the turning artwork on top.
+  art=m<=.001?draw(f1,flip1,1):m>=.999?draw(f2,flip2,1):draw(f1,flip1,1)+draw(f2,flip2,m);flip=1;
+ }else{
+  // Flat artwork stays flat; its width never snaps at a view boundary.
+  art=objectArt(o,s);width=Math.max(.12,.12+.88*cosine);
+  if(abs>90)flip=-flip;
+ }
+ let shadow=(o.preset==='svg'&&!truthy(o.noShadow))?E(0,4,32,6,'#1f283622'):'';
+ return {art:shadow+art,flip,width,solid:false};
+}
 function objectSvg(o,s={},select=false,interactive=false){let x=num(s.x,o.x),y=num(s.y,o.y),scale=Math.max(.03,num(s.scale,o.scale||1)),r=num(s.rot,o.rotation||0),opacity=clamp(num(s.opacity,o.opacity??1)),fx=(s.flip??(o.facing==='left'?-1:1)),preset=s.preset||o.preset;
-let sx=clamp(num(o.stretchX,1),.05,12),sy=clamp(num(o.stretchY,1),.05,12),art=objectArt({...o,preset},s),extra=interactive?'data-object="'+esc(o.id)+'" class="stage-object object-handle"':'';
+let sx=clamp(num(o.stretchX,1),.05,12),sy=clamp(num(o.stretchY,1),.05,12),appearance=s.depthMode?depthAppearance({...o,preset},s):null,art=appearance?appearance.art:objectArt({...o,preset},s),extra=interactive?'data-object="'+esc(o.id)+'" class="stage-object object-handle"':'';
+if(appearance){fx=appearance.flip;sx*=appearance.width;}
 return G(G(art,'scale('+(scale*sx*fx*(s.sx||1))+' '+scale*sy*(s.sy||1)+')'), 'translate('+x+' '+y+') rotate('+r+')',extra+' opacity="'+opacity+'"')+(select?G(R(-76*scale*sx,-195*scale*sy,152*scale*sx,205*scale*sy,'none',4,'stroke="#bba5ff" stroke-width="3" stroke-dasharray="8 5" pointer-events="none"')+C(-76*scale*sx,-195*scale*sy,4,'#f2ecff')+C(76*scale*sx,10*scale*sy,4,'#f2ecff'),'translate('+x+' '+y+') rotate('+r+')','pointer-events="none"'):'')
 }
 function ease(t,type){t=clamp(t);return type==='ease-in'?t*t:type==='ease-out'?1-(1-t)*(1-t):type==='linear'?t:t*t*(3-2*t)}
 function progress(t,tr,dur){let d=Math.max(.001,num(tr.duration,dur));let raw=(t-num(tr.delay,0))/d;if(tr.loop===true||tr.loop==='true')raw=Math.max(0,raw)%1;return ease(raw,tr.ease||'linear')}
 function direction(a){return a.includes('right')?[1,0]:a.includes('up')||a.includes('top')?[0,-1]:a.includes('down')||a.includes('bottom')?[0,1]:[-1,0]}
-function bgTransition(old,next,tr,t,dur){let a=tr?.animation||'cut',p=progress(t,tr||{},dur),q=1-p,b=background(old),n=background(next||old),dx,dy;
-if(!tr||a==='cut')return b;
+function bgTransition(old,next,tr,t,dur,camera={}){let a=tr?.animation||'cut',p=progress(t,tr||{},dur),q=1-p,b=depthBackdrop(old,camera),dx,dy;
+if(!tr||a==='cut')return b;let n=depthBackdrop(next||old,camera);
 if(a==='fade-through-black'||a==='fade-through-white')return (p<.5?b:n)+R(0,0,W,H,a.endsWith('black')?'#10111b':'#fff',0,'opacity="'+(1-Math.abs(p-.5)*2)+'"');
 if(a==='dissolve'){let mask='';for(let i=0;i<24;i++)for(let j=0;j<14;j++){let v=((i*73+j*121+i*j*17)%233)/233;if(v<=p)mask+=R(i*40,j*40,40,40,'white');}return b+'<defs><clipPath id="sceneWipe">'+mask+'</clipPath></defs><g clip-path="url(#sceneWipe)">'+n+'</g>';}if(a==='fade'||a==='morph'||a==='day-night')return b+G(n,'','opacity="'+p+'"');
 if(a.startsWith('slide-')||a.startsWith('push-')||a==='whip-pan'||a==='parallax-scroll'){[dx,dy]=direction(a+'-'+(tr.direction||''));return G(b,'translate('+(a.startsWith('push')||a==='parallax-scroll'?dx*W*p:0)+' '+(a.startsWith('push')||a==='parallax-scroll'?dy*H*p:0)+')')+G(n,'translate('+(-dx*W*q)+' '+(-dy*H*q)+')');}
@@ -454,7 +781,10 @@ function resolveAutoMotion(frame,next,tr){
  if(!from)return tr;
  let endx=to?.x??num(tr.endx,from.x),endy=to?.y??num(tr.endy,from.y);
  let facing=endx<from.x?'left':endx>from.x?'right':from.facing||'right';
- return {...tr,startx:num(from.x),starty:num(from.y),endx:num(endx),endy:num(endy),facing};
+ let out={...tr,startx:num(from.x),starty:num(from.y),endx:num(endx),endy:num(endy),facing};
+ if(depthMode(frame?.bg)||from.z!=null||to?.z!=null||tr.startz!=null||tr.endz!=null){out.startz=depthZ(from.z);out.endz=depthZ(to?.z??tr.endz??from.z);}
+ if(String(tr.animation).split('+').includes('rotate-y')){out.fromYaw=num(from.rotationY,defaultDepthYaw(from));out.toYaw=num(to?.rotationY,num(tr.toYaw,out.fromYaw));}
+ return out;
 }
 function musicBeat(movie,frameDuration,frameTime,movieTime){const track=(movie.music||[]).find(t=>t.notes?.length);if(!track)return null;return track.mode==="sync"?frameTime/Math.max(.05,num(frameDuration,3))*Math.max(1,num(track.beats,4)):Math.max(0,movieTime)*clamp(num(track.tempo,120),20,440)/60}
 
@@ -465,7 +795,7 @@ case'groove':s.arm=w*50;s.leg=w*26;s.rot+=w*7;s.y-=h*8;break;
 case'step-touch':s.x+=w*22;s.leg=w*32;s.arm=-w*40;s.y-=h*7;break;
 case'arm-wave':s.arm=65+a*65;s.rot+=a*9;s.leg=w*12;break;
 case'clap':s.arm=-42-Math.abs(w)*38;s.y-=h*7;s.rot+=w*4;break;
-case'turn':{let face=Math.cos(p*2*Math.PI);s.sx=Math.max(.18,Math.abs(face));s.flip*=face<0?-1:1;s.arm=40;s.leg=w*17;break;}
+case'turn':{if(s.yaw!=null)s.yaw+=360*smooth(p);else{let face=Math.cos(p*2*Math.PI);s.sx=Math.max(.18,Math.abs(face));s.flip*=face<0?-1:1;}s.arm=40;s.leg=w*17;break;}
 case'hop':s.y-=h*35;s.arm=w*70;s.leg=w*35;break;
 case'kick':s.leg=w*75;s.arm=-w*35;s.rot+=w*10;break;
 case'body-roll':s.sx=1+a*.12;s.sy=1-a*.10;s.rot+=a*13;s.arm=a*30;break;
@@ -473,21 +803,86 @@ case'pose':s.arm=85;s.leg=20;s.rot+=-8;break;
 case'robot':s.arm=Math.round(w*2)*30;s.leg=Math.round(w*2)*15;s.rot+=Math.round(a*2)*5;break;
 }return true;}
 
-function stateFor(o,frame,next,t,speech,musicBeat){let s={x:num(o.x),y:num(o.y),scale:num(o.scale,1),rot:num(o.rotation),opacity:num(o.opacity,1),flip:o.facing==='left'?-1:1},nxt=next?.objects?.find(q=>q.id===o.id);
-for(let record of frame.transitions||[]){let tr=resolveAutoMotion(frame,next,record);if(tr.object1!==o.id&&tr.object2!==o.id)continue;
+// For live playback and recorded exports, a supplied speech map is authoritative:
+ // missing IDs mean silence, including lines skipped during a seek. Only a
+ // visual-only animation preview may use a duration-bounded synthetic mouth.
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+function poseEnvelope(p,edge=.13){return smooth(p/edge)*smooth((1-p)/edge);}
+function naturalGait(s,o,tr,name,p,sx,sy,ex,ey,depthTravel=0){
+ const distance=Math.hypot(ex-sx,ey-sy,depthTravel),scale=Math.max(.05,num(o.scale,1)),size=scale*clamp(num(o.stretchX,1),.05,12);
+ const stride=name==='run'?90:name==='sneak'?47:name==='crawl'?47:68;
+ const cycles=distance/size/stride,angle=cycles*p*Math.PI*2,env=distance>.01?poseEnvelope(p):0;
+ const amplitude=name==='run'?38:name==='sneak'?19:27;
+ const swing=Math.sin(angle),bob=(1-Math.cos(angle*2))*.5*env*clamp(num(tr.bounce,name==='run'?6:name==='sneak'?1.5:3),0,28);
+ s.leg=swing*amplitude*env;s.arm=-swing*amplitude*(name==='run'?.95:.72)*env;
+  s.kneeLeft=-(Math.max(0,-swing)*25+3)*env;s.kneeRight=-(Math.max(0,swing)*25+3)*env;
+ s.elbowLeft=-(8+Math.max(0,swing)*13)*env;s.elbowRight=(8+Math.max(0,-swing)*13)*env;
+ s.wristLeft=Math.sin(angle-.5)*5*env;s.wristRight=-s.wristLeft;
+ s.ankleLeft=-s.leg*.22;s.ankleRight=s.leg*.22;
+ s.gaitSign=1; // character is mirrored as a whole when facing left
+ s.y-=bob*scale*clamp(num(o.stretchY,1),.05,12);
+ s.head=swing*1.7*env;s.tail=Math.sin(angle*.5)*8*env;
+ if(['walk','run','sneak'].includes(name)){
+  let duty=name==='run'?.54:.6,span=stride*duty/2;
+  function foot(offset){
+   let u=((cycles*p+offset)%1+1)%1,x,y=0;
+   if(u<duty)x=mix(span,-span,u/duty);
+   else{let v=(u-duty)/(1-duty);x=mix(-span,span,smooth(v));y=-Math.sin(v*Math.PI)*(name==='run'?17:name==='sneak'?5:11);}
+   return {x:x*env,y:y*env+bob,env};
+  }
+  if(distance>.01&&env>0){s.footLeft=foot(.15);s.footRight=foot(.65);}
+ }
+ if(name==='sneak')s.sy=1-.12*env;
+ if(name==='crawl'||name==='swim')s.rot+=12*s.flip*env;
+ if(name==='run')s.rot+=num(tr.lean,6)*s.flip*env;
+}
+function handGesture(s,name,p,phase,loop){
+ let env=loop?1:poseEnvelope(p,.18),w=Math.sin(phase*Math.PI*2*1.15),slow=Math.sin(phase*Math.PI*2*.65);
+ let left=0,right=0,el=0,er=0,wl=0,wr=0;
+ switch(name){
+ case'wave':right=-110;er=-34+w*18;wr=w*14;left=slow*5;break;
+ case'point':right=-90;er=-5;wr=-5;break;
+ case'shrug':left=49;right=-49;el=65;er=-65;break;
+ case'clap':left=-32+Math.abs(w)*20;right=32-Math.abs(w)*20;el=-25;er=25;break;
+ case'cheer':left=120+w*13;right=-120+w*13;el=16;er=-16;break;
+ default: return;
+ }
+ s.arm=left*env;s.armLeft=left*env;s.armRight=right*env;s.elbowLeft=el*env;s.elbowRight=er*env;s.wristLeft=wl*env;s.wristRight=wr*env;
+}
+function stateFor(o,frame,next,t,speech,musicBeat){let s={x:num(o.x),y:num(o.y),scale:num(o.scale,1),rot:num(o.rotation),opacity:num(o.opacity,1),flip:o.facing==='left'?-1:1},nxt=next?.objects?.find(q=>q.id===o.id),spatial=depthMode(frame.bg);
+if(spatial){s.z=depthZ(o.z);s.yaw=num(o.rotationY,defaultDepthYaw(o));}
+const liveSpeech=speech!=null,liveMouth=liveSpeech&&Object.prototype.hasOwnProperty.call(speech,o.id)?clamp(num(speech[o.id],0)):0;
+const within=(tr,phase,d)=>phase<d||tr.loop===true||tr.loop==='true';
+function previewMouth(tr,phase,d,value){if(!liveSpeech&&tr.mouthSync!=='none'&&within(tr,phase,d))s.mouth=value;}
+
+for(let record of frame.transitions||[]){if(record.object1!==o.id&&record.object2!==o.id)continue;let tr=resolveAutoMotion(frame,next,record);
 let p=progress(t,tr,frame.duration),q=1-p,active=t>=num(tr.delay,0),d=Math.max(.01,num(tr.duration,frame.duration)),phase=Math.max(0,t-num(tr.delay,0)),wave=Math.sin((tr.beatSync==="music"&&Number.isFinite(musicBeat)?musicBeat:phase*2)*2*Math.PI*num(tr.speed,1)),hop=Math.sin(p*Math.PI),other=frame.objects.find(x=>x.id===tr.object2)||next?.objects.find(x=>x.id===tr.object2),target=next?.objects.find(x=>x.id===tr.object2)||nxt,second=tr.object1!==o.id;
 if(!active)continue;
 for(let name of String(tr.animation||'fade').split('+')){if(!allNames.has(name))name='fade';
 if(groups.Interactions.includes(name)&&tr.object2){
-let first=frame.objects.find(x=>x.id===tr.object1),dest=other||target;if(second){if(['eat','bite','drink'].includes(name)){let count=Math.max(1,Math.round(num(tr.bites,num(tr.sips,3)))),bite=Math.floor(Math.max(0,(p-.2)/.8)*count+.00001)/count;s.scale*=Math.max(.01,1-bite*.9);s.opacity*=p>=1?0:Math.max(0,1-bite);}else if(['combine','merge'].includes(name))s.opacity*=q;else if(['hit','punch','kick','slap','push','scare','collide','bump','throw','flee'].includes(name)){s.x+=num(tr.distance,100)*p;s.y-=name==='throw'?hop*num(tr.arc,100):hop*20;}else if(['grab','hold','pick-up','carry','give','receive','attach','stack','put-down','follow'].includes(name)&&first){s.x=mix(s.x,first.x+35,p);s.y=mix(s.y,first.y-45,p);}else if(name==='swap-positions'&&first){s.x=mix(s.x,first.x,p);s.y=mix(s.y,first.y,p);}else if(['hug','kiss','handshake','high-five','dance-with','play','fight'].includes(name)){s.arm=wave*55;s.y-=Math.abs(wave)*9;if(name==='dance-with')dancePose(s,tr,musicBeat,phase);}continue;}
-if(dest){let close=['eat','bite','drink','kiss','hug','hit','punch','kick','slap','push','pull','grab','hold','pick-up','give','high-five','handshake','pet','feed','chase','sit-on','ride','open','close','enter','exit','attach','combine','merge','swap-positions','collide','bump','stack','pour','cut','fight','dance-with','play'].includes(name);if(close){let gap=['swap-positions','enter','stack','sit-on','ride'].includes(name)?0:55,sign=dest.x>=o.x?1:-1;s.x=mix(s.x,dest.x-gap*sign,p);s.y=mix(s.y,dest.y,p);s.leg=wave*27;s.arm=wave*44;}if(name==='talk-to')s.mouth=speech?.[o.id]??(Math.abs(wave)*.8);if(name==='flee')s.x-=num(tr.distance,120)*p;if(name==='follow'){s.x=mix(o.x,dest.x+num(tr.offsetx,-70),p);s.y=mix(o.y,dest.y+num(tr.offsety,0),p);}if(name==='eat'||name==='bite'||name==='drink'){let destX=dest.x-(dest.x>=o.x?1:-1)*55,arrive=Math.min(p/.34,1),returnP=clamp((p-.76)/.24),end=next?.objects.find(x=>x.id===o.id)||o;s.x=mix(mix(o.x,destX,arrive),end.x,returnP);s.y=mix(mix(o.y,dest.y,arrive),end.y,returnP);s.arm=p>.25&&p<.82?65+wave*30:wave*20;s.mouth=p>.2&&p<.95?Math.abs(wave):0;}if(name==='dance-with'&&!dancePose(s,tr,musicBeat,phase))s.y-=Math.abs(wave)*20;}continue;}
+let first=frame.objects.find(x=>x.id===tr.object1),dest=other||target;if(second){if(['eat','bite','drink'].includes(name)){let count=Math.max(1,Math.round(num(tr.bites,num(tr.sips,3)))),bite=Math.floor(Math.max(0,(p-.2)/.8)*count+.00001)/count;s.scale*=Math.max(.01,1-bite*.9);s.opacity*=p>=1?0:Math.max(0,1-bite);}else if(['combine','merge'].includes(name))s.opacity*=q;else if(['hit','punch','kick','slap','push','scare','collide','bump','throw','flee'].includes(name)){s.x+=num(tr.distance,100)*p;s.y-=name==='throw'?hop*num(tr.arc,100):hop*20;}else if(['grab','hold','pick-up','carry','give','receive','attach','stack','put-down','follow'].includes(name)&&first){s.x=mix(s.x,first.x+35,p);s.y=mix(s.y,first.y-45,p);if(spatial)s.z=mix(s.z,depthZ(first.z),p);}else if(name==='swap-positions'&&first){s.x=mix(s.x,first.x,p);s.y=mix(s.y,first.y,p);if(spatial)s.z=mix(s.z,depthZ(first.z),p);}else if(['hug','kiss','handshake','high-five','dance-with','play','fight'].includes(name)){s.arm=wave*55;s.y-=Math.abs(wave)*9;if(name==='dance-with')dancePose(s,tr,musicBeat,phase);}continue;}
+if(dest){let close=['eat','bite','drink','kiss','hug','hit','punch','kick','slap','push','pull','grab','hold','pick-up','give','high-five','handshake','pet','feed','chase','sit-on','ride','open','close','enter','exit','attach','combine','merge','swap-positions','collide','bump','stack','pour','cut','fight','dance-with','play'].includes(name);if(close){let gap=['swap-positions','enter','stack','sit-on','ride'].includes(name)?0:55,sign=dest.x>=o.x?1:-1;s.x=mix(s.x,dest.x-gap*sign,p);s.y=mix(s.y,dest.y,p);if(spatial)s.z=mix(s.z,depthZ(dest.z),p);s.leg=wave*22*poseEnvelope(p);s.arm=wave*29*poseEnvelope(p);}if(name==='talk-to')previewMouth(tr,phase,d,Math.abs(wave)*.8);if(name==='flee')s.x-=num(tr.distance,120)*p;if(name==='follow'){s.x=mix(o.x,dest.x+num(tr.offsetx,-70),p);s.y=mix(o.y,dest.y+num(tr.offsety,0),p);if(spatial)s.z=mix(depthZ(o.z),depthZ(dest.z)+num(tr.offsetz),p);}if(name==='eat'||name==='bite'||name==='drink'){let destX=dest.x-(dest.x>=o.x?1:-1)*55,arrive=Math.min(p/.34,1),returnP=clamp((p-.76)/.24),end=next?.objects.find(x=>x.id===o.id)||o;s.x=mix(mix(o.x,destX,arrive),end.x,returnP);s.y=mix(mix(o.y,dest.y,arrive),end.y,returnP);if(spatial)s.z=mix(mix(depthZ(o.z),depthZ(dest.z),arrive),depthZ(end.z),returnP);if(p<.34){naturalGait(s,o,tr,'walk',arrive,o.x,o.y,destX,dest.y);}
+else if(p>.76){naturalGait(s,o,tr,'walk',returnP,destX,dest.y,end.x,end.y);}
+else{s.leg=0;s.arm=0;}
+let reach=smooth((p-.22)/.15)*smooth((.88-p)/.13);if(reach>0){
+ s.armRight=(-55+wave*6)*reach;s.elbowRight=(-84+wave*9)*reach;s.wristRight=wave*8*reach;
+}s.mouth=p>.2&&p<.95?Math.abs(wave):0;}if(name==='dance-with'&&!dancePose(s,tr,musicBeat,phase))s.y-=Math.abs(wave)*20;}continue;}
 if(second)continue;
 if(['walk','run','sneak','jump','hop','fall','fly','swim','crawl','climb','slide-motion','roll','drive','move','follow-path','teleport'].includes(name)){
-let ex=num(tr.endx,num(tr.toX,target?.x??(o.x+num(tr.dx,0)))),ey=num(tr.endy,num(tr.toY,target?.y??(o.y+num(tr.dy,0)))),sx=num(tr.startx,o.x),sy=num(tr.starty,o.y);
+let ex=num(tr.endx,num(tr.toX,target?.x??(o.x+num(tr.dx,0)))),ey=num(tr.endy,num(tr.toY,target?.y??(o.y+num(tr.dy,0)))),sx=num(tr.startx,o.x),sy=num(tr.starty,o.y),sz=depthZ(tr.startz??o.z),ez=depthZ(tr.endz??target?.z??o.z);
 if((name==='fly'||name==='follow-path')&&tr.path){let pts=String(tr.path).match(/-?\d+(?:\.\d+)?/g)?.map(Number);if(pts&&pts.length>=4){let z=p*(pts.length/2-1),i=Math.min(pts.length/2-2,Math.floor(z)),f=z-i;s.x=mix(pts[i*2],pts[i*2+2],f);s.y=mix(pts[i*2+1],pts[i*2+3],f);}else{s.x=mix(sx,ex,p);s.y=mix(sy,ey,p);}}
 else{s.x=mix(sx,ex,name==='teleport'?(p>.5?1:0):p);s.y=mix(sy,ey,p);}
 if(tr.facing==='left'||ex<sx)s.flip=-1;else if(tr.facing==='right'||ex>sx)s.flip=1;
-if(['walk','run','sneak','crawl','climb','swim','fly'].includes(name)){let distance=Math.hypot(ex-sx,ey-sy),gait=tr.autoMatch==='true'||tr.autoMatch===true?Math.sin(p*Math.PI*2*Math.max(1,distance/(name==='run'?120:65))):wave;s.leg=p<1?gait*(name==='run'?55:32):0;s.arm=-s.leg*.7;s.y-=Math.abs(gait)*num(tr.bounce,name==='run'?9:4)*Math.sin(Math.PI*p);if(name==='sneak')s.sy=.84;if(name==='crawl'||name==='swim')s.rot=12*s.flip;if(name==='run')s.rot=num(tr.lean,10)*s.flip;}
+if(spatial){
+ s.z=mix(sz,ez,name==='teleport'?(p>.5?1:0):p);
+ // Automatically turn walkers toward their path, then into the stored destination pose.
+ if(['walk','run','sneak','crawl'].includes(name)&&tr.autoFace!=='false'&&tr.autoFace!==false&&Math.hypot(ex-sx,ez-sz)>1){
+  let start=num(o.rotationY,defaultDepthYaw(o)),end=num(nxt?.rotationY,start),heading=Math.atan2(ex-sx,-(ez-sz))*180/Math.PI;
+  let edge=Math.min(.38,d*.25),turnIn=smooth(phase/Math.max(.01,edge)),turnOut=smooth((phase-(d-edge))/Math.max(.01,edge));
+  s.yaw=angleMix(angleMix(start,heading,turnIn),end,turnOut);
+ }
+}
+if(['walk','run','sneak','crawl','climb','swim','fly'].includes(name))naturalGait(s,o,tr,name,p,sx,sy,ex,ey,spatial?ez-sz:0);
 if(name==='jump'||name==='hop')s.y-=Math.abs(Math.sin(p*Math.PI*(name==='hop'?num(tr.hops,3):1)))*num(tr.height,95);if(name==='roll')s.rot+=p*360*2;if(name==='fall')s.rot+=p*85;continue;}
 let cyc=Math.sin(phase*2*Math.PI/Math.max(.1,num(tr.period,1.5)));
 switch(name){
@@ -495,15 +890,20 @@ case'float':case'bob':case'hover':s.y+=cyc*num(tr.amplitude,18);break;case'sway'
 case'fade':case'fade-in':case'appear':case'materialize':s.opacity*=p;break;case'fade-out':case'disappear':case'despawn':s.opacity*=q;break;
 case'pop-in':case'spawn':case'assemble':case'build':s.scale*=Math.max(.01,p+Math.sin(p*Math.PI)*.22);s.opacity*=p;break;case'pop-out':case'explode':s.scale*=Math.max(.01,1-p+.25*hop);s.opacity*=q;break;
 case'zoom-in':case'grow':case'scale':s.scale=mix(num(tr.fromScale,num(tr.from,s.scale*.25)),num(tr.toScale,num(tr.to,s.scale)),p);break;case'zoom-out':case'shrink':s.scale=mix(num(tr.fromScale,s.scale),num(tr.toScale,s.scale*.2),p);break;
-case'drop-in':s.y-=q*num(tr.height,150);s.y-=hop*20;break;case'rotate':s.rot=mix(num(tr.fromAngle,o.rotation||0),num(tr.toAngle,360*num(tr.loops,1)),p);break;case'spin-in-place':case'rotate-loop':s.rot+=phase*180;break;case'flip':if(tr.axis==='v')s.sy=p>.5?-1:1;else s.flip=p>.5?-s.flip:s.flip;break;
+case'drop-in':s.y-=q*num(tr.height,150);s.y-=hop*20;break;case'rotate-y':if(spatial){let a=num(tr.fromYaw,num(o.rotationY,s.yaw)),b=num(tr.toYaw,num(nxt?.rotationY,360)),q=tr.ease?p:smooth(p);s.yaw=truthy(tr.autoMatch)?angleMix(a,b,q):mix(a,b,q);}break;case'rotate':s.rot=mix(num(tr.fromAngle,o.rotation||0),num(tr.toAngle,360*num(tr.loops,1)),p);break;case'spin-in-place':case'rotate-loop':s.rot+=phase*180;break;case'flip':if(tr.axis==='v')s.sy=p>.5?-1:1;else s.flip=p>.5?-s.flip:s.flip;break;
 case'tint':case'recolor':{let a=color(o.color,'#b59be4'),b=color(tr.toColor,'#e6a666');if(a.length===7&&b.length===7)s.color='#'+[1,3,5].map(i=>Math.round(mix(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),p)).toString(16).padStart(2,'0')).join('');else s.color=p>.5?b:a;break;}
 case'opacity':s.opacity=mix(num(tr.from,1),num(tr.to,0),p);break;case'hide':s.opacity=0;break;case'show':s.opacity=1;break;case'squash-stretch':case'idle-breath':case'pulse':s.sx=1+cyc*num(tr.amount,.08);s.sy=1-cyc*num(tr.amount,.08);break;case'morph':case'swap-variant':if(p>.5)s.preset=tr.toPreset||tr.variant||o.preset;s.scale*=1-.12*hop;break;
-case'blink':case'wink':s.blink=Math.sin(phase*4)>0.88;break;case'head-turn':case'look-around':s.flip=cyc>0?1:-1;break;case'nod-yes':s.head=cyc*15;case'shake-no':s.head=cyc*17;s.rot=cyc*8;break;case'tail-wag':case'ear-twitch':s.tail=cyc*40;break;
-case'talk':case'sing':s.mouth=speech?.[o.id]??(Math.abs(Math.sin(phase*18))*.9);if(name==='sing')s.rot+=cyc*8;break;
-case'laugh':case'cry':case'yawn':case'sneeze':case'cough':s.mouth=Math.abs(wave);s.y-=hop*9;break;case'wave':case'point':case'shrug':case'clap':case'cheer':s.arm=name==='point'?80:65+wave*45;break;case'dance':if(tr.danceMoves&&phase>d)break;if(!dancePose(s,tr,musicBeat,phase)){s.arm=wave*65;s.leg=wave*36;s.y-=Math.abs(wave)*18;s.rot+=wave*8;}break;case'sleep':case'sleep-zzz':case'snore':s.blink=true;s.rot=8*cyc;s.mouth=name==='snore'?Math.abs(cyc)*.5:0;break;case'wake':s.blink=p<.5;break;case'scared':case'surprised':s.mouth=.9;s.y-=hop*32;break;case'think':s.arm=80;s.rot=cyc*4;break;case'angry':case'frown':s.rot=cyc*3;s.mouth=.15;break;case'smile':s.mouth=.15;break;
+case'blink':case'wink':s.blink=Math.sin(phase*4)>0.88;break;case'head-turn':case'look-around':if(spatial)s.yaw+=cyc*(name==='head-turn'?14:23)*poseEnvelope(p,.12);else s.flip=cyc>0?1:-1;break;case'nod-yes':s.head=cyc*15;case'shake-no':s.head=cyc*17;s.rot=cyc*8;break;case'tail-wag':case'ear-twitch':s.tail=cyc*40;break;
+case'talk':case'sing':previewMouth(tr,phase,d,Math.abs(Math.sin(phase*18))*.9);if(name==='sing'&&(liveMouth>0||(!liveSpeech&&within(tr,phase,d))))s.rot+=cyc*8;break;
+case'laugh':case'cry':case'yawn':case'sneeze':case'cough':if(within(tr,phase,d))s.mouth=Math.abs(wave);s.y-=hop*9;break;case'wave':case'point':case'shrug':case'clap':case'cheer':handGesture(s,name,p,phase,tr.loop===true||tr.loop==='true');break;case'dance':if(tr.danceMoves&&phase>d)break;if(!dancePose(s,tr,musicBeat,phase)){s.arm=wave*65;s.leg=wave*36;s.y-=Math.abs(wave)*18;s.rot+=wave*8;}break;case'sleep':case'sleep-zzz':case'snore':s.blink=true;s.rot=8*cyc;s.mouth=name==='snore'&&within(tr,phase,d)?Math.abs(cyc)*.5:0;break;case'wake':s.blink=p<.5;break;case'scared':case'surprised':s.mouth=.9;s.y-=hop*32;break;case'think':s.arm=80;s.rot=cyc*4;break;case'angry':case'frown':s.rot=cyc*3;s.mouth=.15;break;case'smile':s.mouth=.15;break;
 default:if(name.startsWith('slide-in-')||name.startsWith('slide-out-')){let [x,y]=direction(name);let k=name.startsWith('slide-in')?q:p;s.x+=x*W*k;s.y+=y*H*k;}break;
 }
 }}
+if(liveMouth>0)s.mouth=liveMouth;
+if(o.preset==='human'&&s.arm==null&&s.armLeft==null&&s.armRight==null&&s.mouth>0){
+ let gesture=Math.pow(Math.max(0,Math.sin(t*.95)),3)*Math.min(1,s.mouth*2);
+ s.armRight=-14*gesture;s.elbowRight=-20*gesture;s.wristRight=5*gesture;
+}
 return s}
 
 function subtitleMarkup(caption){
@@ -541,13 +941,20 @@ function subtitleMarkup(caption){
 }
 
 const fullCamera=()=>({x:W/2,y:H/2,scale:1});
-function sameBackground(a,b){return !!a&&!!b&&['preset','sky','ground','time','svg','image','scene'].every(k=>String(a[k]??'')===String(b[k]??''));}
-function clampCamera(z){let scale=clamp(num(z?.scale,1),1,8),hx=W/(2*scale),hy=H/(2*scale);return {scale,x:clamp(num(z?.x,W/2),hx,W-hx),y:clamp(num(z?.y,H/2),hy,H-hy)}}
-function blendCamera(a,b,p){return clampCamera({x:mix(a.x,b.x,p),y:mix(a.y,b.y,p),scale:mix(a.scale,b.scale,p)})}
+function sameBackground(a,b){return !!a&&!!b&&depthMode(a)===depthMode(b)&&(!depthMode(a)||(horizon(a)===horizon(b)&&focalLength(a)===focalLength(b)&&truthy(a.depthFloor)===truthy(b.depthFloor)))&&['preset','sky','ground','time','svg','image','scene'].every(k=>String(a[k]??'')===String(b[k]??''));}
+function clampCamera(z){let scale=clamp(num(z?.scale,1),1,8),hx=W/(2*scale),hy=H/(2*scale),out={scale,x:clamp(num(z?.x,W/2),hx,W-hx),y:clamp(num(z?.y,H/2),hy,H-hy)};
+ if(z?.z!=null||z?.yaw!=null||z?.pitch!=null){out.z=clamp(num(z.z),-DEPTH_CAM,DEPTH_CAM);out.yaw=clamp(num(z.yaw),-45,45);out.pitch=clamp(num(z.pitch),-25,25);}
+ return out;
+}
+function blendCamera(a,b,p){let c={x:mix(a.x,b.x,p),y:mix(a.y,b.y,p),scale:mix(a.scale,b.scale,p)};
+ if(a.z!=null||b.z!=null){for(let k of ['z','yaw','pitch'])c[k]=mix(num(a[k]),num(b[k]),p);}return clampCamera(c);
+}
 function cameraForFrame(f,t,base=fullCamera()){
- let from=base,target=base,start=0,duration=0,easing='linear';
+ let spatial=depthMode(f?.bg),from=spatial?clampCamera({...base,z:num(base.z),yaw:num(base.yaw),pitch:num(base.pitch)}):base,target=from,start=0,duration=0,easing='linear';
  let at=q=>blendCamera(from,target,duration?ease((q-start)/duration,easing):1);
- for(let z of [...(f?.zooms||[])].sort((a,b)=>num(a.delay)-num(b.delay))){let d=Math.max(0,num(z.delay));if(d>t)break;let prior=at(d);from=prior;target=clampCamera({x:num(z.x,prior.x),y:num(z.y,prior.y),scale:num(z.scale,1)});start=d;duration=Math.max(0,num(z.duration));easing=z.ease||'ease-in-out';}
+ for(let z of [...(f?.zooms||[])].sort((a,b)=>num(a.delay)-num(b.delay))){let d=Math.max(0,num(z.delay));if(d>t)break;let prior=at(d);from=prior;
+  let c={x:num(z.x,prior.x),y:num(z.y,prior.y),scale:num(z.scale,1)};if(spatial){for(let k of ['z','yaw','pitch'])c[k]=num(z[k],num(prior[k]));}target=clampCamera(c);start=d;duration=Math.max(0,num(z.duration));easing=z.ease||'ease-in-out';
+ }
  return at(t);
 }
 function cameraAt(movie,i,t,bgTime=t){
@@ -562,9 +969,20 @@ function cameraAt(movie,i,t,bgTime=t){
  return c;
 }
 
-function render(frame,next,t=null,opt={}){if(!frame)return '';let trans=(frame.transitions||[]).find(tr=>tr.object1===frame.bg.id||tr.object1==='background'),newBg=next?.bg;if(!trans&&newBg&&newBg.transition&&newBg.transition!=='cut')trans={animation:newBg.transition,duration:num(newBg.duration,frame.duration)};let a=t===null?background(opt.bg||frame.bg):bgTransition(frame.bg,newBg,trans,opt.bgTime??t,frame.duration);if(opt.interactive)a=G(a,'','data-background="true"');let objs=[...frame.objects];if(t!==null){for(let tr of frame.transitions||[]){if(tr.animation==='layer'){let idx=objs.findIndex(o=>o.id===tr.object1);if(idx>=0){let o=objs.splice(idx,1)[0];objs.splice(tr.to==='back'?0:tr.index!=null?num(tr.index):objs.length,0,o);}}}}
-for(let o of objs){let s=t===null?{}:stateFor(o,frame,next,t,opt.speech,opt.musicBeat);a+=objectSvg(o,s,opt.selected===o.id,opt.interactive);}
-let camera=opt.camera||(t===null?fullCamera():cameraForFrame(frame,t));if(!opt.interactive&&camera.scale>1.000001)a=G(a,'translate(480 270) scale('+camera.scale+') translate('+(-camera.x)+' '+(-camera.y)+')');return a+subtitleMarkup(opt.subtitle);}
+function render(frame,next,t=null,opt={}){if(!frame)return '';
+ let bg=opt.bg||frame.bg,spatial=depthMode(bg),camera=opt.camera||(t===null?fullCamera():cameraForFrame(frame,t)),trans=(frame.transitions||[]).find(tr=>tr.object1===frame.bg.id||tr.object1==='background'),newBg=next?.bg;
+ if(!trans&&newBg&&newBg.transition&&newBg.transition!=='cut')trans={animation:newBg.transition,duration:num(newBg.duration,frame.duration)};
+ let a=t===null?depthBackdrop(bg,camera):bgTransition(frame.bg,newBg,trans,opt.bgTime??t,frame.duration,camera);
+ if(opt.interactive)a=G(a,'','data-background="true"');
+ let objs=[...frame.objects];if(t!==null){for(let tr of frame.transitions||[]){if(tr.animation==='layer'){let idx=objs.findIndex(o=>o.id===tr.object1);if(idx>=0){let o=objs.splice(idx,1)[0];objs.splice(tr.to==='back'?0:tr.index!=null?num(tr.index):objs.length,0,o);}}}}
+ if(spatial){
+  let states=objs.map((o,i)=>({o,i,s:t===null?{x:num(o.x),y:num(o.y),scale:num(o.scale,1),z:depthZ(o.z)}:stateFor(o,frame,next,t,opt.speech,opt.musicBeat)}));
+  states.sort((u,v)=>depthZ(v.s.z)-depthZ(u.s.z)||u.i-v.i);
+  for(let {o,s} of states){let v=projectPoint(s.x,s.y,s.z,bg,camera);a+=objectSvg(o,{...s,x:roundPose(v.x),y:roundPose(v.y),scale:num(s.scale,1)*v.factor,depthMode:true,cameraYaw:num(camera.yaw),cameraPitch:num(camera.pitch)},opt.selected===o.id,opt.interactive);}
+ }else for(let o of objs){let s=t===null?{}:stateFor(o,frame,next,t,opt.speech,opt.musicBeat);a+=objectSvg(o,s,opt.selected===o.id,opt.interactive);}
+ if(!opt.interactive&&camera.scale>1.000001)a=G(a,'translate(480 270) scale('+camera.scale+') translate('+(-camera.x)+' '+(-camera.y)+')');
+ return a+subtitleMarkup(opt.subtitle);
+}
 function length(movie){return movie.frames.reduce((s,f)=>s+Math.max(.05,num(f.duration,3)),0)}
 function atTime(movie,t){let start=0;for(let i=0;i<movie.frames.length;i++){let f=movie.frames[i],d=Math.max(.05,num(f.duration,3));if(t<start+d||i===movie.frames.length-1)return {frame:f,next:movie.frames[i+1],index:i,t:clamp(t-start,0,d),start};start+=d;}return null}
 function parseMusic(xml,name='Music track'){let doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw Error('This is not valid XML.');let root=doc.documentElement;
@@ -639,7 +1057,7 @@ function resolveDialogue(tr,preference='auto',api=typeof window==='undefined'?{}
  }
  return {...chosen,requested,fallback:primaryLang(chosen.lang)!==primaryLang(requested)};
 }
-function createUtterance(tr,api,preference='auto',resolved=null){
+function createUtterance(tr,api,preference='auto',resolved=null,voiceMode='varied'){
  let synthesis=api.speechSynthesis,Ctor=api.SpeechSynthesisUtterance;
  if(!synthesis||typeof synthesis.speak!=='function'||typeof Ctor!=='function')return null;
  let line=resolved||resolveDialogue(tr,preference,api),u=new Ctor(line.text),voices=[];
@@ -648,7 +1066,12 @@ function createUtterance(tr,api,preference='auto',resolved=null){
  let compatible=v=>primaryLang(v.lang)===primaryLang(line.lang);
  let pool=voices.filter(compatible).filter((v,i,a)=>a.findIndex(x=>(x.voiceURI||x.name+'|'+x.lang)===(v.voiceURI||v.name+'|'+v.lang))===i).sort((a,b)=>Number(b.localService===true)-Number(a.localService===true)||String(a.name).localeCompare(String(b.name)));
  let hash=Array.from(String(tr.object1||'')).reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0),slot=Math.max(0,Math.floor(num(tr.voiceSlot,hash)));
- let v=(tr.voice&&voices.find(x=>(x.name===tr.voice||x.voiceURI===tr.voice)&&compatible(x)))||(pool.length?pool[slot%pool.length]:null);
+ // Keep the original voice variety unless the viewer opts into local voices.
+ // Fallback to the normal pool when the selected language has no local voice.
+ let locals=voiceMode==='local'?pool.filter(v=>v.localService===true):[];
+ if(locals.length)pool=locals;
+ let named=tr.voice&&(locals.length?voices.filter(v=>v.localService===true):voices).find(x=>(x.name===tr.voice||x.voiceURI===tr.voice)&&compatible(x));
+ let v=named||(pool.length?pool[slot%pool.length]:null);
  if(v){u.voice=v;u.lang=v.lang}
  u.rate=clamp(num(tr.rate,1),.1,10);u.pitch=clamp(num(tr.pitch,1),0,2);
  return u;
@@ -667,8 +1090,9 @@ const isSingleBgEffect = a=>['camera-pan','ken-burns','parallax-scroll','screen-
 function createPlayer(movie,callbacks={},api=window,options={}){
  const clock=()=>api.performance.now(),nominalTotal=length(movie);
  const speakerSlots=new Map();for(let f of movie.frames)for(let tr of f.transitions||[])if(isSpeech(tr)&&!speakerSlots.has(tr.object1))speakerSlots.set(tr.object1,speakerSlots.size);
- let selectedLanguage=options.language||'auto',subtitles=!!options.subtitles;
+ let selectedLanguage=options.language||'auto',subtitles=!!options.subtitles,voiceMode=options.voiceMode==='local'?'local':'varied';
  let running=false,paused=false,pausedAt=0,raf=0,timer=null,ctx=null,audioNodes=new Set(),jobs=[],active=null,frameIndex=-1,frameStart=0,origin=0,baseOffset=0,tailStart=null,tailHeld=false,tailRelease=null,initializing=false,lastInfo=null,reportedSpeechFailure=false,reportedAudioFailure=false;
+ const speechClock=()=>paused?pausedAt:clock();
  const duration=f=>Math.max(.05,num(f?.duration,3));
  const pending=()=>jobs.some(j=>j.state!=='done');
  function clearTimer(){if(timer!=null){api.clearTimeout(timer);timer=null}}
@@ -698,14 +1122,17 @@ function createPlayer(movie,callbacks={},api=window,options={}){
   let token={job:j,utterance:null,requested:now,started:null,boundary:null,charIndex:0,idleSince:null,dialogue:resolveDialogue(j.tr,selectedLanguage,api),captionOnly:false,captionUntil:null};
   active=token;
   let u;
-  try{u=createUtterance({...j.tr,voiceSlot:j.tr.voiceSlot??speakerSlots.get(j.tr.object1)},api,selectedLanguage,token.dialogue)}catch(error){finishSpeech(token,error.message);return;}
+  try{u=createUtterance({...j.tr,voiceSlot:j.tr.voiceSlot??speakerSlots.get(j.tr.object1)},api,selectedLanguage,token.dialogue,voiceMode)}catch(error){finishSpeech(token,error.message);return;}
   // A disabled or unavailable speech engine must not leave a movie stuck on one frame.
   if(!u){finishSpeech(token,'Browser speech synthesis is unavailable.');return;}
   token.utterance=u;
-  u.onstart=()=>{if(active===token){token.started=clock();token.idleSince=null}};
-  u.onboundary=e=>{if(active===token){token.boundary=clock();token.charIndex=Math.max(0,num(e?.charIndex,token.charIndex));if(token.started==null)token.started=token.boundary}};
-  u.onend=()=>finishSpeech(token);
-  u.onerror=e=>finishSpeech(token,e?.error||'Speech could not be spoken.');
+  // The native speaking/pending flags may become true while a remote voice
+  // is still fetching audio. Only an utterance event can start live lip sync.
+  const valid=()=>running&&active===token&&!token.captionOnly;
+  u.onstart=()=>{if(valid()){if(token.started==null)token.started=speechClock();token.idleSince=null}};
+  u.onboundary=e=>{if(valid()){token.boundary=speechClock();token.charIndex=Math.max(token.charIndex,num(e?.charIndex,token.charIndex));if(token.started==null)token.started=token.boundary;token.idleSince=null}};
+  u.onend=()=>{if(valid())finishSpeech(token)};
+  u.onerror=e=>{if(valid())finishSpeech(token,e?.error||'Speech could not be spoken.')};
   try{api.speechSynthesis.speak(u)}catch(err){finishSpeech(token,err?.message||'Speech engine rejected the utterance.')}
  }
  function checkSpeech(now){
@@ -716,15 +1143,29 @@ function createPlayer(movie,callbacks={},api=window,options={}){
   const s=api.speechSynthesis,token=active;
   if(token.captionOnly){if(now>=token.captionUntil)finishSpeech(token);return;}
   if(!s||typeof s.speaking!=='boolean'||typeof s.pending!=='boolean')return;
-  if(s.speaking||s.pending){if(s.speaking&&token.started==null)token.started=now;token.idleSince=null;return;}
-  if(now-token.requested<2000)return;
+  if(s.speaking||s.pending){token.idleSince=null;return;}
+  // Do not guess that audio has started, even on voices which omit onstart.
+  // Word/sentence boundary events above are the only fallback for lip sync.
+  // Remote voices get extra startup time if the browser temporarily reports
+  // no queued speech. Never cancel while speaking/pending is true.
+  const remote=token.utterance?.voice?.localService===false;
+  if(now-token.requested<(token.started==null?(remote?15000:2000):2000))return;
   if(token.idleSince==null)token.idleSince=now;
-  else if(now-token.idleSince>=800)finishSpeech(token,token.started==null?'The speech voice did not start.':null);
+  else if(now-token.idleSince>=(remote?1500:800)){
+   if(token.started==null){
+    // A late start after abandonment must not speak over the next character.
+    const u=token.utterance;if(u)u.onstart=u.onboundary=u.onend=u.onerror=null;
+    try{s.cancel()}catch{}
+    finishSpeech(token,'The speech voice did not start.');
+   }else finishSpeech(token);
+  }
  }
  function mouthState(now){
-  let state={};for(let j of jobs)state[j.tr.object1]=0;
-  let t=active;if(t&&t.started!=null&&t.job.tr.mouthSync!=='none'){
-   let phase=(now-t.started)*num(t.utterance?.rate,1)/1000;
+  let state=Object.create(null);for(let o of movie.frames[frameIndex]?.objects||[])state[o.id]=0;for(let j of jobs)state[j.tr.object1]=0;
+  let t=active;if(t&&!t.captionOnly&&t.started!=null&&t.job.tr.mouthSync!=='none'&&t.idleSince==null){
+   // A missing onend may leave a job held briefly by the completion watchdog.
+   // During that confirmed idle interval, keep the mouth closed.
+   let phase=Math.max(0,now-t.started)*num(t.utterance?.rate,1)/1000;
    state[t.job.tr.object1]=t.boundary!=null&&(now-t.boundary)<90?.95:[.35,.8,.5,.12,.64][Math.floor(phase*9)%5];
   }
   return state;
@@ -783,7 +1224,7 @@ function createPlayer(movie,callbacks={},api=window,options={}){
   let nominalStart=movie.frames.slice(0,frameIndex).reduce((a,x)=>a+duration(x),0);
   let actualTime=baseOffset+(now-origin)/1000;
   let extended=Math.max(0,actualTime-(nominalStart+Math.min(elapsed,d)));
-  lastInfo={index:frameIndex,frame:f,next,t:elapsed,bgTime,speech:mouthState(now),subtitle:captionState(),elapsed:actualTime,total:nominalTotal+extended,nominalTotal,nominalPosition:nominalStart+Math.min(elapsed,d),frameDuration:d,waitingForSpeech,holdingTransition,speechPending:waiting};
+  lastInfo={index:frameIndex,frame:f,next,t:elapsed,bgTime,speech:mouthState(now),subtitle:captionState(),elapsed:actualTime,total:nominalTotal+extended,nominalTotal,nominalPosition:nominalStart+Math.min(elapsed,d),frameDuration:d,waitingForSpeech,holdingTransition,speechPending:waiting,preparingVoice:!!(active&&!active.captionOnly&&active.started==null&&now-active.requested>=400)};
   callbacks.onProgress?.(lastInfo);
   const complete=elapsed>=d&&!waiting&&(!tailHeld||bgTime>=d-.001);
   if(complete){if(frameIndex===movie.frames.length-1){stop('ended');return;}enter(frameIndex+1,now)}
@@ -819,10 +1260,11 @@ function createPlayer(movie,callbacks={},api=window,options={}){
   pumpSpeech();raf=api.requestAnimationFrame(tick);callbacks.onResume?.(lastInfo);
  }
  function setLanguage(lang){selectedLanguage=lang==='auto'||!lang?'auto':languageId(lang)||'auto'}
+ function setVoiceMode(mode){voiceMode=mode==='local'?'local':'varied'}
  function setSubtitles(enabled){subtitles=!!enabled;if(lastInfo&&running){lastInfo={...lastInfo,subtitle:captionState()};if(paused)callbacks.onProgress?.(lastInfo)}}
- return {start,stop,pause,resume,setLanguage,setSubtitles,get running(){return running},get paused(){return paused},get info(){return lastInfo}};
+ return {start,stop,pause,resume,setLanguage,setVoiceMode,setSubtitles,get running(){return running},get paused(){return paused},get info(){return lastInfo}};
 }
-return {W,H,esc,num,clamp,mix,uid,clone,title,color,bgPresets,objPresets,groups,bgNames,allNames,background,objectArt,objectSvg,defaultBg,defaultObject,render,length,atTime,musicBeat,parseMusic,scheduleMusic,resolveAutoMotion,cameraAt,cameraForFrame,clampCamera,sameBackground,danceMoveNames,parseDanceMoves,createUtterance,scheduleSyncBar,createPlayer,languageId,browserLanguage,languagePreference,translationAttribute,translations,availableLanguages,languageName,languageChoices,resolveDialogue,subtitleMarkup,isSingleBgEffect,validateSVG,renderSVGAsset,safeBackgroundImage};
+return {W,H,esc,num,clamp,mix,uid,clone,title,color,bgPresets,objPresets,groups,bgNames,allNames,background,objectArt,objectSvg,defaultBg,defaultObject,render,length,atTime,musicBeat,parseMusic,scheduleMusic,resolveAutoMotion,cameraAt,cameraForFrame,clampCamera,sameBackground,danceMoveNames,parseDanceMoves,createUtterance,scheduleSyncBar,createPlayer,languageId,browserLanguage,languagePreference,translationAttribute,translations,availableLanguages,languageName,languageChoices,resolveDialogue,subtitleMarkup,isSingleBgEffect,validateSVG,renderSVGAsset,safeBackgroundImage,foodPresets,foodConfig,foodSVG,depthMode,depthZ,projectPoint,unprojectPoint,depthShapes,depthBackdrop,defaultDepthYaw,DEPTH_MIN,DEPTH_MAX,DEPTH_CAM};
 })();
 
 </script><script>
@@ -831,7 +1273,7 @@ return {W,H,esc,num,clamp,mix,uid,clone,title,color,bgPresets,objPresets,groups,
    UTF-8 XML byte count (uint32 BE), CRC-32 of XML (uint32 BE), payload. */
 const MovieFormat=(()=>{
 "use strict";
-const E=Engine,MAGIC=[0x43,0x53,0x41,0x4d],HEADER=14,MAX_BYTES=2*1024*1024,MAX_PACKET=MAX_BYTES+65536;
+const E=Engine,MAGIC=[0x43,0x53,0x41,0x4d],HEADER=14,MAX_BYTES=16*1024*1024,MAX_PACKET=MAX_BYTES+65536;
 const EDIT_URL='https://optu.be/studio',WATCH_URL='https://optu.be/ugc';
 const moving=new Set('walk run sneak jump hop fall fly swim crawl climb slide-motion roll drive move follow-path teleport'.split(' ')),consuming=new Set(['eat','bite','drink']);
 const split=a=>String(a||'').split('+');
@@ -848,7 +1290,7 @@ function normalize(project){
  for(let i=0;i<project.frames.length-1;i++){
   let f=project.frames[i],n=project.frames[i+1];
   for(let t of f.transitions||[]){
-   if(has(t.animation,moving)&&!has(t.animation,pairs)&&t.autoMatch!=='false'&&t.autoMatch!==false&&f.objects.some(o=>o.id===t.object1)&&n.objects.some(o=>o.id===t.object1)&&(!t.object2||t.object2===t.object1)){
+   if((has(t.animation,moving)||split(t.animation).includes('rotate-y')&& (t.autoMatch===true||t.autoMatch==='true'))&&!has(t.animation,pairs)&&t.autoMatch!=='false'&&t.autoMatch!==false&&f.objects.some(o=>o.id===t.object1)&&n.objects.some(o=>o.id===t.object1)&&(!t.object2||t.object2===t.object1)){
     t.autoMatch='true';delete t.object2;Object.assign(t,E.resolveAutoMotion(f,n,t));
    }
    if(has(t.animation,consuming)&&t.object2&&f.objects.some(o=>o.id===t.object2)){
@@ -878,7 +1320,7 @@ function parseXML(xml){
   if(i>10000)throw Error('The movie has too many frames.');
   let f=ensure(i);current=i;delete a.frame;
   if(tag==='newbg'){let {length,movie:_,music:__,schema,...bg}=a;f.bg={...E.defaultBg(E.bgPresets[bg.preset]?bg.preset:'studio'),...bg};f.duration=Math.max(.05,E.num(length,3))}
-  else if(tag==='newobject'){let o={...E.defaultObject(a.preset||'box'),...a};for(let k of ['x','y','scale','rotation','opacity','stretchX','stretchY'])o[k]=E.num(o[k],['scale','opacity','stretchX','stretchY'].includes(k)?1:0);f.objects.push(o)}
+  else if(tag==='newobject'){let o={...E.defaultObject(a.preset||'box'),...a};for(let k of ['x','y','scale','rotation','opacity','stretchX','stretchY'])o[k]=E.num(o[k],['scale','opacity','stretchX','stretchY'].includes(k)?1:0);for(let k of ['z','rotationY','rotationX'])if(a[k]!=null)o[k]=E.num(a[k]);f.objects.push(o)}
   else if(tag==='zoom'){f.zooms.push(a)}
   else {a.animation=String(a.animation||'fade').split('+').map(x=>E.allNames.has(x)?x:'fade').join('+');f.transitions.push(a)}
  }
@@ -909,6 +1351,8 @@ function validateXML(xml){
    seenBgIds.add(a.id);f.bg=a;
    if(!positive(n.getAttribute('length')))add(i,'Background length must be positive seconds.');
    if(!E.bgPresets[a.preset]&&!['svg','image'].includes(a.preset))add(i,'Unknown background preset: '+(a.preset||'(missing)'));
+   if(a.sceneMode!==undefined&&!['2d','2.5d'].includes(a.sceneMode))add(i,'sceneMode must be 2d or 2.5d.');
+   if(E.depthMode(a)){for(let [k,lo,hi] of [['horizon',70,410],['focalLength',600,1600]])if(a[k]!==undefined&&(!finite(a[k])||+a[k]<lo||+a[k]>hi))add(i,k+' must be '+lo+'–'+hi+'.');if(a.depthFloor!==undefined&&!['true','false'].includes(a.depthFloor))add(i,'depthFloor must be true or false.');}
    if(a.transition&&!E.bgNames.includes(a.transition))add(i,'Unknown background transition: '+a.transition);
    if(a.preset==='svg'){try{let info=E.validateSVG(a.svg);if(info.removed)warnings.push('Frame '+i+': Some SVG background content is ignored.')}catch(e){add(i,'Background SVG: '+e.message)}}
    if(a.preset==='image'&&!E.safeBackgroundImage(a.image))add(i,'Invalid embedded raster image.');
@@ -925,6 +1369,14 @@ function validateXML(xml){
  for(let i=1;i<=max;i++){
   let f=frames.get(i),next=frames.get(i+1);
   if(!f?.bg){add(i,'Missing background record.');continue;}
+  if(E.depthMode(f.bg)){
+   for(let [id,o] of f.objects){for(let [k,lo,hi] of [['z',E.DEPTH_MIN,E.DEPTH_MAX],['rotationY',-36000,36000],['rotationX',-38,38]])if(o[k]!==undefined&&(!finite(o[k])||+o[k]<lo||+o[k]>hi))add(i,'Object '+id+' '+k+' must be '+lo+'–'+hi+'.');
+    if(o.shape3d!==undefined&&!E.depthShapes.includes(o.shape3d))add(i,'Object '+id+' shape3d must be auto, flat, cuboid, cylinder or sphere.');
+    if(o.noShadow!==undefined&&!['true','false'].includes(o.noShadow))add(i,'Object '+id+' noShadow must be true or false.');
+    for(let k of ['svgSide','svgBack'])if(o[k])try{let v=E.validateSVG(o[k]);if(v.removed)warnings.push('Frame '+i+': Some '+k+' content is ignored.')}catch(e){add(i,'Object '+id+' '+k+': '+e.message);}
+   }
+   for(let z of f.zooms)for(let [k,lo,hi] of [['z',-E.DEPTH_CAM,E.DEPTH_CAM],['yaw',-45,45],['pitch',-25,25]])if(z[k]!==undefined&&(!finite(z[k])||+z[k]<lo||+z[k]>hi))add(i,'Camera '+k+' must be '+lo+'–'+hi+'.');
+  }
   if(f.objects.has(f.bg.id))add(i,'A background and object cannot share the same ID.');
   for(let a of f.transitions){
    let names=String(a.animation||'').split('+'),isBg=a.object1===f.bg.id,validSource=isBg||f.objects.has(a.object1);
@@ -942,6 +1394,10 @@ function validateXML(xml){
     if(a.object2)add(i,'Single-object animation should omit object2.');
     if(names.some(x=>moving.has(x))&&!next?.objects.has(a.object1)&&!['startx','starty','endx','endy'].every(k=>finite(a[k])))add(i,'Movement requires the same object in the next frame, or explicit start/end coordinates.');
    }
+   if(E.depthMode(f.bg)){
+    for(let [k,lo,hi] of [['startz',E.DEPTH_MIN,E.DEPTH_MAX],['endz',E.DEPTH_MIN,E.DEPTH_MAX],['fromYaw',-36000,36000],['toYaw',-36000,36000]])if(a[k]!==undefined&&(!finite(a[k])||+a[k]<lo||+a[k]>hi))add(i,k+' must be '+lo+'–'+hi+'.');
+    if(names.includes('rotate-y')&&a.autoMatch==='true'&&!next?.objects.has(a.object1)&&a.toYaw===undefined)add(i,'Matched rotate-y needs the matching object in the next frame or an explicit toYaw.');
+   }else if(names.includes('rotate-y'))warnings.push('Frame '+i+': rotate-y is displayed only when sceneMode="2.5d".');
    if(names.some(x=>['talk','sing','talk-to'].includes(x))&&!String(a.text||a['text-en']||'').trim())warnings.push('Frame '+i+': Add default English dialogue (text or text-en) for reliable fallback.');
    if(a.danceMoves&&E.parseDanceMoves(a.danceMoves).length!==a.danceMoves.split(',').length)add(i,'Unknown or invalid choreography move.');
    for(let k of Object.keys(a))if(/^text-/i.test(k)&&!E.translationAttribute(k))add(i,'Invalid translation language attribute: '+k);
@@ -971,7 +1427,7 @@ async function readLimited(stream,limit){
 }
 async function encodeXML(xml){
  let raw=new TextEncoder().encode(xml);
- if(!raw.length||raw.length>MAX_BYTES)throw Error('Share links support up to 2 MiB of XML. Export XML for larger projects.');
+ if(!raw.length||raw.length>MAX_BYTES)throw Error('Share links support up to 16 MiB of uncompressed XML. Export XML for larger projects.');
  let body=raw,method=0;
  if(typeof CompressionStream==='function'){
   try{let compressed=await readLimited(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate')),MAX_PACKET);if(compressed.length<raw.length){body=compressed;method=1}}catch{}
@@ -1083,7 +1539,7 @@ async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{
  }
  try{
   // Prepare sound on the user gesture when possible, before asynchronous rasterization.
-  stream=canvas.captureStream(30);
+  stream=canvas.captureStream(movie.frames.some(f=>E.depthMode(f.bg))?60:30);
   let destination=null;
   if(hasMusic(movie)){
    let Ctor=api.AudioContext||api.webkitAudioContext;if(!Ctor)throw Error('Music recording is unavailable in this browser.');
@@ -1129,7 +1585,7 @@ async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{
 }
 function standaloneHTML(movie,engineCode){
  const data=JSON.stringify(movie).replace(/</g,'\\u003c'),source=String(engineCode).replace(/<\/script/gi,'<\\/script');
- return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+E.esc(movie.name)+'</title><style>html,body{margin:0;background:#08090c;color:white;font:15px system-ui;width:100%;height:100%;overflow:hidden}#stage{width:100%;height:100%;display:block;max-height:100dvh}#controls{position:fixed;inset:auto 0 0;background:linear-gradient(transparent,#000c);display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:35px 15px 24px;transition:opacity .2s}#controls.hidden{opacity:0;visibility:hidden}button{color:white;border:1px solid #fff3;background:#20212bd9;border-radius:40px;padding:12px 16px;cursor:pointer;font:600 14px system-ui}button:hover{background:#45475c}#settings{position:fixed;inset:0;display:grid;place-items:center;background:#0009;padding:16px}#settings[hidden]{display:none}#settings>div{background:#20212b;border:1px solid #fff3;padding:24px;border-radius:14px;width:min(420px,90vw);box-sizing:border-box}#settings h2{margin-top:0}#settings label{display:block;margin:14px 0}#settings select{display:block;width:100%;padding:10px;border-radius:7px;background:#12131a;color:white;margin:8px 0;box-sizing:border-box}#settings p{color:#c7c7d5;font-size:13px}#state{position:fixed;top:15px;left:15px;color:#ddd;font-size:13px;text-shadow:0 2px 5px black}</style></head><body><svg id="stage" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg><div id="state" role="status">Tap Play to watch</div><div id="controls"><button id="back">−10s</button><button id="play">Play movie</button><button id="forward">+10s</button><button id="language">Language</button></div><section aria-label="Language settings" role="dialog" aria-modal="true" id="settings" hidden><div><h2>Language settings</h2><label>Audio language<select id="audioLanguage"></select></label><label><input type="checkbox" id="subtitles"> Show subtitles</label><p>Automatic uses your browser language. Missing translations fall back to English. Changes apply at the next spoken line.</p><button id="done">Done</button></div></section><script>'+source+'<\/script><script>const movie='+data+';const stage=document.getElementById("stage"),play=document.getElementById("play"),controls=document.getElementById("controls"),state=document.getElementById("state");let player=null,pos=0,hideTimer=0,language="auto",captions=true;try{language=Engine.languageId(localStorage.getItem("offline-movie-language"))||"auto";captions=localStorage.getItem("offline-movie-subtitles")!=="false"}catch{}const settings=document.getElementById("settings"),select=document.getElementById("audioLanguage"),check=document.getElementById("subtitles");function updateLanguage(){language=select.value;captions=check.checked;try{localStorage.setItem("offline-movie-language",language);localStorage.setItem("offline-movie-subtitles",String(captions))}catch{}player?.setLanguage(language);player?.setSubtitles(captions)}document.getElementById("language").onclick=()=>{clearTimeout(hideTimer);select.innerHTML="";for(let o of Engine.languageChoices(movie,language,window)){let option=document.createElement("option");option.value=o.value;option.textContent=o.label;select.appendChild(option)}select.value=language;check.checked=captions;settings.hidden=false;select.focus()};select.onchange=check.onchange=updateLanguage;document.getElementById("done").onclick=()=>{settings.hidden=true;show()};const total=Engine.length(movie);function draw(t){let p=Engine.atTime(movie,Math.min(t,total-.001));stage.innerHTML=Engine.render(p.frame,p.next,p.t,{camera:Engine.cameraAt(movie,p.index,p.t),musicBeat:Engine.musicBeat(movie,p.frame.duration,p.t,t)})}function show(){controls.classList.remove("hidden");clearTimeout(hideTimer);if(player?.running&&!player.paused)hideTimer=setTimeout(()=>controls.classList.add("hidden"),3000)}function start(){if(pos>=total-.001)pos=0;player=Engine.createPlayer(movie,{onProgress:p=>{pos=p.nominalPosition;stage.innerHTML=Engine.render(p.frame,p.next,p.t,{speech:p.speech,bgTime:p.bgTime,subtitle:p.subtitle,camera:Engine.cameraAt(movie,p.index,p.t,p.bgTime),musicBeat:Engine.musicBeat(movie,p.frameDuration,p.t,p.elapsed)});state.textContent=p.waitingForSpeech?"Finishing dialogue…":""},onStop:p=>{if(p.reason==="ended"){pos=total;play.textContent="Replay";state.textContent="Movie finished";show()}}},window,{language,subtitles:captions});player.start(pos);play.textContent="Pause";show()}play.onclick=()=>{if(player?.running){if(player.paused){player.resume();play.textContent="Pause"}else{player.pause();play.textContent="Resume"}}else start();show()};function seek(delta){let running=player?.running&&!player.paused;player?.stop("seek");player=null;pos=Engine.clamp(pos+delta,0,Math.max(0,total-.001));draw(pos);if(running)start();else{play.textContent="Play";show()}}document.getElementById("back").onclick=()=>seek(-10);document.getElementById("forward").onclick=()=>seek(10);stage.onclick=show;draw(0);<\/script></body></html>';
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+E.esc(movie.name)+'</title><style>html,body{margin:0;background:#08090c;color:white;font:15px system-ui;width:100%;height:100%;overflow:hidden}#stage{width:100%;height:100%;display:block;max-height:100dvh}#controls{position:fixed;inset:auto 0 0;background:linear-gradient(transparent,#000c);display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:35px 15px 24px;transition:opacity .2s}#controls.hidden{opacity:0;visibility:hidden}button{color:white;border:1px solid #fff3;background:#20212bd9;border-radius:40px;padding:12px 16px;cursor:pointer;font:600 14px system-ui}button:hover{background:#45475c}#settings{position:fixed;inset:0;display:grid;place-items:center;background:#0009;padding:16px}#settings[hidden]{display:none}#settings>div{background:#20212b;border:1px solid #fff3;padding:24px;border-radius:14px;width:min(420px,90vw);box-sizing:border-box}#settings h2{margin-top:0}#settings label{display:block;margin:14px 0}#settings select{display:block;width:100%;padding:10px;border-radius:7px;background:#12131a;color:white;margin:8px 0;box-sizing:border-box}#settings p{color:#c7c7d5;font-size:13px}#state{position:fixed;top:15px;left:15px;color:#ddd;font-size:13px;text-shadow:0 2px 5px black}</style></head><body><svg id="stage" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg><div id="state" role="status">Tap Play to watch</div><div id="controls"><button id="back">−10s</button><button id="play">Play movie</button><button id="forward">+10s</button><button id="language">Language</button></div><section aria-label="Language settings" role="dialog" aria-modal="true" id="settings" hidden><div><h2>Language settings</h2><label>Audio language<select id="audioLanguage"></select></label><label><input type="checkbox" id="subtitles"> Show subtitles</label><p>Automatic uses your browser language. Missing translations fall back to English. Changes apply at the next spoken line.</p><button id="done">Done</button></div></section><script>'+source+'<\/script><script>const movie='+data+';const stage=document.getElementById("stage"),play=document.getElementById("play"),controls=document.getElementById("controls"),state=document.getElementById("state");let player=null,pos=0,hideTimer=0,language="auto",captions=true;try{language=Engine.languageId(localStorage.getItem("offline-movie-language"))||"auto";captions=localStorage.getItem("offline-movie-subtitles")!=="false"}catch{}const settings=document.getElementById("settings"),select=document.getElementById("audioLanguage"),check=document.getElementById("subtitles");function updateLanguage(){language=select.value;captions=check.checked;try{localStorage.setItem("offline-movie-language",language);localStorage.setItem("offline-movie-subtitles",String(captions))}catch{}player?.setLanguage(language);player?.setSubtitles(captions)}document.getElementById("language").onclick=()=>{clearTimeout(hideTimer);select.innerHTML="";for(let o of Engine.languageChoices(movie,language,window)){let option=document.createElement("option");option.value=o.value;option.textContent=o.label;select.appendChild(option)}select.value=language;check.checked=captions;settings.hidden=false;select.focus()};select.onchange=check.onchange=updateLanguage;document.getElementById("done").onclick=()=>{settings.hidden=true;show()};const total=Engine.length(movie);function draw(t){let p=Engine.atTime(movie,Math.min(t,total-.001));stage.innerHTML=Engine.render(p.frame,p.next,p.t,{speech:{},camera:Engine.cameraAt(movie,p.index,p.t),musicBeat:Engine.musicBeat(movie,p.frame.duration,p.t,t)})}function show(){controls.classList.remove("hidden");clearTimeout(hideTimer);if(player?.running&&!player.paused)hideTimer=setTimeout(()=>controls.classList.add("hidden"),3000)}function start(){if(pos>=total-.001)pos=0;player=Engine.createPlayer(movie,{onProgress:p=>{pos=p.nominalPosition;stage.innerHTML=Engine.render(p.frame,p.next,p.t,{speech:p.speech,bgTime:p.bgTime,subtitle:p.subtitle,camera:Engine.cameraAt(movie,p.index,p.t,p.bgTime),musicBeat:Engine.musicBeat(movie,p.frameDuration,p.t,p.elapsed)});state.textContent=p.waitingForSpeech?"Finishing dialogue…":""},onStop:p=>{if(p.reason==="ended"){pos=total;play.textContent="Replay";state.textContent="Movie finished";show()}}},window,{language,subtitles:captions});player.start(pos);play.textContent="Pause";show()}play.onclick=()=>{if(player?.running){if(player.paused){player.resume();play.textContent="Pause"}else{player.pause();play.textContent="Resume"}}else start();show()};function seek(delta){let running=player?.running&&!player.paused;player?.stop("seek");player=null;pos=Engine.clamp(pos+delta,0,Math.max(0,total-.001));draw(pos);if(running)start();else{play.textContent="Play";show()}}document.getElementById("back").onclick=()=>seek(-10);document.getElementById("forward").onclick=()=>seek(10);stage.onclick=show;draw(0);<\/script></body></html>';
 }
 async function withFallback(movie,engineSource,options={},api=window){
  const {signal,language="auto",onAttempt=()=>{},onProgress=()=>{},record=renderVideo,formats=supportedFormats(api,hasMusic(movie))}=options;
@@ -1187,36 +1643,45 @@ function redoAction(){if(!redo.length)return;stop();undo.push(clone(movie));movi
 function setIndex(i,keepLink=false){if(playing)stop();if(link?.step===2&&keepLink&&i!==link.sourceIndex){notice('Select the second object in the source frame.');return}index=E.clamp(i,0,movie.frames.length-1);selected=null;draft=clone(frame().bg);editingBg=!!movie.pending;if(!keepLink)link=null;renderAll();requestAnimationFrame(()=>$('frameList').querySelector('.frame-item.active')?.scrollIntoView({block:'nearest',inline:'nearest'}))}
 function setLibrary(tab,edit=false){library=tab;if(tab==='bg'){editingBg=edit||movie.pending;draft=clone(frame().bg)}else editingBg=false;$('presetSearch').value='';renderLibrary();renderStage()}
 function renderLibrary(){const bg=library==='bg';$('bgTab').classList.toggle('active',bg);$('objTab').classList.toggle('active',!bg);$('libTitle').textContent=bg?(movie.pending?'Background Maker':'Background Maker'):'Object Maker';$('libDesc').textContent=bg?(movie.pending?'Choose a preset for your first frame.':'Choose and customize a scene preset.'):'Click a preset to add it to this frame.';$('bgCustomize').classList.toggle('hidden',!bg);let query=$('presetSearch').value.toLowerCase();$('presetGrid').innerHTML=Object.entries(bg?E.bgPresets:E.objPresets).filter(([p,d])=>d.name.toLowerCase().includes(query)||p.includes(query)).map(([p,d])=>{let active=bg&&draft.preset===p;return '<button class="preset '+(!bg?'obj ':'')+(active?'active':'')+'" data-preset="'+p+'" title="'+esc(d.name)+'">'+(bg?'<svg viewBox="0 0 960 540">'+E.background({...E.defaultBg(p),time:draft.time})+'</svg>':'<svg viewBox="-100 -205 200 218">'+E.objectArt(E.defaultObject(p))+'</svg>')+'<span class="name">'+esc(d.name)+'</span>'+(active?'<span class="selected-check">✓</span>':'')+'</button>'}).join('')||'<p class="empty-text">No matching presets.</p>';
-$('importAsset').textContent=bg?'Import background (SVG or image)':'Import custom SVG object';
+$('addSolid').classList.toggle('hidden',bg||!E.depthMode(frame().bg));$('createFood').classList.toggle('hidden',bg);$('importAsset').textContent=bg?'Import background (SVG or image)':'Import custom SVG object';
  if(bg&&['svg','image'].includes(draft.preset))$('presetGrid').insertAdjacentHTML('afterbegin','<button type="button" class="preset active" id="customBgTile"><svg viewBox="0 0 960 540">'+E.background(draft)+'</svg><span class="name">Custom background</span><span class="selected-check">✓</span></button>');
  if($('customBgTile'))$('customBgTile').onclick=()=>customAssetDialog(true);
- if(bg){$('bgTime').value=draft.time||'day';$('skyColor').value=E.color(draft.sky,E.bgPresets[draft.preset]?.sky||'#a7d8ef').slice(0,7);$('groundColor').value=E.color(draft.ground,E.bgPresets[draft.preset]?.ground||'#87bb8a').slice(0,7);$('applyBg').innerHTML=icon('check')+(movie.pending?' Create Background':' Apply Background');}
+ if(bg){$('bgSceneMode').value=E.depthMode(draft)?'2.5d':'2d';$('bgDepthSettings').classList.toggle('hidden',!E.depthMode(draft));$('bgHorizon').value=E.clamp(E.num(draft.horizon,226),70,410);$('bgFocal').value=E.clamp(E.num(draft.focalLength,900),600,1600);$('bgDepthFloor').checked=draft.depthFloor===true||draft.depthFloor==='true';$('bgTime').value=draft.time||'day';$('skyColor').value=E.color(draft.sky,E.bgPresets[draft.preset]?.sky||'#a7d8ef').slice(0,7);$('groundColor').value=E.color(draft.ground,E.bgPresets[draft.preset]?.ground||'#87bb8a').slice(0,7);$('applyBg').innerHTML=icon('check')+(movie.pending?' Create Background':' Apply Background');}
 $('presetGrid').querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{let p=b.dataset.preset;if(bg){let d=E.bgPresets[p];draft={...draft,preset:p,sky:d.sky,ground:d.ground};delete draft.svg;delete draft.image;editingBg=true;selected=null;renderLibrary();renderStage()}else createObj(p)});
 }
 function renderStage(t=null){$('stage').innerHTML=E.render(frame(),movie.frames[index+1],t,{selected:t===null?selected:null,interactive:t===null,bg:editingBg&&t===null?draft:null,speech:speechState});$('frameTitle').textContent='Frame '+(index+1);$('durationPill').textContent=fmt(frame().duration);$('selectionTip').textContent=link?(link.step===1?'Select the background or character to animate.':'Select the second object in this frame.'):playing?'Playing your movie':movie.pending?'Choose a background to get started':currentObject()?'Drag to move · Use the inspector to customize':'Click an object to select, or add a new object';}
-function renderLayers(){const f=frame();$('layerList').innerHTML=[...f.objects].reverse().map(o=>'<button class="layer '+(selected===o.id?'active':'')+'" data-layer="'+esc(o.id)+'">'+icon('cube')+'<span class="layer-label">'+esc(o.name||E.title(o.preset))+'</span><span class="layer-type">Object</span></button>').join('')+'<button class="layer '+(!selected?'active':'')+'" data-layer="bg">'+icon('landscape')+'<span class="layer-label">'+esc(E.bgPresets[f.bg.preset]?.name||f.bg.preset)+'</span><span class="layer-type">BG</span></button>';
+function renderLayers(){const f=frame(),layerObjects=E.depthMode(f.bg)?[...f.objects].sort((a,b)=>E.depthZ(b.z)-E.depthZ(a.z)):[...f.objects];$('layerList').innerHTML=layerObjects.reverse().map(o=>'<button class="layer '+(selected===o.id?'active':'')+'" data-layer="'+esc(o.id)+'">'+icon('cube')+'<span class="layer-label">'+esc(o.name||E.title(o.preset))+'</span><span class="layer-type">'+(E.depthMode(f.bg)?'Z '+E.depthZ(o.z):'Object')+'</span></button>').join('')+'<button class="layer '+(!selected?'active':'')+'" data-layer="bg">'+icon('landscape')+'<span class="layer-label">'+esc(E.bgPresets[f.bg.preset]?.name||f.bg.preset)+'</span><span class="layer-type">BG</span></button>';
 $('layerList').querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{let id=b.dataset.layer==='bg'?f.bg.id:b.dataset.layer;if(link){chooseLink(id,id===f.bg.id);return}selected=id===f.bg.id?null:id;editingBg=false;renderStage();renderInspector();renderLayers()})}
 const field=(label,key,val,type='text',extra='')=>'<label class="field">'+label+'<input data-property="'+key+'" type="'+type+'" value="'+esc(val)+'" '+extra+'></label>';
-function renderInspector(){let f=frame(),o=currentObject();$('inspectorSub').textContent=o?'Object settings':'Frame settings';let html='';
+function renderInspector(){let f=frame(),o=currentObject(),spatial=E.depthMode(f.bg);$('inspectorSub').textContent=o?'Object settings':'Frame settings';let html='';
 if(o){html='<div class="info-card"><div class="mini-icon">'+icon('cube')+'</div><div><b>'+esc(o.name)+'</b><small>'+esc(E.title(o.preset))+' preset</small></div></div>'+field('Object name','name',o.name)+'<div class="field-pair">'+field('Position X','x',Math.round(o.x),'number','step="1"')+field('Position Y','y',Math.round(o.y),'number','step="1"')+'</div><div class="field-pair">'+field('Scale','scale',o.scale,'number','min=".05" step=".1"')+field('Rotation °','rotation',o.rotation,'number','step="5"')+'</div><div class="section-label">Stretch (independent of scale)</div><div class="field-pair">'+field('Width ×','stretchX',o.stretchX??1,'number','min=".05" max="12" step=".05"')+field('Height ×','stretchY',o.stretchY??1,'number','min=".05" max="12" step=".05"')+'</div><button class="button neutral full" id="resetStretch">Reset stretch</button>'+field('Opacity','opacity',o.opacity,'range','min="0" max="1" step=".05"')+'<div class="color-row"><label>Color <input type="color" data-property="color" value="'+E.color(o.color,'#967bde').slice(0,7)+'"></label></div>';
-if(o.preset==='svg')html+='<button class="button neutral full" id="replaceSVG">Replace SVG artwork</button><p class="form-note">SVG rig parts follow animation controls. Artwork colors come from your SVG.</p>';if(o.preset==='human')html+='<div class="color-row"><label>Skin <input type="color" data-property="skin" value="'+E.color(o.skin,'#e7b797').slice(0,7)+'"></label><label>Hair <input type="color" data-property="hair" value="'+E.color(o.hair,'#55445a').slice(0,7)+'"></label></div>';if(o.preset==='speech')html+=field('Text','text',o.text||'Hello!');html+='<label class="field">Facing<select data-property="facing"><option value="right" '+(o.facing==='right'?'selected':'')+'>Right</option><option value="left" '+(o.facing==='left'?'selected':'')+'>Left</option></select></label><div class="modal-actions"><button class="button neutral" id="bringFront" title="Bring forward">'+icon('up')+' Front</button><button class="button neutral" id="sendBack" title="Send backward">'+icon('down')+' Back</button></div><div class="modal-actions" style="margin-top:8px"><button class="button neutral" id="copyObj">'+icon('duplicate')+' Duplicate</button><button class="button danger" id="deleteObj">'+icon('trash')+' Delete</button></div><div class="divider"></div><button class="button neutral full" id="talkBtn">'+icon('volume')+' Add speech / TTS</button>';}
+if(spatial){
+ let shapes={auto:'Auto (solid props / flat sprites)',flat:'Flat SVG',cuboid:'Cuboid',cylinder:'Cylinder',sphere:'Sphere'};
+ html+='<div class="divider"></div><div class="section-label">2.5D depth</div>'+field('Depth Z · farther →','z',E.depthZ(o.z),'number','min="-300" max="1600" step="10"')+
+ '<label class="field">Depth<input data-property="z" type="range" min="-300" max="1600" step="10" value="'+E.depthZ(o.z)+'"></label><div class="field-pair">'+field('Yaw °','rotationY',E.num(o.rotationY,E.defaultDepthYaw(o)),'number','step="5"')+field('Tilt ° (solid)','rotationX',E.num(o.rotationX),'number','min="-38" max="38" step="5"')+'</div><label class="field">3D appearance<select data-property="shape3d">'+Object.entries(shapes).map(([k,v])=>'<option value="'+k+'" '+((o.shape3d||'auto')===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label class="check-row"><input id="noDepthShadow" type="checkbox" '+(o.noShadow===true||o.noShadow==='true'?'checked':'')+'> Disable added shadow</label><p class="form-note">Drag in the viewport to move at the current depth. Higher Z = farther away; depth also controls occlusion.</p>';
+ if(o.preset==='svg')html+='<button class="button neutral full" id="depthViews">Edit SVG side / rear views</button>';
+}
+if(o.preset==='svg'&&o.foodConfig)html+='<button class="button neutral full" id="editFood">Edit food artwork</button>';else if(['burger','apple','cup'].includes(o.preset))html+='<button class="button neutral full" id="editFood">Replace with custom food</button>';if(o.preset==='svg')html+='<button class="button neutral full" id="replaceSVG">Replace SVG artwork</button><p class="form-note">SVG rig parts follow animation controls. Artwork colors come from your SVG.</p>';if(o.preset==='human')html+='<div class="color-row"><label>Skin <input type="color" data-property="skin" value="'+E.color(o.skin,'#e7b797').slice(0,7)+'"></label><label>Hair <input type="color" data-property="hair" value="'+E.color(o.hair,'#55445a').slice(0,7)+'"></label></div>';if(o.preset==='speech')html+=field('Text','text',o.text||'Hello!');html+='<label class="field">Facing<select data-property="facing"><option value="right" '+(o.facing==='right'?'selected':'')+'>Right</option><option value="left" '+(o.facing==='left'?'selected':'')+'>Left</option></select></label><div class="modal-actions"><button class="button neutral" id="bringFront" title="Bring forward">'+icon('up')+' Front</button><button class="button neutral" id="sendBack" title="Send backward">'+icon('down')+' Back</button></div><div class="modal-actions" style="margin-top:8px"><button class="button neutral" id="copyObj">'+icon('duplicate')+' Duplicate</button><button class="button danger" id="deleteObj">'+icon('trash')+' Delete</button></div><div class="divider"></div><button class="button neutral full" id="talkBtn">'+icon('volume')+' Add speech / TTS</button>';}
 else html='<div class="info-card"><div class="mini-icon">'+icon('film')+'</div><div><b>Frame '+(index+1)+'</b><small>'+f.objects.length+' object'+(f.objects.length===1?'':'s')+' · '+esc(E.bgPresets[f.bg.preset]?.name||f.bg.preset)+'</small></div></div><label class="field">Frame duration (seconds)<input id="frameDuration" type="number" min=".05" step=".1" value="'+f.duration+'"></label><p class="form-note">Minimum frame duration. Playback waits automatically for all dialogue to finish.</p><div class="modal-actions"><button class="button neutral" id="duplicateFrame">'+icon('duplicate')+' Duplicate</button><button class="button danger" id="deleteFrame" '+(movie.frames.length===1?'disabled':'')+' title="Delete frame">'+icon('trash')+'</button></div><div class="divider"></div><div class="section-head"><h3>Transitions</h3><button class="icon-btn" id="insAddTrans" title="Create transition">'+icon('plus')+'</button></div><div class="transition-list">'+((f.transitions||[]).map((t,i)=>'<button class="transition-row" data-transition="'+i+'">'+icon('transition')+'<span>'+esc(t.animation)+'</span><span>'+fmt(safeNum(t.duration,f.duration))+'</span></button>').join('')||'<p class="empty-text">No transitions yet. Link objects or backgrounds to animate them.</p>')+'</div>';
-html+='<div class="divider"></div><div class="section-head"><h3>Camera</h3><button class="icon-btn" id="addZoom" title="Add camera zoom">'+icon('plus')+'</button></div>'+((f.zooms||[]).map((z,i)=>'<button class="transition-row" data-zoom="'+i+'"><span>Zoom '+esc(z.scale)+'×</span><span>'+fmt(E.num(z.delay))+' · '+fmt(E.num(z.duration))+'</span></button>').join('')||'<p class="form-note">Full frame by default. Add a zoom or cut to an area.</p>')+'<button class="button neutral full" id="choreo">Choreograph group</button>';
+if(!o)html+='<div class="divider"></div><div class="section-label">Scene rendering</div><label class="field">Scene mode<select id="sceneMode"><option value="2d" '+(!spatial?'selected':'')+'>2D (classic)</option><option value="2.5d" '+(spatial?'selected':'')+'>2.5D (depth and perspective)</option></select></label>'+(spatial?'<div class="field-pair"><label class="field">Horizon Y<input id="sceneHorizon" type="number" min="70" max="410" step="5" value="'+E.clamp(E.num(f.bg.horizon,226),70,410)+'"></label><label class="field">Focal length<input id="sceneFocal" type="number" min="600" max="1600" step="50" value="'+E.clamp(E.num(f.bg.focalLength,900),600,1600)+'"></label></div><label class="check-row"><input id="sceneFloor" type="checkbox" '+(f.bg.depthFloor===true||f.bg.depthFloor==='true'?'checked':'')+'> Perspective floor overlay</label><p class="form-note">Depth settings are copied to the next frame. Switch back to 2D at any time.</p>':'<p class="form-note">Optional 2.5D adds depth, parallax, directional views and shaded polygon props.</p>');
+html+='<div class="divider"></div><div class="section-head"><h3>Camera</h3><button class="icon-btn" id="addZoom" title="Add camera cue">'+icon('plus')+'</button></div>'+((f.zooms||[]).map((z,i)=>'<button class="transition-row" data-zoom="'+i+'"><span>'+('z' in z||'yaw' in z||'pitch' in z?'Depth camera · ':'Zoom ')+esc(z.scale)+'×</span><span>'+fmt(E.num(z.delay))+' · '+fmt(E.num(z.duration))+'</span></button>').join('')||'<p class="form-note">Full frame by default. Add a zoom or cut to an area.</p>')+'<button class="button neutral full" id="choreo">Choreograph group</button>';
 $('inspectorBody').innerHTML=html;$('addZoom').onclick=()=>zoomDialog();$('choreo').onclick=choreoDialog;$('inspectorBody').querySelectorAll('[data-zoom]').forEach(el=>el.onclick=()=>zoomDialog(+el.dataset.zoom));
-if(o){$('resetStretch').onclick=()=>commit(()=>{o.stretchX=1;o.stretchY=1});if($('replaceSVG'))$('replaceSVG').onclick=()=>customAssetDialog(false,o.id);$('inspectorBody').querySelectorAll('[data-property]').forEach(el=>el.onchange=()=>{let k=el.dataset.property,v=el.value;if(el.type==='number'||el.type==='range')v=safeNum(v,o[k]);commit(()=>{o[k]=k==='scale'?Math.max(.05,v):['stretchX','stretchY'].includes(k)?E.clamp(v,.05,12):v})});$('bringFront').onclick=()=>commit(()=>{f.objects.splice(f.objects.indexOf(o),1);f.objects.push(o)});$('sendBack').onclick=()=>commit(()=>{f.objects.splice(f.objects.indexOf(o),1);f.objects.unshift(o)});$('copyObj').onclick=()=>commit(()=>{let n={...clone(o),id:E.uid(o.preset),name:o.name+' copy',x:o.x+35,y:o.y+20};f.objects.push(n);selected=n.id});$('deleteObj').onclick=()=>commit(()=>{f.objects=f.objects.filter(z=>z.id!==o.id);f.transitions=f.transitions.filter(z=>z.object1!==o.id&&z.object2!==o.id);selected=null});$('talkBtn').onclick=()=>transitionDialog({sourceIndex:index,sourceId:o.id,sourceBg:false,sourceObj:o,mode:'single',animation:'talk'})}
+if(!o&&$('sceneMode')){$('sceneMode').onchange=()=>commit(()=>{f.bg.sceneMode=$('sceneMode').value;if(editingBg){draft.sceneMode=f.bg.sceneMode;}else draft=clone(f.bg);editingBg=false;});if(spatial){$('sceneHorizon').onchange=()=>commit(()=>{f.bg.horizon=E.clamp(E.num($('sceneHorizon').value,226),70,410);draft=clone(f.bg)});$('sceneFocal').onchange=()=>commit(()=>{f.bg.focalLength=E.clamp(E.num($('sceneFocal').value,900),600,1600);draft=clone(f.bg)});$('sceneFloor').onchange=()=>commit(()=>{f.bg.depthFloor=$('sceneFloor').checked?'true':'false';draft=clone(f.bg)});}}
+if(o){if($('noDepthShadow'))$('noDepthShadow').onchange=()=>commit(()=>o.noShadow=$('noDepthShadow').checked?'true':'false');if($('depthViews'))$('depthViews').onclick=()=>directionalViewsDialog(o);if(spatial){$('bringFront').textContent='Bring near';$('sendBack').textContent='Send far';}
+$('resetStretch').onclick=()=>commit(()=>{o.stretchX=1;o.stretchY=1});if($('editFood'))$('editFood').onclick=()=>foodDialog(o);if($('replaceSVG'))$('replaceSVG').onclick=()=>customAssetDialog(false,o.id);$('inspectorBody').querySelectorAll('[data-property=z]').forEach(el=>el.oninput=()=>{$('inspectorBody').querySelectorAll('[data-property=z]').forEach(q=>{if(q!==el)q.value=el.value;});});$('inspectorBody').querySelectorAll('[data-property]').forEach(el=>el.onchange=()=>{let k=el.dataset.property,v=el.value;if(el.type==='number'||el.type==='range')v=safeNum(v,o[k]);commit(()=>{o[k]=k==='scale'?Math.max(.05,v):['stretchX','stretchY'].includes(k)?E.clamp(v,.05,12):k==='z'?E.depthZ(v):k==='rotationX'?E.clamp(v,-38,38):k==='rotationY'?E.clamp(v,-36000,36000):v})});$('bringFront').onclick=()=>commit(()=>{if(spatial)o.z=E.depthZ(Math.min(E.depthZ(o.z),...f.objects.map(a=>E.depthZ(a.z)))-20);f.objects.splice(f.objects.indexOf(o),1);f.objects.push(o)});$('sendBack').onclick=()=>commit(()=>{if(spatial)o.z=E.depthZ(Math.max(E.depthZ(o.z),...f.objects.map(a=>E.depthZ(a.z)))+20);f.objects.splice(f.objects.indexOf(o),1);f.objects.unshift(o)});$('copyObj').onclick=()=>commit(()=>{let n={...clone(o),id:E.uid(o.preset),name:o.name+' copy',x:o.x+35,y:o.y+20};f.objects.push(n);selected=n.id});$('deleteObj').onclick=()=>commit(()=>{f.objects=f.objects.filter(z=>z.id!==o.id);f.transitions=f.transitions.filter(z=>z.object1!==o.id&&z.object2!==o.id);selected=null});$('talkBtn').onclick=()=>transitionDialog({sourceIndex:index,sourceId:o.id,sourceBg:false,sourceObj:o,mode:'single',animation:'talk'})}
 else{$('frameDuration').onchange=()=>{let v=safeNum($('frameDuration').value,3);commit(()=>{f.duration=Math.max(.05,v)})};$('duplicateFrame').onclick=()=>duplicateFrame(index);$('deleteFrame').onclick=()=>{if(movie.frames.length>1)commit(()=>{movie.frames.splice(index,1);index=Math.min(index,movie.frames.length-1);draft=clone(frame().bg);editingBg=false;selected=null})};$('insAddTrans').onclick=startTransition;$('inspectorBody').querySelectorAll('[data-transition]').forEach(el=>el.onclick=()=>editTransition(+el.dataset.transition))}
 }
 
 function zoomDialog(editIndex=null){
- let f=frame(),old=editIndex===null?null:f.zooms?.[editIndex],z=old||{x:480,y:270,scale:1.75,delay:0,duration:1.2,ease:'ease-in-out'};
- modal('Camera zoom','Click a point on the full frame to set the camera centre. Set scale to 1 to zoom back out; use duration 0 for an instant cut.',
- '<svg id="zoomMap" viewBox="0 0 960 540" style="width:100%;border-radius:8px;cursor:crosshair">'+E.render(f,null,null)+'<rect id="zoomBox" fill="none" stroke="#ffca55" stroke-width="5" pointer-events="none"/></svg><div class="field-pair"><label class="field">Centre X<input id="zoomX" type="number" min="0" max="960" value="'+E.num(z.x,480)+'"></label><label class="field">Centre Y<input id="zoomY" type="number" min="0" max="540" value="'+E.num(z.y,270)+'"></label></div><div class="field-pair"><label class="field">Zoom ×<input id="zoomScale" type="number" min="1" max="8" step=".05" value="'+E.num(z.scale,1)+'"></label><label class="field">Delay (seconds)<input id="zoomDelay" type="number" min="0" step=".1" value="'+E.num(z.delay,0)+'"></label></div><div class="field-pair"><label class="field">Duration (seconds)<input id="zoomDuration" type="number" min="0" step=".1" value="'+E.num(z.duration,0)+'"></label><label class="field">Easing<select id="zoomEase">'+['linear','ease-in','ease-out','ease-in-out'].map(v=>'<option '+(v===z.ease?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div><button class="button neutral" id="zoomReset">Full frame (1×)</button><p class="form-note">The yellow rectangle is the visible camera area. Zoom carries over to duplicate backgrounds; new locations automatically reset to 1×.</p>',
+ let f=frame(),spatial=E.depthMode(f.bg),old=editIndex===null?null:f.zooms?.[editIndex],z=old||{x:480,y:270,scale:1.75,delay:0,duration:1.2,ease:'ease-in-out'},prior=spatial?E.cameraAt(movie,index,Math.max(0,E.num(z.delay)-.001)):{};
+ modal(spatial?'Depth camera':'Camera zoom','Click a point on the full frame to set the camera centre. Set scale to 1 to zoom back out; use duration 0 for an instant cut.',
+ '<svg id="zoomMap" viewBox="0 0 960 540" style="width:100%;border-radius:8px;cursor:crosshair">'+E.render(f,null,null)+'<rect id="zoomBox" fill="none" stroke="#ffca55" stroke-width="5" pointer-events="none"/></svg><div class="field-pair"><label class="field">Centre X<input id="zoomX" type="number" min="0" max="960" value="'+E.num(z.x,480)+'"></label><label class="field">Centre Y<input id="zoomY" type="number" min="0" max="540" value="'+E.num(z.y,270)+'"></label></div><div class="field-pair"><label class="field">Zoom ×<input id="zoomScale" type="number" min="1" max="8" step=".05" value="'+E.num(z.scale,1)+'"></label><label class="field">Delay (seconds)<input id="zoomDelay" type="number" min="0" step=".1" value="'+E.num(z.delay,0)+'"></label></div><div class="field-pair"><label class="field">Duration (seconds)<input id="zoomDuration" type="number" min="0" step=".1" value="'+E.num(z.duration,0)+'"></label><label class="field">Easing<select id="zoomEase">'+['linear','ease-in','ease-out','ease-in-out'].map(v=>'<option '+(v===z.ease?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div>'+(spatial?'<div class="section-label">Depth camera</div><div class="field-pair"><label class="field">Dolly Z<input id="zoomZ" type="number" min="-360" max="360" step="10" value="'+E.num(z.z,E.num(prior.z))+'"></label><label class="field">Yaw °<input id="zoomYaw" type="number" min="-45" max="45" step="1" value="'+E.num(z.yaw,E.num(prior.yaw))+'"></label></div><label class="field">Pitch °<input id="zoomPitch" type="number" min="-25" max="25" step="1" value="'+E.num(z.pitch,E.num(prior.pitch))+'"></label><p class="form-note">Live camera preview</p><svg id="depthCameraPreview" viewBox="0 0 960 540" style="width:100%;border-radius:8px"></svg>':'')+'<button class="button neutral" id="zoomReset">Full frame (1×)</button><p class="form-note">The yellow rectangle is the visible camera area. Zoom carries over to duplicate backgrounds; new locations automatically reset to 1×.</p>',
  (old?'<button class="button danger" id="deleteZoom">Delete</button>':'')+'<button class="button primary" id="saveZoom">Save zoom</button>');
- let read=()=>({x:E.clamp(E.num($('zoomX').value,480),0,960),y:E.clamp(E.num($('zoomY').value,270),0,540),scale:E.clamp(E.num($('zoomScale').value,1),1,8),delay:Math.max(0,E.num($('zoomDelay').value)),duration:Math.max(0,E.num($('zoomDuration').value)),ease:$('zoomEase').value});
- function draw(){let a=E.clampCamera(read()),box=$('zoomBox');for(let [k,v] of Object.entries({x:a.x-480/a.scale,y:a.y-270/a.scale,width:960/a.scale,height:540/a.scale}))box.setAttribute(k,v);}
- for(let k of ['zoomX','zoomY','zoomScale'])$(k).oninput=draw;
+ let read=()=>({x:E.clamp(E.num($('zoomX').value,480),0,960),y:E.clamp(E.num($('zoomY').value,270),0,540),scale:E.clamp(E.num($('zoomScale').value,1),1,8),delay:Math.max(0,E.num($('zoomDelay').value)),duration:Math.max(0,E.num($('zoomDuration').value)),ease:$('zoomEase').value,...(spatial?{z:E.clamp(E.num($('zoomZ').value),-360,360),yaw:E.clamp(E.num($('zoomYaw').value),-45,45),pitch:E.clamp(E.num($('zoomPitch').value),-25,25)}:{})});
+ function draw(){let a=E.clampCamera(read()),box=$('zoomBox');for(let [k,v] of Object.entries({x:a.x-480/a.scale,y:a.y-270/a.scale,width:960/a.scale,height:540/a.scale}))box.setAttribute(k,v);if(spatial)$('depthCameraPreview').innerHTML=E.render(f,null,null,{camera:a});}
+ for(let k of ['zoomX','zoomY','zoomScale',...(spatial?['zoomZ','zoomYaw','zoomPitch']:[])])$(k).oninput=draw;
  $('zoomMap').onclick=evt=>{let svg=$('zoomMap'),pt=svg.createSVGPoint();pt.x=evt.clientX;pt.y=evt.clientY;let q=pt.matrixTransform(svg.getScreenCTM().inverse());$('zoomX').value=Math.round(E.clamp(q.x,0,960));$('zoomY').value=Math.round(E.clamp(q.y,0,540));draw()};
- $('zoomReset').onclick=()=>{$('zoomX').value=480;$('zoomY').value=270;$('zoomScale').value=1;draw()};
+ $('zoomReset').onclick=()=>{$('zoomX').value=480;$('zoomY').value=270;$('zoomScale').value=1;if(spatial)for(let k of ['zoomZ','zoomYaw','zoomPitch'])$(k).value=0;draw()};
  if(old)$('deleteZoom').onclick=()=>{commit(()=>f.zooms.splice(editIndex,1));closeModal()};
  $('saveZoom').onclick=()=>{let a=read();commit(()=>{f.zooms??=[];if(old)f.zooms[editIndex]={...old,...a};else f.zooms.push(a);f.duration=Math.max(f.duration,a.delay+a.duration)});closeModal()};draw();
 }
@@ -1260,18 +1725,63 @@ function customAssetDialog(backgroundMode=false,replaceId=null){
  $('assetDocs').onclick=()=>closeModal();$('cancelAsset').onclick=closeModal;
  $('confirmAsset').onclick=()=>{let valid=raw?(()=>{try{E.validateSVG(raw);return true}catch{return false}})():!!E.safeBackgroundImage(image);if(!valid)return;
   if(backgroundMode){draft={...draft,preset:raw?'svg':'image'};delete draft.svg;delete draft.image;if(raw)draft.svg=raw;else draft.image=image;editingBg=true;selected=null;closeModal();applyBackground();}
-  else {commit(()=>{if(movie.pending&&editingBg)frame().bg={...draft,id:frame().bg.id};movie.pending=false;editingBg=false;if(replaceId&&old){old.svg=raw;old.preset='svg';selected=old.id;}else {let o={...E.defaultObject('svg'),name:'Custom SVG',svg:raw};frame().objects.push(o);selected=o.id;}});closeModal();notice('Custom object added · rigged parts animate automatically.')}
+  else {commit(()=>{if(movie.pending&&editingBg)frame().bg={...draft,id:frame().bg.id};movie.pending=false;editingBg=false;if(replaceId&&old){old.svg=raw;old.preset='svg';delete old.foodConfig;selected=old.id;}else {let o={...E.defaultObject('svg'),name:'Custom SVG',svg:raw};frame().objects.push(o);selected=o.id;}});closeModal();notice('Custom object added · rigged parts animate automatically.')}
+ };refresh();
+}
+function directionalViewsDialog(o){
+ modal('Directional SVG views','The main SVG is the front. Provide alternate rigged artwork for side and rear views. All are embedded and sanitized.',
+ ['Side','Back'].map(k=>'<label class="field">'+k+' SVG file<input type="file" id="file'+k+'" accept=".svg,image/svg+xml"></label><label class="field">'+k+' SVG markup<textarea id="svg'+k+'" rows="4" placeholder="Optional SVG with the same rig part names">'+esc(o['svg'+k]||'')+'</textarea></label><div class="asset-preview"><svg id="preview'+k+'" viewBox="-100 -205 200 218"></svg></div><p id="status'+k+'" class="form-note"></p>').join(''),
+ '<button class="button neutral" id="cancelViews">Cancel</button><button class="button primary" id="saveViews">Save views</button>');
+ const refresh=()=>{let good=true;for(let k of ['Side','Back']){let raw=$('svg'+k).value.trim();try{if(raw)E.validateSVG(raw);$('preview'+k).innerHTML=E.renderSVGAsset(raw||o.svg);$('status'+k).textContent=raw?'Ready':'Uses front SVG if omitted';}catch(e){good=false;$('status'+k).textContent=e.message;$('preview'+k).innerHTML='';}}$('saveViews').disabled=!good;};
+ for(let k of ['Side','Back']){$('svg'+k).oninput=refresh;$('file'+k).onchange=async()=>{let file=$('file'+k).files?.[0];if(!file)return;if(file.size>250000){notice('SVG files must be below 250 KB.');return;}try{$('svg'+k).value=await file.text();refresh();}catch(e){notice(e.message)}};}
+ $('cancelViews').onclick=closeModal;$('saveViews').onclick=()=>{commit(()=>{for(let k of ['Side','Back']){let v=$('svg'+k).value.trim();if(v)o['svg'+k]=v;else delete o['svg'+k];}});closeModal();};refresh();
+}
+function solidDialog(){
+ modal('Add 3D-style shape','A lightweight shaded SVG primitive. Rotate it or change its depth on the stage.',
+ '<div class="asset-preview"><svg id="solidPreview" viewBox="-100 -135 200 155"></svg></div><label class="field">Shape<select id="solidShape"><option value="cuboid">Cuboid</option><option value="cylinder">Cylinder</option><option value="sphere">Sphere</option></select></label><label class="field">Name<input id="solidName" value="Cuboid"></label><div class="color-row"><label>Colour<input type="color" id="solidColor" value="#a38bca"></label></div><label class="field">Yaw °<input id="solidYaw" type="range" min="-180" max="180" value="28"></label>',
+ '<button class="button neutral" id="cancelSolid">Cancel</button><button class="button primary" id="useSolid">Add shape</button>');
+ function get(){return {...E.defaultObject('box',480,418),shape3d:$('solidShape').value,name:$('solidName').value.trim()||E.title($('solidShape').value),color:$('solidColor').value,rotationY:E.num($('solidYaw').value),z:0};}
+ function draw(){let o=get();$('solidPreview').innerHTML=E.objectSvg({...o,x:0,y:0},{depthMode:true});}
+ $('solidShape').onchange=()=>{$('solidName').value=E.title($('solidShape').value);draw();};for(let k of ['solidColor','solidYaw'])$(k).oninput=draw;
+ $('cancelSolid').onclick=closeModal;$('useSolid').onclick=()=>{let o=get();commit(()=>{frame().objects.push(o);selected=o.id;movie.pending=false;editingBg=false;});closeModal();};draw();
+}
+function foodDialog(existing=null){
+ let original={};if(existing?.foodConfig){try{original=JSON.parse(existing.foodConfig)}catch{}}
+ let c=E.foodConfig({...original,name:existing?.foodConfig?existing.name:undefined});
+ const choices=(items,value)=>Object.entries(items).map(([k,v])=>'<option value="'+esc(k)+'" '+(k===value?'selected':'')+'>'+esc(v)+'</option>').join('');
+ modal(existing?(existing.foodConfig?'Edit food artwork':'Replace with custom food'):'Create food',
+ 'Build a custom 2D vector prop. Every detail is embedded in the movie as SVG.',
+ '<div class="food-preview asset-preview"><svg id="foodPreview" viewBox="-85 -120 170 126" role="img" aria-label="Food preview"></svg></div>'+
+ '<label class="field">Food style<select id="foodKind">'+choices(Object.fromEntries(Object.entries(E.foodPresets).map(([k,v])=>[k,v.name])),c.kind)+'</select></label>'+
+ '<label class="field">Object name<input id="foodName" maxlength="100" value="'+esc(c.name)+'"></label>'+
+ '<div class="color-row"><label>Main colour <input type="color" id="foodBase" value="'+c.base.slice(0,7)+'"></label><label>Accent <input type="color" id="foodAccent" value="'+c.accent.slice(0,7)+'"></label></div>'+
+ '<div class="field-pair"><label class="field">Pieces / detail<input type="number" id="foodCount" min="1" max="16" step="1" value="'+c.count+'"></label><label class="field">Serving<select id="foodServing">'+choices({plate:'Plate',bowl:'Bowl',loose:'Without dish'},c.serving)+'</select></label></div>'+
+ '<label class="field" id="foodShapeField">Piece shape<select id="foodShape">'+choices({irregular:'Irregular',round:'Round',square:'Square',triangle:'Triangular'},c.shape)+'</select></label>'+
+ '<label class="food-garnish"><input id="foodGarnish" type="checkbox" '+(c.garnish?'checked':'')+'> Add herb garnish</label>'+
+ '<p class="form-note">Set the size and position in the inspector after adding. Food works with eat, bite and other object transitions.</p>',
+ '<button class="button neutral" id="cancelFood">Cancel</button><button class="button primary" id="useFood">'+(existing?'Save food':'Add food')+'</button>');
+ function read(){return E.foodConfig({kind:$('foodKind').value,name:$('foodName').value,base:$('foodBase').value,accent:$('foodAccent').value,count:$('foodCount').value,serving:$('foodServing').value,garnish:$('foodGarnish').checked,shape:$('foodShape').value})}
+ function refresh(){c=read();$('foodShapeField').classList.toggle('hidden',c.kind!=='custom-bites');$('foodPreview').innerHTML=E.renderSVGAsset(E.foodSVG(c));}
+ $('foodKind').onchange=()=>{let kind=$('foodKind').value,d=E.foodPresets[kind];$('foodName').value=d.name;$('foodBase').value=d.base;$('foodAccent').value=d.accent;$('foodCount').value=d.count;$('foodServing').value=d.serving;refresh()};
+ for(let id of ['foodName','foodBase','foodAccent','foodCount','foodServing','foodShape','foodGarnish'])$(id).oninput=refresh;
+ $('cancelFood').onclick=closeModal;
+ $('useFood').onclick=()=>{c=read();let svg=E.foodSVG(c);try{E.validateSVG(svg)}catch(e){notice(e.message);return}
+  commit(()=>{if(movie.pending&&editingBg)frame().bg={...draft,id:frame().bg.id};movie.pending=false;editingBg=false;
+   let o=existing||{...E.defaultObject('svg',480,355),scale:.55};
+   Object.assign(o,{preset:'svg',name:c.name,svg,foodConfig:JSON.stringify(c)});delete o.svgSide;delete o.svgBack;if(E.depthMode(frame().bg))o.shape3d='flat';
+   if(!existing)frame().objects.push(o);selected=o.id;
+  });closeModal();notice(existing?'Food updated':c.name+' added · drag onto your table');
  };refresh();
 }
 function createObj(p){commit(()=>{if(movie.pending&&editingBg)frame().bg={...draft,id:frame().bg.id};movie.pending=false;editingBg=false;let o=E.defaultObject(p,480+(frame().objects.length%5-2)*50,418-(frame().objects.length%3)*20);frame().objects.push(o);selected=o.id});notice(E.title(p)+' added · drag it on the stage')}
 function applyBackground(){commit(()=>{frame().bg={...draft,id:frame().bg.id};movie.pending=false;editingBg=false;selected=null});notice('Background saved');setLibrary('obj')}
 function duplicateFrame(from){if(playing)stop();let src=movie.frames[from];commit(()=>{if(movie.pending&&editingBg)src.bg={...draft,id:src.bg.id};const f={...clone(src),id:E.uid('frame'),bg:{...clone(src.bg),id:E.uid('bg'),transition:'cut'},transitions:[],zooms:[]};movie.frames.splice(from+1,0,f);index=from+1;movie.pending=false;draft=clone(f.bg);editingBg=false;selected=null});notice('Frame '+(index+1)+' duplicated · edit the scene');if(link)renderLink()}
 function point(evt){let svg=$('stage'),p=svg.createSVGPoint();p.x=evt.clientX;p.y=evt.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
-$('stage').addEventListener('pointerdown',evt=>{if(playing||exporting)return;let g=evt.target.closest('[data-object]');if(link){chooseLink(g?.dataset.object||frame().bg.id,!g);return}editingBg=false;if(!g){selected=null;renderStage();renderInspector();renderLayers();return}evt.preventDefault();selected=g.dataset.object;renderStage();renderInspector();renderLayers();let o=currentObject(),p=point(evt);if(!o)return;drag={id:o.id,dx:p.x-o.x,dy:p.y-o.y,x:p.x,y:p.y,old:clone(movie),moved:false};$('stage').setPointerCapture(evt.pointerId)});
-$('stage').addEventListener('pointermove',evt=>{if(!drag)return;let p=point(evt),o=currentObject();if(!o)return;if(Math.abs(p.x-drag.x)+Math.abs(p.y-drag.y)>2)drag.moved=true;if(drag.moved){o.x=Math.round(E.clamp(p.x-drag.dx,-200,1160));o.y=Math.round(E.clamp(p.y-drag.dy,-100,740));renderStage();let x=$('inspectorBody').querySelector('[data-property=x]'),y=$('inspectorBody').querySelector('[data-property=y]');if(x)x.value=o.x;if(y)y.value=o.y}});
+$('stage').addEventListener('pointerdown',evt=>{if(playing||exporting)return;let g=evt.target.closest('[data-object]');if(link){chooseLink(g?.dataset.object||frame().bg.id,!g);return}editingBg=false;if(!g){selected=null;renderStage();renderInspector();renderLayers();return}evt.preventDefault();selected=g.dataset.object;renderStage();renderInspector();renderLayers();let o=currentObject(),p=point(evt);if(!o)return;if(E.depthMode(frame().bg))p=E.unprojectPoint(p.x,p.y,o.z,frame().bg);drag={id:o.id,dx:p.x-o.x,dy:p.y-o.y,x:p.x,y:p.y,old:clone(movie),moved:false};$('stage').setPointerCapture(evt.pointerId)});
+$('stage').addEventListener('pointermove',evt=>{if(!drag)return;let p=point(evt),o=currentObject();if(!o)return;if(E.depthMode(frame().bg))p=E.unprojectPoint(p.x,p.y,o.z,frame().bg);if(Math.abs(p.x-drag.x)+Math.abs(p.y-drag.y)>2)drag.moved=true;if(drag.moved){o.x=Math.round(E.clamp(p.x-drag.dx,-200,1160));o.y=Math.round(E.clamp(p.y-drag.dy,-100,740));renderStage();let x=$('inspectorBody').querySelector('[data-property=x]'),y=$('inspectorBody').querySelector('[data-property=y]');if(x)x.value=o.x;if(y)y.value=o.y}});
 function endDrag(){if(!drag)return;if(drag.moved){undo.push(drag.old);redo=[];save();renderTimeline()}drag=null}
 $('stage').addEventListener('pointerup',endDrag);$('stage').addEventListener('pointercancel',endDrag);
-const MOTION_ANIMATIONS = new Set('walk run sneak jump hop fall fly swim crawl climb slide-motion roll drive move follow-path teleport'.split(' '));
+const MOTION_ANIMATIONS = new Set('walk run sneak jump hop fall fly swim crawl climb slide-motion roll drive move follow-path teleport rotate-y'.split(' '));
 const CONSUME_ANIMATIONS = new Set(['eat','bite','drink']);
 const animationParts = a=>String(a||'').split('+');
 const isMovement = a=>animationParts(a).some(n=>MOTION_ANIMATIONS.has(n));
@@ -1312,7 +1822,7 @@ const parameters={
 'walk run sneak jump hop fall swim crawl climb slide-motion roll drive move teleport':'startx starty endx endy facing speed bounce height hops lean crouch gravity friction radius',
 'fly follow-path':'path flap orient','float bob hover bounce-loop sway orbit':'amplitude period height angle centerx centery radius turns',
 'camera-pan':'startx starty endx endy','ken-burns':'scaleFrom scaleTo','wipe-left wipe-right wipe-up wipe-down':'softness','iris-in iris-out zoom-in zoom-out':'originx originy fromScale toScale','curtain whip-pan parallax-scroll page-turn':'direction distance','checkerboard':'cells','spin':'turns','weather-rain-in weather-snow-in weather-fog-in':'density','lightning':'flashes','flash':'color','screen-shake':'intensity',
-'grow shrink scale':'fromScale toScale from to originx originy','rotate':'fromAngle toAngle loops','flip':'axis','tint recolor':'toColor','opacity':'from to','squash-stretch idle-breath pulse':'amount period','layer':'to index','swap-variant morph':'variant toPreset','spawn despawn materialize':'effect','explode':'particles','drop-in':'height bounce','eat bite feed':'bites','drink':'sips','hit punch slap kick collide bump':'strength recoil','push pull chase flee':'distance direction speed','throw':'endx endy arc','follow':'offsetx offsety','combine merge':'resultPreset','scare':'jumpHeight','dance-with':'style','carry':'path'};
+'grow shrink scale':'fromScale toScale from to originx originy','rotate':'fromAngle toAngle loops','rotate-y':'fromYaw toYaw','flip':'axis','tint recolor':'toColor','opacity':'from to','squash-stretch idle-breath pulse':'amount period','layer':'to index','swap-variant morph':'variant toPreset','spawn despawn materialize':'effect','explode':'particles','drop-in':'height bounce','eat bite feed':'bites','drink':'sips','hit punch slap kick collide bump':'strength recoil','push pull chase flee':'distance direction speed','throw':'endx endy arc','follow':'offsetx offsety','combine merge':'resultPreset','scare':'jumpHeight','dance-with':'style','carry':'path'};
 function paramKeys(name){let set=new Set();for(let [names,keys] of Object.entries(parameters))if(names.split(' ').includes(name))for(let key of keys.split(' '))set.add(key);return [...set]}
 const strParams=new Set(['facing','path','direction','axis','color','toColor','effect','variant','toPreset','resultPreset','style','orient']);
 function createFollowingFrame(i){
@@ -1350,16 +1860,16 @@ function applyTransition(l,tr,existing=null,editIndex=null){
   if(l.sourceBg){
    if(!next&&!['camera-pan','ken-burns','parallax-scroll','screen-shake','lightning','flash','weather-rain-in','weather-snow-in','weather-fog-in'].includes(tr.animation)){next=createFollowingFrame(l.sourceIndex);createdNext=true;}
    if(next){tr.object2=next.bg.id;next.bg.transition=tr.animation;next.bg.duration=tr.duration}
-  }else if(isMovement(tr.animation)&&!isPairAnimation(tr.animation)){
+  }else if(isMovement(tr.animation)&&!isPairAnimation(tr.animation)&&!(tr.animation==='rotate-y'&&tr.autoMatch==='false')){
    if(!next){next=createFollowingFrame(l.sourceIndex);createdNext=true;}
    let destination=next.objects.find(o=>o.id===source.id);
    if(!destination){destination=clone(source);next.objects.push(destination);}
    tr.autoMatch='true';delete tr.object2;
    tr={...tr,...E.resolveAutoMotion(f,next,tr)};
    matched=true;
-   if(createdNext||(source.x===destination.x&&source.y===destination.y)){movedToNext=true;}
+   if(createdNext||(source.x===destination.x&&source.y===destination.y&&E.depthZ(source.z)===E.depthZ(destination.z)&&E.num(source.rotationY)===E.num(destination.rotationY))){movedToNext=true;}
   }else{
-   delete tr.autoMatch;
+   if(!(tr.animation==='rotate-y'&&tr.autoMatch==='false'))delete tr.autoMatch;
    if(!isPairAnimation(tr.animation)){delete tr.object2;delete tr.consumedObject;delete tr.consumedIndex;}
    if(isConsume(tr.animation)&&tr.object2){
     if(!next){next=createFollowingFrame(l.sourceIndex);createdNext=true;}
@@ -1371,7 +1881,7 @@ function applyTransition(l,tr,existing=null,editIndex=null){
   index=movedToNext?l.sourceIndex+1:l.sourceIndex;movie.pending=false;selected=movedToNext?source.id:null;editingBg=false;draft=clone(frame().bg);link=null;
  });
  if(removed)notice(E.title(tr.animation)+' added · target removed from Frame '+(l.sourceIndex+2)+' (Undo restores it)');
- else if(movedToNext)notice('Drag the matching object in Frame '+(l.sourceIndex+2)+' to set where it moves');
+ else if(movedToNext)notice(animationParts(tr.animation).includes('rotate-y')?'Set its yaw in Frame '+(l.sourceIndex+2)+' using the 2.5D inspector.':'Move the matching object in Frame '+(l.sourceIndex+2)+' to set its destination (including depth).');
  else if(matched)notice(E.title(tr.animation)+' added · positions matched automatically');
  else notice('Transition added · press Play to preview');
 }
@@ -1381,16 +1891,16 @@ function transitionDialog(l,existing=null,editIndex=null){
  let next=movie.frames[l.sourceIndex+1],match=next?.objects.find(o=>o.id===source.id);
  let chosen=existing?.animation||l.animation||(l.sourceBg?'fade':'walk'),values={...existing,animation:chosen,duration:safeNum(existing?.duration,Math.min(f.duration,2)),delay:safeNum(existing?.delay,0),ease:existing?.ease||'linear',loop:existing?.loop==='true'||existing?.loop===true};
  let opts=(list,current)=>list.map(n=>'<option value="'+esc(n)+'" '+(n===current?'selected':'')+'>'+esc(E.title(n))+'</option>').join('');
- let cats=l.sourceBg?'<optgroup label="Background transitions">'+opts(E.bgNames,chosen.split('+')[0])+'</optgroup>':Object.entries(E.groups).map(([k,v])=>'<optgroup label="'+k+'">'+opts(v,chosen.split('+')[0])+'</optgroup>').join('');
+ let cats=l.sourceBg?'<optgroup label="Background transitions">'+opts(E.bgNames,chosen.split('+')[0])+'</optgroup>':Object.entries(E.groups).map(([k,v])=>'<optgroup label="'+k+'">'+opts(v.filter(n=>n!=='rotate-y'||E.depthMode(f.bg)||chosen.includes('rotate-y')),chosen.split('+')[0])+'</optgroup>').join('');
  let extra={};
  if(existing){
-  const core=new Set(['object1','object2','animation','duration','delay','ease','loop','frame','autoMatch','startx','starty','endx','endy','facing','consumedObject','consumedIndex','beatSync','text','voice','pitch','rate','mouthSync','melody','notes']);
+  const core=new Set(['object1','object2','animation','duration','delay','ease','loop','frame','autoMatch','startx','starty','endx','endy','startz','endz','fromYaw','toYaw','facing','consumedObject','consumedIndex','beatSync','text','voice','pitch','rate','mouthSync','melody','notes']);
   for(let [k,v] of Object.entries(existing))if(!core.has(k)&&!E.translationAttribute(k))extra[k]=v;
  }
  modal(l.sourceBg?'Background transition':'Create object animation','Choose the animation. Matching objects use their positions in the next frame automatically.',
  '<div class="info-card"><div class="mini-icon">'+icon(l.sourceBg?'landscape':'cube')+'</div><div><b>'+esc(source.name||E.title(source.preset))+'</b><small>Frame '+(l.sourceIndex+1)+'</small></div></div>'+
  '<label class="field">Animation<select id="animSelect">'+cats+'</select></label>'+
- '<div id="autoMatchInfo" class="match-info"></div>'+
+ '<div id="autoMatchInfo" class="match-info"></div><div id="depthTurnFields"></div>'+
  '<label class="field"><span id="durationLabel">Animation duration (seconds)</span><input id="animDuration" type="number" min=".01" step=".1" value="'+values.duration+'"></label><p class="form-note" id="durationHint">Shorter duration means faster movement.</p>'+
  '<label class="check-row" id="danceBeatField" hidden><input type="checkbox" id="danceBeat" '+(!existing||existing.beatSync==='music'?'checked':'')+'> Match dance rhythm to first music track</label><div id="speechFields"></div>'+
  '<details id="advancedTransition"><summary class="form-note">Advanced settings (optional)</summary><label class="field">Composite animation<input id="composite" placeholder="e.g. walk+talk" value="'+(chosen.includes('+')?esc(chosen):'')+'"></label>'+
@@ -1402,7 +1912,7 @@ function transitionDialog(l,existing=null,editIndex=null){
   closeModal();notice('Transition removed');
  };
  const effective=()=>($('composite').value.trim()||$('animSelect').value).split('+').map(x=>E.allNames.has(x.trim())?x.trim():'fade').join('+');
- let speechVisible=false,changeTargetBtn=null,translationRows=Object.entries(existing||{}).filter(([k])=>E.translationAttribute(k)).map(([k,v])=>({language:E.translationAttribute(k),text:String(v)}));
+ let manualTurn=existing?.animation==='rotate-y'&&existing?.autoMatch!=='true'&&existing?.autoMatch!==true&&existing?.toYaw!=null,turnFrom=E.num(existing?.fromYaw,E.num(source.rotationY,E.defaultDepthYaw(source))),turnTo=E.num(existing?.toYaw,turnFrom+360),speechVisible=false,changeTargetBtn=null,translationRows=Object.entries(existing||{}).filter(([k])=>E.translationAttribute(k)).map(([k,v])=>({language:E.translationAttribute(k),text:String(v)}));
  function readTranslationRows(){translationRows=[...$('translationRows').querySelectorAll('[data-translation-row]')].map(row=>({language:row.querySelector('[data-lang]').value,text:row.querySelector('[data-translation]').value}))}
  function renderTranslationRows(){
   $('translationRows').innerHTML=translationRows.map((row,i)=>'<div class="translation-card" data-translation-row><div class="translation-top"><label class="field">Language ID<input data-lang list="translationLanguages" placeholder="e.g. ko, es, fr-CA" value="'+esc(row.language)+'"></label><button type="button" class="icon-btn" data-remove-translation="'+i+'" title="Remove translation" aria-label="Remove translation">'+icon('trash')+'</button></div><label class="field">Translated dialogue<textarea data-translation rows="2">'+esc(row.text)+'</textarea></label></div>').join('');
@@ -1415,17 +1925,21 @@ function transitionDialog(l,existing=null,editIndex=null){
  }
  function readSpeech(){if(!speechVisible)return;for(let el of $('speechFields').querySelectorAll('[data-param]'))values[el.dataset.param]=el.value;values.mouthSync=$('mouthSync')?.checked?'tts':'none';if($('translationRows'))readTranslationRows()}
  function refresh(){
-  readSpeech();
+  if($('matchYaw')){manualTurn=!$('matchYaw').checked;turnFrom=E.num($('turnFrom').value,turnFrom);turnTo=E.num($('turnTo').value,turnTo);}readSpeech();
   let a=effective(),pair=!l.sourceBg&&isPairAnimation(a),movement=!l.sourceBg&&isMovement(a)&&!pair,consume=pair&&isConsume(a),talk=animationParts(a).some(n=>['talk','sing','talk-to'].includes(n)),targetId=l.forcePick?null:(l.targetId||existing?.object2);
   let target=pair?f.objects.find(o=>o.id===targetId):null,info='';if(changeTargetBtn)changeTargetBtn.hidden=!pair;
   if(l.sourceBg){info=next?'The next background (Frame '+(l.sourceIndex+2)+') is selected automatically.':'A following frame will be created if this background animation needs one.'}
   else if(movement){
-   info=match?'Matched '+esc(match.name||E.title(match.preset))+' in Frame '+(l.sourceIndex+2)+'.<br><span>Its position in that frame becomes the destination. Reposition it later to change the motion.</span>':next?'A matching object will be restored in Frame '+(l.sourceIndex+2)+'. Move it there to set the destination.':'A matching frame will be created automatically. Drag the duplicate object to set its destination.';
+   info=match?'Matched '+esc(match.name||E.title(match.preset))+' in Frame '+(l.sourceIndex+2)+'.<br><span>Its position and depth in that frame become the destination. For Turn in depth (rotate-y), set the destination yaw.</span>':next?'A matching object will be restored in Frame '+(l.sourceIndex+2)+'. Move it there to set the destination.':'A matching frame will be created automatically. Set the duplicate object’s position, depth or yaw to define the destination.';
   }else if(pair){info=target?'Second object: <b>'+esc(target.name||E.title(target.preset))+'</b> in Frame '+(l.sourceIndex+1)+'.':'Select a second object in Frame '+(l.sourceIndex+1)+' after choosing the animation.';if(consume)info+='<br><span>The eaten object will disappear from the next frame automatically.</span>'}
   else info='This animation uses only the selected object.';
+  $('depthTurnFields').innerHTML=a==='rotate-y'&&!l.sourceBg?'<label class="check-row"><input type="checkbox" id="matchYaw" '+(!manualTurn?'checked':'')+'> Match yaw to the next frame</label><div id="manualYawFields" class="field-pair '+(!manualTurn?'hidden':'')+'"><label class="field">From yaw °<input id="turnFrom" type="number" step="5" value="'+turnFrom+'"></label><label class="field">To yaw °<input id="turnTo" type="number" step="5" value="'+turnTo+'"></label></div>':'';
+  if($('matchYaw'))$('matchYaw').onchange=()=>{manualTurn=!$('matchYaw').checked;$('manualYawFields').classList.toggle('hidden',!manualTurn);$('autoMatchInfo').innerHTML=icon('target')+'<div>'+(manualTurn?'Turn this object through the specified angles, including a full 360° spin.':'Set the matching object’s destination yaw in the next frame.')+'</div>';};
+  if(a==='rotate-y'&&manualTurn)info='Turn this object through the specified angles, including a full spin.';
+
   $('autoMatchInfo').innerHTML='<span data-icon="target">'+icon('target')+'</span><div>'+info+'</div>';
-  $('durationLabel').textContent=animationParts(a).includes('walk')?'Walking duration (seconds)':E.title(animationParts(a)[0])+' duration (seconds)';
-  $('durationHint').textContent=movement?'Shorter duration means faster movement. Positions and facing are automatic.':'The frame length extends if needed, and dialogue is never cut short by the timer.';
+  $('durationLabel').textContent=animationParts(a).includes('walk')?'Walking duration (seconds)':(animationParts(a)[0]==='rotate-y'?'Depth rotation':E.title(animationParts(a)[0]))+' duration (seconds)';
+  $('durationHint').textContent=movement?'Shorter duration means faster movement. Matched position, depth and facing are automatic.':'The frame length extends if needed, and dialogue is never cut short by the timer.';
   $('saveTransition').innerHTML=icon(pair&&!target?'target':'check')+(pair&&!target?' Select second object':existing?' Save transition':' Create Transition');
   let attrs=[...new Set(animationParts(a).flatMap(paramKeys))].filter(k=>!['startx','starty','endx','endy','facing'].includes(k));$('advancedKeys').textContent=attrs.length?'Optional overrides: '+attrs.join(', ')+'. Defaults are used when blank.':'Default preset settings are used when blank.';
   $('danceBeatField').hidden=!animationParts(a).some(n=>n==='dance'||n==='dance-with');
@@ -1446,7 +1960,7 @@ function transitionDialog(l,existing=null,editIndex=null){
   let tr={...existing,...ext,object1:l.sourceId,animation:a,duration:d,delay,ease:$('animEase').value,loop:$('animLoop').checked?'true':'false'};
   if(animationParts(a).some(n=>n==='dance'||n==='dance-with')){if($('danceBeat').checked)tr.beatSync='music';else delete tr.beatSync}else delete tr.beatSync;
   // Automatic matches, not manually entered coordinates, drive new movement transitions.
-  if(!l.sourceBg&&isMovement(a)&&!pair){delete tr.startx;delete tr.starty;delete tr.endx;delete tr.endy;delete tr.facing;delete tr.object2;tr.autoMatch='true';}
+  if(a==='rotate-y'&&$('matchYaw')&&!$('matchYaw').checked){tr.autoMatch='false';tr.fromYaw=E.clamp(E.num($('turnFrom').value),-36000,36000);tr.toYaw=E.clamp(E.num($('turnTo').value,360),-36000,36000);delete tr.object2;}else if(!l.sourceBg&&isMovement(a)&&!pair){delete tr.startx;delete tr.starty;delete tr.endx;delete tr.endy;delete tr.startz;delete tr.endz;delete tr.fromYaw;delete tr.toYaw;delete tr.facing;delete tr.object2;tr.autoMatch='true';}
   if(speechVisible){let attrs=translatedAttributes();if(!attrs)return;for(let key of Object.keys(existing||{}))if(E.translationAttribute(key)&&!(key in ext))delete tr[key];Object.assign(tr,attrs);for(let k of ['text','voice','voiceSlot','pitch','rate','mouthSync','melody','notes']){if(values[k]!=null&&values[k]!=='')tr[k]=values[k];else delete tr[k]}}
   let targetId=l.forcePick?null:(l.targetId||existing?.object2),previous=existing;
   if(pair&&!f.objects.some(o=>o.id===targetId&&o.id!==l.sourceId)){
@@ -1580,9 +2094,9 @@ function exportDialog(){let h='<div class="export-note"><b>XML is recommended.</
 ['xml','code','OpTube Animation XML','Editable · OpTube v1','Recommended'],['vp9','video','WebM (VP9 preferred)','Music + dialogue subtitles · browser encoder',''],['mp4','video','MP4','Music + dialogue subtitles · browser encoder',''],['svg','landscape','SVG with SMIL','Animated vector artwork + dialogue subtitles · no audio',''],['html','globe','HTML for iframe','Standalone player with automatic dialogue timing and music','']
 ].map(([id,ic,ttl,desc,b])=>'<button class="choice" data-export="'+id+'">'+icon(ic)+'<div><b>'+ttl+'</b><small>'+desc+'</small></div>'+(b?'<span class="label-tag">'+b+'</span>':icon('download'))+'</button>').join('')+'</div>';
 modal('Export movie','Choose a format for your animation.',h,'<button class="button neutral" id="closeExport">Cancel</button>');$('closeExport').onclick=closeModal;document.querySelectorAll('[data-export]').forEach(el=>el.onclick=async()=>{let f=el.dataset.export;if(f==='xml'){download(exportXML(),'application/xml','xml');closeModal();notice('Editable XML exported')}else if(f==='svg'){download(exportSMIL(),'image/svg+xml','svg');closeModal();notice('Animated SVG exported')}else if(f==='html'){try{await exportHTML();closeModal();notice('HTML player exported')}catch(e){notice('Unable to export HTML: '+e.message)}}else exportVideo(f)})}
-function schemaDialog(){modal('OpTube Animation XML','OpTube v1: four XML record tags for editable projects.','<p class="form-note">The first <code>&lt;newbg&gt;</code> is the XML document root and stores movie metadata. Every following record is a self-closing <code>newbg</code>, <code>newobject</code> <code>transition</code> or <code>zoom</code>. Frame numbers are one-based; length is frame time in seconds. Unknown attributes are retained. Speech can include translations using attributes such as <code>text-ko</code> or <code>text-es</code>; <code>text</code> is the default English fallback.</p><pre>'+esc('<?xml version="1.0" encoding="UTF-8"?>\n<newbg id="bg1" preset="house" frame="1" length="3">\n  <newobject id="person1" preset="human" x="120" y="380" frame="1" />\n  <transition object1="person1" animation="walk+talk" startx="120" starty="380" endx="600" endy="380" text="Nice day!" voice="en-GB" mouthSync="tts" duration="3" frame="1" />\n  <newbg id="bg2" preset="forest" transition="slide-left" frame="2" length="3" />\n  <newobject id="person1" preset="human" x="600" y="380" frame="2" />\n</newbg>')+'</pre><p class="form-note">Background transitions may specify old and new background IDs. Single-object locomotion uses only object1. When autoMatch="true", live start/end coordinates are inferred from the two frames. Interactions use object1 and object2; eating removes the target from the next frame. Music data and original XML are stored in the first background’s music attribute.</p>','<button class="button primary" id="schemaDone">Done</button>');$('schemaDone').onclick=closeModal}
-$('movieName').onchange=()=>commit(()=>movie.name=$('movieName').value.trim()||'Untitled movie');$('undo').onclick=undoAction;$('redo').onclick=redoAction;$('bgTab').onclick=()=>setLibrary('bg',true);$('objTab').onclick=()=>setLibrary('obj');$('presetSearch').oninput=renderLibrary;$('bgTime').onchange=()=>{draft.time=$('bgTime').value;editingBg=true;renderStage();renderLibrary()};$('skyColor').oninput=()=>{draft.sky=$('skyColor').value;editingBg=true;renderStage()};$('groundColor').oninput=()=>{draft.ground=$('groundColor').value;editingBg=true;renderStage()};$('applyBg').onclick=applyBackground;$('editBg').onclick=()=>setLibrary('bg',true);$('addObj').onclick=$('addLayer').onclick=()=>setLibrary('obj');$('createTransition').onclick=startTransition;$('newFrame').onclick=()=>duplicateFrame(movie.frames.length-1);$('openProject').onclick=()=>$('projectFile').click();$('newMovie').onclick=()=>{modal('Start a new movie?','Your current local project will be replaced. Export XML first if you want to keep a copy.','<div class="choice-list"><button class="choice" id="backupNow">'+icon('download')+'<div><b>Download current XML</b><small>Save an editable copy before starting over.</small></div></button></div>','<button class="button neutral" id="cancelNew">Cancel</button><button class="button primary" id="confirmNew">New movie</button>');$('cancelNew').onclick=closeModal;$('backupNow').onclick=()=>download(exportXML(),'application/xml','xml');$('confirmNew').onclick=()=>{commit(()=>{movie=blankMovie();index=0;selected=null;draft=clone(frame().bg);editingBg=true;library='bg';link=null});closeModal()}};
-$('importAsset').onclick=()=>customAssetDialog(library==='bg');$('musicBtn').onclick=musicDialog;$('exportBtn').onclick=exportDialog;$('playBtn').onclick=()=>playing?stop():play(movie.frames.slice(0,index).reduce((s,f)=>s+f.duration,0));$('preview').onclick=()=>playing?stop():play(0);$('firstFrame').onclick=()=>setIndex(0);$('lastFrame').onclick=()=>setIndex(movie.frames.length-1);$('previousFrame').onclick=()=>setIndex(index-1);$('nextFrame').onclick=()=>setIndex(index+1);$('selectTool').onclick=()=>{selected=null;editingBg=false;renderStage();renderInspector();renderLayers()};$('fitBtn').onclick=()=>{$('zoom').value='1';$('stageWrap').style.width='min(100%,1000px)'};$('zoom').onchange=()=>{$('stageWrap').style.width=(+ $('zoom').value*100)+'%'};
+function schemaDialog(){modal('OpTube Animation XML','OpTube v1: four XML record tags for editable projects.','<p class="form-note">The first <code>&lt;newbg&gt;</code> is the XML document root and stores movie metadata. Every following record is a self-closing <code>newbg</code>, <code>newobject</code> <code>transition</code> or <code>zoom</code>. Frame numbers are one-based; length is frame time in seconds. Unknown attributes are retained. Speech can include translations using attributes such as <code>text-ko</code> or <code>text-es</code>; <code>text</code> is the default English fallback.</p><pre>'+esc('<?xml version="1.0" encoding="UTF-8"?>\n<newbg id="bg1" preset="house" frame="1" length="3">\n  <newobject id="person1" preset="human" x="120" y="380" frame="1" />\n  <transition object1="person1" animation="walk+talk" startx="120" starty="380" endx="600" endy="380" text="Nice day!" voice="en-GB" mouthSync="tts" duration="3" frame="1" />\n  <newbg id="bg2" preset="forest" transition="slide-left" frame="2" length="3" />\n  <newobject id="person1" preset="human" x="600" y="380" frame="2" />\n</newbg>')+'</pre><p class="form-note">Background transitions may specify old and new background IDs. Single-object locomotion uses only object1. When autoMatch="true", live start/end coordinates are inferred from the two frames. Interactions use object1 and object2; eating removes the target from the next frame. Music data and original XML are stored in the first background’s music attribute.</p><p class="form-note">For optional 2.5D, use <code>sceneMode=&quot;2.5d&quot;</code> on newbg, <code>z</code> and <code>rotationY</code> on objects, and <code>startz</code>/<code>endz</code> or automatic matching for motion. The <a href="#depth-guide" id="depthSchemaLink">2.5D AI guide</a> documents camera and geometry settings.</p>','<button class="button primary" id="schemaDone">Done</button>');$('schemaDone').onclick=closeModal;if($('depthSchemaLink'))$('depthSchemaLink').onclick=closeModal}
+$('movieName').onchange=()=>commit(()=>movie.name=$('movieName').value.trim()||'Untitled movie');$('undo').onclick=undoAction;$('redo').onclick=redoAction;$('bgTab').onclick=()=>setLibrary('bg',true);$('objTab').onclick=()=>setLibrary('obj');$('presetSearch').oninput=renderLibrary;$('bgSceneMode').onchange=()=>{draft.sceneMode=$('bgSceneMode').value;editingBg=true;renderLibrary();renderStage()};$('bgHorizon').onchange=()=>{draft.horizon=E.clamp(E.num($('bgHorizon').value,226),70,410);editingBg=true;renderStage()};$('bgFocal').onchange=()=>{draft.focalLength=E.clamp(E.num($('bgFocal').value,900),600,1600);editingBg=true;renderStage()};$('bgDepthFloor').onchange=()=>{draft.depthFloor=$('bgDepthFloor').checked?'true':'false';editingBg=true;renderStage()};$('addSolid').onclick=solidDialog;$('bgTime').onchange=()=>{draft.time=$('bgTime').value;editingBg=true;renderStage();renderLibrary()};$('skyColor').oninput=()=>{draft.sky=$('skyColor').value;editingBg=true;renderStage()};$('groundColor').oninput=()=>{draft.ground=$('groundColor').value;editingBg=true;renderStage()};$('applyBg').onclick=applyBackground;$('editBg').onclick=()=>setLibrary('bg',true);$('addObj').onclick=$('addLayer').onclick=()=>setLibrary('obj');$('createTransition').onclick=startTransition;$('newFrame').onclick=()=>duplicateFrame(movie.frames.length-1);$('openProject').onclick=()=>$('projectFile').click();$('newMovie').onclick=()=>{modal('Start a new movie?','Your current local project will be replaced. Export XML first if you want to keep a copy.','<div class="choice-list"><button class="choice" id="backupNow">'+icon('download')+'<div><b>Download current XML</b><small>Save an editable copy before starting over.</small></div></button></div>','<button class="button neutral" id="cancelNew">Cancel</button><button class="button primary" id="confirmNew">New movie</button>');$('cancelNew').onclick=closeModal;$('backupNow').onclick=()=>download(exportXML(),'application/xml','xml');$('confirmNew').onclick=()=>{commit(()=>{movie=blankMovie();index=0;selected=null;draft=clone(frame().bg);editingBg=true;library='bg';link=null});closeModal()}};
+$('createFood').onclick=()=>foodDialog();$('importAsset').onclick=()=>customAssetDialog(library==='bg');$('musicBtn').onclick=musicDialog;$('exportBtn').onclick=exportDialog;$('playBtn').onclick=()=>playing?stop():play(movie.frames.slice(0,index).reduce((s,f)=>s+f.duration,0));$('preview').onclick=()=>playing?stop():play(0);$('firstFrame').onclick=()=>setIndex(0);$('lastFrame').onclick=()=>setIndex(movie.frames.length-1);$('previousFrame').onclick=()=>setIndex(index-1);$('nextFrame').onclick=()=>setIndex(index+1);$('selectTool').onclick=()=>{selected=null;editingBg=false;renderStage();renderInspector();renderLayers()};$('fitBtn').onclick=()=>{$('zoom').value='1';$('stageWrap').style.width='min(100%,1000px)'};$('zoom').onchange=()=>{$('stageWrap').style.width=(+ $('zoom').value*100)+'%'};
 document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||$('dialog').open)return;if(e.key===' '){e.preventDefault();playing?stop():play(0)}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redoAction():undoAction()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoAction()}if(e.key==='Escape'&&link){link=null;renderLink();renderStage()}if(e.key==='Delete'&&currentObject())$('deleteObj').click();if(e.key==='ArrowLeft'&&!link)setIndex(index-1);if(e.key==='ArrowRight'&&!link)setIndex(index+1)});
 $('themeToggle').onclick=()=>setTheme(chosenTheme==='light'?'dark':'light');$('shareBtn').onclick=shareDialog;$('languageBtn').onclick=languageDialog;setTheme(chosenTheme,false);normalizeTransitions(movie);icons();renderAll();window.addEventListener?.('hashchange',checkSharedHash);checkSharedHash();
 
