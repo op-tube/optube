@@ -87,7 +87,43 @@ const svgAssetCache=new Map();let svgInstance=0;
 const SVG_NS='http://www.w3.org/2000/svg';
 const vectorTags=new Set('svg g path rect circle ellipse line polygon polyline text tspan defs linearGradient radialGradient stop clipPath mask'.split(' '));
 const vectorAttrs=new Set('x y x1 y1 x2 y2 cx cy r rx ry width height d points transform fill fill-opacity fill-rule stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset stroke-miterlimit opacity font-family font-size font-weight text-anchor dominant-baseline dx dy rotate gradientUnits gradientTransform offset stop-color stop-opacity spreadMethod fx fy fr clip-path clip-rule clipPathUnits mask maskUnits maskContentUnits id viewBox preserveAspectRatio'.split(' '));
-const rigParts=new Set('arm-left arm-right leg-left leg-right forearm-left forearm-right hand-left hand-right shin-left shin-right foot-left foot-right arm leg mouth mouth-open mouth-closed eyes eye-left eye-right tail head wing-left wing-right'.split(' '));
+const rigParts=new Set('arm-left arm-right leg-left leg-right forearm-left forearm-right hand-left hand-right shin-left shin-right foot-left foot-right arm leg mouth mouth-open mouth-closed eyes eye-left eye-right tail head wing-left wing-right nose eyebrow-left eyebrow-right face-front'.split(' '));
+const faceParts=new Set(['eyes','eye-left','eye-right','mouth','mouth-open','mouth-closed','nose','eyebrow-left','eyebrow-right','face-front']);
+const eyeParts=new Set(['eyes','eye-left','eye-right']);
+// Detect the simple unlabelled eye pair used by older rigged characters. Never
+// infer eyes in arbitrary scenery/prop art. This runs once per cached SVG.
+function annotateFace(asset){
+ let [ox,oy,w,h]=asset.vb,all=[],rigged=asset.parts.some(p=>faceParts.has(p)||/^(arm|leg|wing|head)/.test(p));
+ const pt=n=>{let a=n.attrs||{},x=num(a.cx,NaN),y=num(a.cy,NaN),rx=num(a.r,num(a.rx,NaN)),ry=num(a.r,num(a.ry,NaN));return {n,x,y,rx,ry};};
+ function visit(n,insideEyes=false){
+  if(typeof n==='string')return;
+  if(faceParts.has(n.part))n.faceRole=n.part;
+  let ch=n.children.filter(c=>typeof c!=='string');
+  if(n.part==='eyes'){
+   // Common rig convention: eyes is a group containing two simple circles.
+   // Annotate each so the far eye can be hidden at a side angle.
+   let pair=ch.map(pt).filter(v=>Number.isFinite(v.x)&&Number.isFinite(v.rx)).sort((a,b)=>a.x-b.x);
+   if(pair.length===2&&!pair.some(v=>v.n.faceRole||v.n.part)){pair[0].n.faceRole='eye-left';pair[1].n.faceRole='eye-right';}
+  }else if(rigged&&!insideEyes&&!n.faceRole){
+   let candidates=ch.filter(c=>!c.part&&!c.faceRole&&['circle','ellipse'].includes(c.tag)).map(pt)
+    .filter(v=>Number.isFinite(v.x)&&Number.isFinite(v.y)&&v.rx>0&&v.ry>0&&v.rx<=w*.08&&v.ry<=h*.065&&v.y>=oy+h*.055&&v.y<=oy+h*.42).slice(0,48);
+   for(let i=0;i<candidates.length;i++)for(let j=i+1;j<candidates.length;j++){
+    let a=candidates[i],b=candidates[j],d=Math.abs(a.x-b.x);
+    if(a.n.faceRole||b.n.faceRole||Math.abs(a.y-b.y)>Math.max(1,h*.016)||d<w*.10||d>w*.43||Math.abs((a.x+b.x)/2-(ox+w/2))>w*.18||Math.abs(a.rx-b.rx)>w*.012||Math.abs(a.ry-b.ry)>h*.012||a.n.attrs.fill!==b.n.attrs.fill)continue;
+    (a.x<b.x?a:b).n.faceRole='eye-left';(a.x<b.x?b:a).n.faceRole='eye-right';
+   }
+  }
+  if(rigged&&!n.part&&!n.faceRole&&((w===106&&h===152)||(w===100&&h===160))){
+   const a=n.attrs||{},d=a.d||'';
+   if(n.tag==='path'&&((d.startsWith('M66 ')&&d.includes('L80 '))||d.startsWith('M46 40L50 43')))n.faceRole='nose';
+   if(n.tag==='rect'&&w===106&&h===152&&a.x==='29'&&a.y==='24'&&a.width==='42'&&a.height==='15')n.faceRole='face-front';
+  }
+  all.push(n);for(let c of ch)visit(c,insideEyes||n.part==='eyes');
+ }
+ visit(asset.node);
+ asset.faceRoles=new Set(all.map(n=>n.faceRole).filter(Boolean));
+ asset.character=rigged&&asset.faceRoles.size>0;
+}
 function parseSVGAsset(raw){
  raw=String(raw||'');if(!raw.trim()||raw.length>250000)throw Error('SVG must contain artwork and be under 250,000 characters.');
  if(svgAssetCache.has(raw))return svgAssetCache.get(raw);
@@ -116,15 +152,21 @@ function parseSVGAsset(raw){
   return {tag,attrs,part,px,py,children};
  }
  let node=tree(root);if(!node)throw Error('No supported SVG artwork.');
- let asset={node,vb,parts:[...parts],ids,removed};if(svgAssetCache.size>=64)svgAssetCache.delete(svgAssetCache.keys().next().value);svgAssetCache.set(raw,asset);return asset;
+ let asset={node,vb,parts:[...parts],ids,removed};annotateFace(asset);if(svgAssetCache.size>=64)svgAssetCache.delete(svgAssetCache.keys().next().value);svgAssetCache.set(raw,asset);return asset;
 }
+function isFaceRig(raw){try{return parseSVGAsset(raw).character;}catch{return false;}}
 function validateSVG(raw){let asset=parseSVGAsset(raw);return {parts:asset.parts,viewBox:asset.vb,removed:asset.removed};}
 function renderSVGAsset(raw,state={},backgroundMode=false){
  let asset;try{asset=parseSVGAsset(raw)}catch{return '';}
  let prefix='csv'+(++svgInstance)+'-',mouth=clamp(num(state.mouth,0)),blink=!!state.blink;
- function draw(node,root=false){
+ function draw(node,root=false,parentFace=false){
   if(typeof node==='string')return esc(node);
   let {tag,attrs,part,px,py,children}=node,transform='',hidden=false;
+  const role=node.faceRole,view=backgroundMode?'':state.faceView,faceAlpha=clamp(num(state.faceAlpha,1)),isFace=!!role;
+  if(view&&isFace){
+   if(view==='rear'||view==='hidden'||faceAlpha<=.001)return '';
+   if(view==='side'&&(role==='eye-left'||role==='eyebrow-left')&&asset.faceRoles.has('eye-right'))return '';
+  }
   const rotate=a=>'rotate('+num(a)+' '+px+' '+py+')';
   const squash=(x,y)=>'translate('+px+' '+py+') scale('+x+' '+y+') translate('+(-px)+' '+(-py)+')';
   if(!backgroundMode){switch(part){
@@ -155,7 +197,11 @@ function renderSVGAsset(raw,state={},backgroundMode=false){
    if(k==='transform'&&transform){v=transform+' '+v;transform='';}a+=' '+k+'="'+esc(v)+'"';
   }
   if(transform)a+=' transform="'+esc(transform)+'"';
-  return '<'+(root?'g':tag)+a+'>'+children.map(c=>draw(c)).join('')+'</'+(root?'g':tag)+'>';
+  let out='<'+(root?'g':tag)+a+'>'+children.map(c=>draw(c,false,parentFace||isFace)).join('')+'</'+(root?'g':tag)+'>';
+  // Separate face opacity from body opacity, so a turn never shows two faces
+  // through one another and the rear can be completely face-free.
+  if(view&&isFace&&!parentFace)out=G(out,'','data-depth-feature="'+esc(role)+'"'+(faceAlpha<.999?' opacity="'+roundPose(faceAlpha)+'"':''));
+  return out;
  }
  let [x,y,w,h]=asset.vb,scale=backgroundMode?Math.max(W/w,H/h):Math.min(152/w,195/h);
  let tx=backgroundMode?(W-w*scale)/2-x*scale:-w*scale/2-x*scale,ty=backgroundMode?(H-h*scale)/2-y*scale:-h*scale-y*scale;
@@ -294,18 +340,18 @@ function person(o,s){
   // Project facial features around an approximate head sphere at every display frame.
   // Smooth visibility as an eye or mouth passes behind the silhouette.
   let y=rad(s.depthYaw),c=Math.cos(y),si=Math.sin(y),back=smooth((-c+.12)/.66);
-  let px=(angle,r=23)=>roundPose(Math.sin(y+rad(angle))*r),vis=(angle)=>smooth((Math.cos(y+rad(angle))+.03)/.30);
+  let px=(angle,r=23)=>roundPose(Math.sin(y+rad(angle))*r),faceFade=1-smooth((Math.abs(s.depthYaw)-96)/16),vis=(angle)=>faceFade*smooth((Math.cos(y+rad(angle))+.03)/.30);
   let frontHair=P('M-31 -152Q-40 -191 -4 -188Q28 -188 33 -156L24 -158Q9 -179 -18 -165L-27 -144Z',hair);
   let rearHair=P('M-31 -148Q-38 -187 -5 -188Q33 -192 34 -153L25 -136Q10 -127 -19 -133L-31 -148Z',hair);
   head=C(0,-151,32,skin)+G(frontHair,'translate('+roundPose(-si*3)+' 0)');
   if(back>0)head+=G(rearHair,'','opacity="'+roundPose(back)+'"');
   let earVis=smooth((Math.abs(si)-.12)/.63);
   if(earVis>0)head+=G(E(roundPose(-si*24),-149,4.8,7,shadeColor(skin,-.08)),'','opacity="'+roundPose(earVis*(1-back*.55))+'"');
-  for(let a of [-25,27]){let v=vis(a);if(v>.001)head+=G(E(px(a),-151,roundPose(3.3*(.45+.55*Math.abs(Math.cos(y+rad(a))))),eyes,'#3b3545'),'','opacity="'+roundPose(v)+'"');}
-  let v=vis(0),nx=px(0,29),nose=3*si*earVis;
+  for(let a of [-25,27]){let v=vis(a);if(v>.001)head+=G(E(px(a),-151,roundPose(3.3*(.45+.55*Math.abs(Math.cos(y+rad(a))))),eyes,'#3b3545'),'','data-depth-feature="eye" opacity="'+roundPose(v)+'"');}
+  let v=1-smooth((Math.abs(s.depthYaw)-91)/21),nx=px(0,29),nose=3*si*earVis;
   if(v>.001){head+=G(P('M'+nx+' -148l'+roundPose(nose)+' 5','none',shadeColor(skin,-.15),1.5),'','opacity="'+roundPose(v)+'"');
    let mx=px(0,23),mw=roundPose(7*(.38+.62*Math.max(0,c)));
-   head+=G(m?E(mx,-136,mw,Math.max(1.5,m*7),'#70424b'):P('M'+roundPose(mx-mw)+' -138Q'+mx+' -131 '+roundPose(mx+mw)+' -138','none','#88565a',2.2),'','opacity="'+roundPose(v)+'"');
+   head+=G(m?E(mx,-136,mw,Math.max(1.5,m*7),'#70424b'):P('M'+roundPose(mx-mw)+' -138Q'+mx+' -131 '+roundPose(mx+mw)+' -138','none','#88565a',2.2),'','data-depth-feature="mouth" opacity="'+roundPose(v)+'"');
   }
  }else if(s.depthView==='back'){
   head=C(0,-151,32,skin)+P('M-31 -148Q-38 -187 -5 -188Q33 -192 34 -153L25 -136Q10 -127 -19 -133L-31 -148Z',hair)+P('M-15 -167Q4 -180 20 -164','none',shadeColor(hair,.12),2);
@@ -509,6 +555,70 @@ function drawSolid(model,yaw,pitch){
 }
 function depthSolid(o){let shape=depthShapes.includes(o.shape3d)?o.shape3d:'auto';return shape!=='flat'&&(shape!=='auto'||autoSolids.has(o.preset));}
 function defaultDepthYaw(o){return depthSolid(o)?28:0;}
+// Directionally distinct drawings for every built-in creature and robot.
+// The body, ear/wing and tail silhouettes are functions of yaw; facial
+// details are projected independently and culled behind the head.
+function depthCreature(o,s,yaw){
+ const p=o.preset,f=color(s.color||o.color,objPresets[p].color),dark=shadeColor(f,-.14),light=shadeColor(f,.13),a=rad(yaw),sn=Math.sin(a),cs=Math.cos(a),side=Math.abs(sn),rear=clamp(-cs),mouth=clamp(num(s.mouth)),blink=s.blink?.16:1,faceFade=1-smooth((Math.abs(yaw)-96)/16),sg=sn<0?-1:1;
+ const fx=(angle,r=18)=>roundPose(Math.sin(a+rad(angle))*r);
+ const visible=angle=>angle===0?1-smooth((Math.abs(yaw)-91)/21):faceFade*smooth((Math.cos(a+rad(angle))+.015)/.30);
+ const feature=(art,role,v)=>v>.001?G(art,'','data-depth-feature="'+role+'" opacity="'+roundPose(v)+'"'):'';
+ const oneEye=(x,y,angle,rx,ry,fill)=>feature(E(roundPose(x+fx(angle,rx*5.6)),y,roundPose(rx*(.4+.6*Math.abs(Math.cos(a+rad(angle))))),ry*blink,fill),'eye',visible(angle));
+ const eyes=(x,y,rx,ry,fill)=>[-27,27].map(angle=>oneEye(x,y,angle,rx,ry,fill)).join('');
+ const facePoint=(cx,r)=>roundPose(cx+sn*r);
+ let art='';
+ if(p==='robot'){
+  const bw=roundPose(52-15*side),hw=roundPose(66-17*side),hx=roundPose(3*sn),screenX=facePoint(hx,13),fw=roundPose(48*(.24+.76*Math.max(0,cs))),front=visible(0),back=1-smooth((cs+.65)/.45);
+  art=E(0,3,30,7,'#20213726')+G(line(-13,-27,-13,0,'#7e92b2',13),'rotate('+num(s.legLeft,s.leg)+' -13 -27)')+G(line(13,-27,13,0,'#7e92b2',13),'rotate('+num(s.legRight,-num(s.leg))+' 13 -27)')+G(line(-bw/2,-74,-bw/2-17,-43,f,12),'rotate('+num(s.armLeft,s.arm)+' '+(-bw/2)+' -74)')+R(-bw/2,-83,bw,56,f,8)+G(line(bw/2,-74,bw/2+17,-43,f,12),'rotate('+num(s.armRight,-num(s.arm))+' '+bw/2+' -74)');
+  // Rear casing and ventilation grille, not the face screen.
+  let panel=R(-bw*.30,-67,bw*.60,29,dark,4);for(let i=0;i<4;i++)panel+=R(-bw*.23,-62+i*6,bw*.46,2,'#50627b',1);
+  art+=G(panel,'','opacity="'+roundPose(back)+'"')+G(R(-bw*.24,-65,bw*.48,19,'#d9e2f0',4),'','opacity="'+roundPose(front)+'"');
+  art+=R(hx-hw/2,-131,hw,48,f,11)+R(hx-hw/2+4,-127,hw-8,5,light,2)+line(hx,-131,hx,-145,'#778ca6',5)+C(hx,-147,5,'#e39d94');
+  art+=feature(R(screenX-fw/2,-122,fw,26,'#4c607c',6),'screen',front);
+  art+=eyes(hx,-109,3.4,4,'#9aebeb');
+  art+=feature(R(screenX-fw*.39,-96,fw*.78,12,'#34485f',4)+R(screenX-fw*.30,-90-(2+mouth*8)/2,fw*.60,2+mouth*8,'#9aebeb',2),'mouth',front);
+  return art;
+ }
+ if(p==='fish'){
+  let hx=roundPose(sn*20),rx=roundPose(29+22*side),tx=roundPose(-sn*40);
+  let tail=G(P('M'+tx+' -31L'+roundPose(tx-26*sn-15*(1-side))+' -57V-5Z',dark),'rotate('+num(s.tail)+' '+tx+' -31)');
+  art=tail+E(0,-30,rx,29,f)+E(hx*.4,-29,11,18,'#ffffff35');
+  if(rear>.05)art+=G(P('M'+tx+' -31L'+roundPose(tx-16*sn-12*(1-side))+' -55V-7Z',dark),'','opacity="'+roundPose(rear)+'"');
+  art+=eyes(hx,-37,4,4.5,'#463b4b')+feature(E(facePoint(hx,14),-20,4,1+mouth*3,'#925c60'),'mouth',visible(0));
+  return art;
+ }
+ if(p==='bird'){
+  let hx=roundPose(sn*24),rx=roundPose(31+11*side);
+  const wing=(k,rot)=>G(E(k*(rx*.6),-28,16,36,dark),'rotate('+rot+' '+k*rx*.6+' -35)');
+  art=G(P('M0 -32L'+roundPose(-sn*35-14)+' -70L'+roundPose(-sn*35+14)+' -70Z',dark),'rotate('+num(s.tail)+' 0 -32)')+wing(-1,num(s.armLeft,s.arm||25))+E(0,-30,rx,28,f)+wing(1,num(s.armRight,-num(s.arm||25)))+C(hx,-61,25,f);
+  art+=feature(P('M'+roundPose(hx+sn*18-8*(1-side))+' -65L'+roundPose(hx+sn*35)+' -56L'+roundPose(hx+sn*18+8*(1-side))+' -51Z','#eab36c'),'beak',visible(0))+eyes(hx,-65,3,3.7,'#3a3c4e');
+  art+=line(-8,-8,-8+num(s.leg)*.12,2,'#b58a62',4)+line(8,-8,8-num(s.leg)*.12,2,'#b58a62',4);return art;
+ }
+ // Cat, dog and rabbit: a centered front/rear silhouette and a true profile
+ // with a single visible eye, head offset, articulated paws and tail.
+ const hx=roundPose(sn*32),hy=roundPose(-72+5*side),rx=roundPose(31+13*side),bodyY=-39;
+ function paw(k,j){
+  let x=roundPose(k*(14+side*18)),far=j===0||j===2,foot=(j===0||j===3)?s.footLeft:s.footRight,ang=(j===0||j===3)?num(s.legLeft,s.leg):num(s.legRight,-num(s.leg)),col=far?dark:f;
+  let x0=x+roundPose((j%2-.5)*10*(1-side)),start=[x0,-26],mid,end;
+  if(foot){end=[roundPose(x0+foot.x*.5),roundPose(foot.y*.6)];mid=[roundPose((x0+end[0])/2),roundPose((-26+end[1])/2)];}
+  else{mid=joint(x0,-26,13,ang);end=joint(...mid,13,ang+(j<2?8:-8)*Math.min(1,Math.abs(ang)/25));}
+  return limbPath(start,mid,end,col,10)+E(end[0],end[1],6,4,col);
+ }
+ let tx=roundPose(-sn*36),tail=p==='rabbit'?C(tx,-35,12,light):G(P('M'+tx+' -35Q'+roundPose(tx-sn*30+10*(1-side))+' -68 '+roundPose(tx-sn*18+12*(1-side))+' -83','none',f,p==='dog'?9:11),'rotate('+num(s.tail)+' '+tx+' -35)');
+ art=E(0,2,rx+10,7,'#20213724')+tail+paw(-1,0)+paw(1,2)+E(0,bodyY,rx,29,f)+paw(-1,1)+paw(1,3);
+ if(rear>.001)art+=G(tail,'','opacity="'+roundPose(rear)+'"');
+ if(p==='rabbit')art+=G(E(hx-12,hy-37,10,34,f)+feature(E(hx-12,hy-37,5,26,'#e8bfc4'),'ear-detail',visible(0)),'rotate(-7 '+(hx-12)+' '+(hy-15)+')')+G(E(hx+12,hy-37,10,34,f)+feature(E(hx+12,hy-37,5,26,'#e8bfc4'),'ear-detail',visible(0)),'rotate(10 '+(hx+12)+' '+(hy-15)+')');
+ else if(p==='cat')art+=P('M'+(hx-27)+' '+(hy-16)+'L'+(hx-25)+' '+(hy-50)+'L'+(hx-4)+' '+(hy-25)+'ZM'+(hx+5)+' '+(hy-25)+'L'+(hx+25)+' '+(hy-50)+'L'+(hx+27)+' '+(hy-16)+'Z',f);
+ art+=C(hx,hy,31,f);
+ if(p==='dog'){let ex=roundPose(hx-sn*16),span=roundPose(23*(1-.78*side));art+=E(ex-span,hy-5,12,26,'#8e674f')+E(ex+span,hy-5,12,26,'#8e674f');}
+ if(p==='cat'&&visible(0)>.001)art+=feature(P('M'+(hx-21)+' '+(hy-28)+'L'+(hx-21)+' '+(hy-41)+'L'+(hx-11)+' '+(hy-28)+'ZM'+(hx+11)+' '+(hy-28)+'L'+(hx+21)+' '+(hy-41)+'L'+(hx+21)+' '+(hy-28)+'Z','#d98997'),'ear-detail',visible(0));
+ let nx=facePoint(hx,20),v=visible(0),eye='#463b4b';
+ if(p==='dog')art+=feature(E(nx,hy+15,roundPose(22*(.55+.45*Math.max(0,cs))),15,'#e6c6a6')+C(nx,hy+9,5,eye),'nose',v);
+ else if(p==='rabbit')art+=feature(C(nx,hy+11,5,'#c78b9a'),'nose',v);
+ else art+=feature(P('M'+(nx-5)+' '+(hy+9)+'h10l-5 5Z','#9b6473')+line(nx-12,hy+13,nx-26,hy+8,'#8a7586',1.6)+line(nx+12,hy+13,nx+26,hy+8,'#8a7586',1.6),'nose',v);
+ art+=eyes(hx,hy-4,3.4,4,eye)+feature(mouth?E(nx,hy+21,5.5,Math.max(1,mouth*5),'#6d424b'):P('M'+(nx-6)+' '+(hy+19)+'Q'+nx+' '+(hy+25)+' '+(nx+6)+' '+(hy+19),'none',eye,1.7),'mouth',v);
+ return art;
+}
 function depthAppearance(o,s){
  let shape=depthShapes.includes(o.shape3d)?o.shape3d:'auto',solid=depthSolid(o);
  let fill=color(s.color||o.color,objPresets[o.preset]?.color||'#b49577'),yaw=wrapYaw(num(s.yaw,num(o.rotationY,solid?28:0))-num(s.cameraYaw)),pitch=clamp(num(o.rotationX,0)+num(s.cameraPitch),-38,38);
@@ -526,16 +636,29 @@ function depthAppearance(o,s){
  if(o.preset==='human'){
   width=.72+.28*cosine;
   art=person({...o,color:fill},{...s,depthYaw:yaw});flip=1;
- }else if(o.preset==='svg'&&o.svg&&(o.svgSide||o.svgBack)){
+ }else if(['cat','dog','rabbit','bird','fish','robot'].includes(o.preset)){
+  width=1;flip=1;art=depthCreature(o,s,yaw);
+ }else if(o.preset==='svg'&&o.svg&&(o.svgSide||o.svgBack||isFaceRig(o.svg))){
   width=.66+.34*cosine;
-  let front=()=>objectArt(o,s),side=()=>o.svgSide?renderSVGAsset(o.svgSide,s)||front():front(),rear=()=>o.svgBack?renderSVGAsset(o.svgBack,{...s,mouth:0})||front():front();
-  let draw=(fn,mirror,alpha)=>alpha>.001?G(fn(),'scale('+mirror+' 1)',alpha<.999?'opacity="'+roundPose(alpha)+'"':''):'';
-  let f1,f2,flip1,flip2,m;
-  if(abs<=90){f1=front;f2=side;flip1=flip;flip2=sideFlip;m=smooth((abs-32)/35);}
-  else{f1=side;f2=rear;flip1=sideFlip;flip2=1;m=smooth((abs-111)/27);}
-  // Keep overlapping silhouettes opaque instead of fading the entire
-  // character through the scenery. Blend the turning artwork on top.
-  art=m<=.001?draw(f1,flip1,1):m>=.999?draw(f2,flip2,1):draw(f1,flip1,1)+draw(f2,flip2,m);flip=1;
+  let front=mode=>renderSVGAsset(o.svg,{...s,faceView:mode,faceAlpha:1})||objectArt(o,s);
+  let side=(mode,alpha)=>renderSVGAsset(o.svgSide||o.svg,{...s,faceView:mode,faceAlpha:alpha})||renderSVGAsset(o.svg,{...s,faceView:mode,faceAlpha:alpha})||front(mode);
+  let rear=()=>renderSVGAsset(o.svgBack||o.svg,{...s,faceView:'rear',mouth:0})||front('rear');
+  let draw=(body,mirror,alpha)=>alpha>.001?G(body,'scale('+mirror+' 1)',alpha<.999?'opacity="'+roundPose(alpha)+'"':''):'';
+  let m,faceFade=1-smooth((abs-94)/18);
+  if(abs<=90){
+   m=smooth((abs-32)/35);
+   // Only one view owns the face during a blend. The side has one eye.
+   let frontMode=abs<53?'front':'hidden',sideMode=abs<53?'hidden':'side';
+   art=m<=.001?draw(front('front'),flip,1):m>=.999?draw(side('side',1),sideFlip,1):draw(front(frontMode),flip,1)+draw(side(sideMode,1),sideFlip,m);
+  }else{
+   m=smooth((abs-104)/32);
+   let profile=side(faceFade>.001?'side':'hidden',faceFade);
+   // Rear art takes over without showing any labelled or recognised face,
+   // even if a previously exported rear SVG accidentally contains eyes.
+   art=m<=.001?draw(profile,sideFlip,1):m>=.999?draw(rear(),1,1):draw(profile,sideFlip,1)+draw(rear(),1,m);
+  }
+  flip=1;
+
  }else{
   // Flat artwork stays flat; its width never snaps at a view boundary.
   art=objectArt(o,s);width=Math.max(.12,.12+.88*cosine);
