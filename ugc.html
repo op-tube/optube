@@ -1197,11 +1197,154 @@ const split=a=>String(a||'').split('+');
 const has=(a,s)=>split(a).some(n=>s.has(n));
 const pairs=new Set(E.groups.Interactions);
 function attrs(obj){return Object.entries(obj).filter(([k,v])=>v!=null&&typeof v!=='object'&&/^[A-Za-z_][A-Za-z0-9_.:-]*$/.test(k)).map(([k,v])=>' '+k+'="'+E.esc(v).replace(/\r/g,'&#13;').replace(/\n/g,'&#10;').replace(/\t/g,'&#9;')+'"').join('')}
-function toXML(movie){
+// Embedded reusable assets. Keep the four OpTube v1 tags; the optional root
+// assets attribute is an XML-escaped JSON dictionary, just like music.
+// IDs are local to a movie; no network access or recursive definitions.
+const ASSET_FIELDS={
+ background:['preset','svg','image','sky','ground','time'],
+ object:['preset','svg','svgSide','svgBack','foodConfig','name','color','skin','hair','shape3d','noShadow','text','stretchX','stretchY']
+};
+const assetId=id=>typeof id==='string'&&/^[A-Za-z_][A-Za-z0-9_.-]{0,127}$/.test(id)&&!['__proto__','constructor','prototype'].includes(id);
+const validPreset=(kind,p)=>typeof p==='string'&&(kind==='background'?Object.hasOwn(E.bgPresets,p)||['svg','image'].includes(p):Object.hasOwn(E.objPresets,p)||p==='svg');
+const isScalar=v=>typeof v==='string'||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v);
+const visualKey=(kind,a,heavyOnly=false)=>{
+ const fields=ASSET_FIELDS[kind],heavy=fields.some(k=>['svg','svgSide','svgBack','image','foodConfig'].includes(k)&&a[k]!=null&&a[k]!=='');
+ return JSON.stringify([kind,...fields.filter(k=>!heavyOnly||!heavy||['preset','svg','svgSide','svgBack','image','foodConfig'].includes(k)).map(k=>[k,a[k]??null])]);
+};
+function appearance(kind,a){let o={};for(let k of ASSET_FIELDS[kind]||[])if(isScalar(a[k]))o[k]=a[k];return o;}
+function assetTable(input,coerce=false){
+ if(input==null||input==='')return Object.create(null);
+ let obj=typeof input==='string'?(()=>{try{return JSON.parse(input)}catch{throw Error('The root assets attribute must contain a JSON object.')}})():input;
+ if(!obj||typeof obj!=='object'||Array.isArray(obj))throw Error('The root assets attribute must contain a JSON object.');
+ let out=Object.create(null),entries=Object.entries(obj);if(entries.length>50000)throw Error('Too many embedded assets.');
+ for(let [id,a] of entries){
+  if(!assetId(id)||!a||typeof a!=='object'||Array.isArray(a)||!ASSET_FIELDS[a.kind]||!Object.hasOwn(ASSET_FIELDS,a.kind))throw Error('Invalid asset definition: '+id+'. Use kind="object" or "background".');
+  let kind=a.kind,b={kind};
+  for(let [k,v] of Object.entries(a)){if(k==='kind')continue;if(!ASSET_FIELDS[kind].includes(k)||!isScalar(v))throw Error('Asset '+id+' has an invalid appearance field: '+k+'.');b[k]=coerce?String(v):v;}
+  if(!validPreset(kind,b.preset))throw Error('Asset '+id+' needs a valid '+kind+' preset.');
+  out[id]=b;
+ }
+ return out;
+}
+function resolveAsset(kind,record,table){
+ if(!Object.hasOwn(record,'asset'))return {...record};
+ let id=record.asset,def=table[id];if(!assetId(id)||!def)throw Error('Unknown '+kind+' asset: '+String(id)+'.');
+ if(def.kind!==kind)throw Error('Asset '+id+' is a '+def.kind+', not a '+kind+'.');
+ const {kind:_,...look}=def,{asset:__,...instance}=record;
+ return {...look,...instance}; // Instance attributes override the shared appearance.
+}
+// Group identical large artwork even when an instance has a different name,
+// colour or stretch. Keep per-instance differences outside the asset table.
+function dedupeRecords(records,existing={},xml=true){
+ let table=assetTable(existing,xml),groups=new Map(),byKey=new Map(),used=new Set();
+ for(let [id,def] of Object.entries(table)){let k=visualKey(def.kind,def,true);if(!byKey.has(k))byKey.set(k,[]);byKey.get(k).push(id);}
+ for(let r of records){
+  const kind=r.kind;if(!kind)continue;
+  r.a=resolveAsset(kind,r.a,table);
+  if(!validPreset(kind,r.a.preset))continue;
+  let k=visualKey(kind,r.a,true);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);
+ }
+ let next=1,makeId=()=>{while(Object.hasOwn(table,'a'+next))next++;return 'a'+next++;},equal=(a,b)=>xml?String(a)===String(b):Object.is(a,b);
+ for(let [key,group] of groups){
+  let kind=group[0].kind,common=appearance(kind,group[0].a);
+  for(let k of Object.keys(common))if(group.some(r=>!Object.hasOwn(r.a,k)||!equal(r.a[k],common[k])))delete common[k];
+  let id='',def;
+  // Preserve authored asset IDs (and unused definitions) in the edit library.
+  // A changed instance never mutates the shared definition.
+  for(let candidate of byKey.get(key)||[]){
+   let d=table[candidate];if(Object.keys(d).filter(k=>k!=='kind').every(k=>group.every(r=>Object.hasOwn(r.a,k)))){id=candidate;def=d;break;}
+  }
+  if(!def){
+   if(group.length<2||!common.preset)continue;
+   let nextId=makeId(),d={kind,...common};
+   // Do not make a dictionary entry if the inline spelling is smaller.
+   let old=attrs(common).length*group.length,newSize=attrs({asset:nextId}).length*group.length+E.esc(JSON.stringify({[nextId]:d})).length+16;
+   if(old<=newSize)continue;
+   id=nextId;def=d;table[id]=def;
+  }
+  for(let r of group){let a={...r.a};for(let [k,v] of Object.entries(def))if(k!=='kind'&&Object.hasOwn(a,k)&&equal(a[k],v))delete a[k];r.a={...a,asset:id};used.add(id);}
+ }
+ return {table,used:used.size};
+}
+function packMusic(music){
+ return (music||[]).map(track=>{
+  // Optional exact note-table encoding. Only reshapes existing JSON events:
+  // all values, extra fields, event order and original source XML are retained.
+  if(!track||!Array.isArray(track.notes)||track.notes.length<24||Object.hasOwn(track,'noteFields')||Object.hasOwn(track,'noteRows')||track.notes.some(n=>!n||typeof n!=='object'||Array.isArray(n)||Object.values(n).some(v=>v===undefined||typeof v==='function'||typeof v==='symbol')))return track;
+  let layouts=[],rows=[],seen=new Map();
+  for(let n of track.notes){let keys=Object.keys(n),key=JSON.stringify(keys);if(!seen.has(key)){seen.set(key,layouts.length);layouts.push(keys);}rows.push([seen.get(key),...keys.map(k=>n[k])]);}
+  let {notes,...meta}=track,packed={...meta,noteFields:layouts,noteRows:rows};
+  return JSON.stringify(packed).length<JSON.stringify(track).length?packed:track;
+ });
+}
+function unpackMusic(music){
+ if(!Array.isArray(music))throw Error('music must be a JSON array.');
+ return music.map(t=>{
+  if(!t||typeof t!=='object'||Array.isArray(t))return t;
+  if(Array.isArray(t.notes))return t;
+  if(!Object.hasOwn(t,'noteRows')&&!Object.hasOwn(t,'noteFields'))return t;
+  let {noteRows:rows,noteFields:fields,...meta}=t;
+  if(!Array.isArray(rows)||!Array.isArray(fields)||fields.length>4096||rows.length>1000000||fields.some(f=>!Array.isArray(f)||f.length>128||f.some(k=>typeof k!=='string')||new Set(f).size!==f.length))throw Error('Invalid compact music note table.');
+  let notes=rows.map(r=>{if(!Array.isArray(r)||!Number.isInteger(r[0])||r[0]<0||r[0]>=fields.length||r.length!==fields[r[0]].length+1)throw Error('Invalid compact music note row.');return Object.fromEntries(fields[r[0]].map((k,i)=>[k,r[i+1]]));});
+  return {...meta,notes};
+ });
+}
+function recordList(movie){
+ let records=[];
+ movie.frames.forEach((f,i)=>{
+  let a={...f.bg,frame:i+1,length:f.duration};delete a.assets;records.push({tag:'newbg',kind:'background',a});
+  for(let o of f.objects||[])records.push({tag:'newobject',kind:'object',a:{...o,frame:i+1}});
+  for(let t of f.transitions||[])records.push({tag:'transition',a:{...E.resolveAutoMotion(f,movie.frames[i+1],t),frame:i+1}});
+  for(let z of f.zooms||[])records.push({tag:'zoom',a:{...z,frame:i+1}});
+ });return records;
+}
+function writeRecords(records,existing={},compact=true){
+ let dict;
+ if(compact){let result=dedupeRecords(records,existing,true);dict=result.table;}
+ else for(let r of records)if(r.kind)r.a=resolveAsset(r.kind,r.a,existing);
+ if(compact&&Object.keys(dict).length)records[0].a.assets=JSON.stringify(dict);else delete records[0].a.assets;
+ let lines=['<?xml version="1.0" encoding="UTF-8"?>','<newbg'+attrs(records[0].a)+'>'];
+ for(let r of records.slice(1))lines.push('  <'+r.tag+attrs(r.a)+' />');
+ lines.push('</newbg>');return lines.join('\n');
+}
+// The Studio can make lossless compact local autosaves too. The editor uses
+// resolved, independent records so changing one object never mutates others.
+function packProject(movie){
+ let records=[],frames=movie.frames.map(f=>{let g={...f,bg:{...f.bg},objects:(f.objects||[]).map(o=>({...o}))};records.push({kind:'background',a:g.bg,set:a=>g.bg=a});g.objects.forEach((o,i)=>records.push({kind:'object',a:o,set:a=>g.objects[i]=a}));return g;});
+ let {table}=dedupeRecords(records,movie.assetLibrary||{},false);records.forEach(r=>r.set(r.a));
+ return {...movie,frames,music:packMusic(movie.music),assetLibrary:table,assetFormat:1};
+}
+function unpackProject(saved){
+ if(saved?.assetFormat!==1)return saved;
+ let {assetFormat:_,assetLibrary,...movie}=saved,table=assetTable(assetLibrary,false);
+ return {...movie,assetLibrary:table,music:unpackMusic(movie.music||[]),frames:movie.frames.map(f=>({...f,bg:resolveAsset('background',f.bg,table),objects:(f.objects||[]).map(o=>resolveAsset('object',o,table))}))};
+}
+function projectAssets(movie,kind){
+ let out=[],seen=new Set(),add=(a,label,source)=>{
+  if(!a?.preset)return;let look=appearance(kind,a),k=visualKey(kind,look);
+  if(seen.has(k))return;seen.add(k);out.push({look,label:String(label||look.name||E.title(look.preset)),source});
+ };
+ for(let [id,def] of Object.entries(movie.assetLibrary||{}))if(def.kind===kind)add(def,def.name||id,'Saved asset');
+ movie.frames.forEach((f,i)=>{if(kind==='background')add(f.bg,f.bg.scene||E.title(f.bg.preset),'Frame '+(i+1));else for(let o of f.objects||[])add(o,o.name,'Frame '+(i+1));});
+ return out;
+}
+
+function toXML(movie,{compact=true}={}){
  if(!movie?.frames?.length)throw Error('The movie has no frames.');
- let frames=movie.frames,f=frames[0],root={...f.bg,frame:1,length:f.duration,movie:movie.name,schema:'OpTube v1',music:JSON.stringify(movie.music||[])};
- let lines=['<?xml version="1.0" encoding="UTF-8"?>','<newbg'+attrs(root)+'>'];
- frames.forEach((f,i)=>{if(i)lines.push('  <newbg'+attrs({...f.bg,frame:i+1,length:f.duration})+' />');for(let o of f.objects||[])lines.push('  <newobject'+attrs({...o,frame:i+1})+' />');for(let t of f.transitions||[])lines.push('  <transition'+attrs({...E.resolveAutoMotion(f,frames[i+1],t),frame:i+1})+' />');for(let z of f.zooms||[])lines.push('  <zoom'+attrs({...z,frame:i+1})+' />')});lines.push('</newbg>');return lines.join('\n')
+ let records=recordList(movie),root=records[0].a;
+ Object.assign(root,{movie:movie.name,schema:'OpTube v1',music:JSON.stringify(compact?packMusic(movie.music):movie.music||[])});
+ return writeRecords(records,movie.assetLibrary||{},compact);
+}
+// Compact a valid source document directly, without normalizing poses or
+// changing its authored attributes. Useful for updating existing XML files.
+function compactXML(xml){
+ if(typeof xml!=='string'||/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml))throw Error('Invalid movie XML.');
+ let doc=new DOMParser().parseFromString(xml,'application/xml'),root=doc.documentElement;
+ if(doc.querySelector('parsererror')||root?.tagName!=='newbg'||root.namespaceURI)throw Error('Use a well-formed OpTube XML document.');
+ let records=[root,...root.children].map(n=>({tag:n.tagName,kind:n.tagName==='newbg'?'background':n.tagName==='newobject'?'object':null,a:Object.fromEntries([...n.attributes].map(x=>[x.name,x.value]))}));
+ let existing=assetTable(root.getAttribute('assets'),true);delete records[0].a.assets;
+ if(records[0].a.music!=null){let m=unpackMusic(JSON.parse(records[0].a.music));records[0].a.music=JSON.stringify(packMusic(m));}
+ return writeRecords(records,existing,true);
 }
 function normalize(project){
  for(let i=0;i<project.frames.length-1;i++){
@@ -1226,9 +1369,10 @@ function parseXML(xml){
  if(doc.querySelector('parsererror'))throw Error('This movie contains invalid XML.');
  let nodes=[...doc.querySelectorAll('newbg,newobject,transition,zoom')];
  if(!nodes.length)throw Error('No OpTube XML records were found.');
- const root=nodes.find(n=>n.tagName==='newbg'),name=root?.getAttribute('movie')||'Imported movie';
- let music=[];
- try{let m=JSON.parse(root?.getAttribute('music')||'[]');if(Array.isArray(m))music=m.filter(t=>t&&typeof t==='object'&&Array.isArray(t.notes))}catch{}
+ const root=nodes.find(n=>n.tagName==='newbg'),name=root?.getAttribute('movie')||'Imported movie',library=assetTable(root?.getAttribute('assets'),true);
+ let music=[],rawMusic;
+ try{rawMusic=JSON.parse(root?.getAttribute('music')||'[]')}catch{rawMusic=[];}
+ if(Array.isArray(rawMusic))music=unpackMusic(rawMusic).filter(t=>t&&typeof t==='object'&&Array.isArray(t.notes));
  let frames=[],current=-1;
  function ensure(i){while(frames.length<=i){let prev=frames[frames.length-1];frames.push({id:E.uid('frame'),duration:3,bg:prev?{...E.clone(prev.bg),id:E.uid('bg'),transition:'cut'}:E.defaultBg('studio'),objects:[],transitions:[],zooms:[]})}return frames[i]}
  for(let node of nodes){
@@ -1236,13 +1380,14 @@ function parseXML(xml){
   let i=node.hasAttribute('frame')?Math.max(0,Math.floor(E.num(a.frame,1))-1):tag==='newbg'?current+1:Math.max(0,current);
   if(i>10000)throw Error('The movie has too many frames.');
   let f=ensure(i);current=i;delete a.frame;
-  if(tag==='newbg'){let {length,movie:_,music:__,schema,...bg}=a;f.bg={...E.defaultBg(E.bgPresets[bg.preset]?bg.preset:'studio'),...bg};f.duration=Math.max(.05,E.num(length,3))}
+  if(tag==='newbg'||tag==='newobject')a=resolveAsset(tag==='newbg'?'background':'object',a,library);
+  if(tag==='newbg'){let {length,movie:_,music:__,schema,assets,...bg}=a;f.bg={...E.defaultBg(E.bgPresets[bg.preset]?bg.preset:'studio'),...bg};f.duration=Math.max(.05,E.num(length,3))}
   else if(tag==='newobject'){let o={...E.defaultObject(a.preset||'box'),...a};for(let k of ['x','y','scale','rotation','opacity','stretchX','stretchY'])o[k]=E.num(o[k],['scale','opacity','stretchX','stretchY'].includes(k)?1:0);for(let k of ['z','rotationY','rotationX'])if(a[k]!=null)o[k]=E.num(a[k]);f.objects.push(o)}
   else if(tag==='zoom'){f.zooms.push(a)}
   else {a.animation=String(a.animation||'fade').split('+').map(x=>E.allNames.has(x)?x:'fade').join('+');f.transitions.push(a)}
  }
  for(let f of frames){for(let t of f.transitions){if(t.object1===f.bg.id&&t.object2){let n=frames.find(z=>z.bg.id===t.object2);if(n)n.bg.transition=t.animation}}}
- return normalize({name,frames,music,pending:false});
+ return normalize({name,frames,music,pending:false,...(Object.keys(library).length?{assetLibrary:library}:{})});
 }
 // Strict authoring validator. Legacy import remains compatible with unwrapped XML snippets.
 function validateXML(xml){
@@ -1251,13 +1396,23 @@ function validateXML(xml){
  if(/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml))return {valid:false,errors:['DOCTYPE and ENTITY are not allowed.'],warnings};
  const doc=new DOMParser().parseFromString(xml,'application/xml'),root=doc.documentElement;
  if(doc.querySelector('parsererror')||root?.tagName!=='newbg'||root.namespaceURI)return {valid:false,errors:['Use well-formed XML with one un-namespaced <newbg> root.'],warnings};
- let frames=new Map(),records=[root,...root.children],seenBgIds=new Set();
+ let frames=new Map(),records=[root,...root.children],seenBgIds=new Set(),library;
+ try{library=assetTable(root.getAttribute('assets'),true);}catch(e){return {valid:false,errors:[e.message],warnings};}
+ // Validate definitions themselves, even if not yet used in a frame.
+ for(let [id,a] of Object.entries(library)){
+  if(a.preset==='svg')try{E.validateSVG(a.svg)}catch(e){add(null,'Asset '+id+': '+e.message);}
+  if(a.kind==='background'&&a.preset==='image'&&!E.safeBackgroundImage(a.image))add(null,'Asset '+id+': invalid embedded raster image.');
+  for(let k of ['svgSide','svgBack'])if(a[k])try{E.validateSVG(a[k])}catch(e){add(null,'Asset '+id+' '+k+': '+e.message);}
+ }
  let validId=v=>!!v&&/^[A-Za-z_][A-Za-z0-9_.-]*$/.test(v);
  let finite=v=>v!==null&&v!==''&&Number.isFinite(Number(v)),positive=v=>finite(v)&&+v>0;
  for(let n of records){
   let tag=n.tagName,a=Object.fromEntries([...n.attributes].map(x=>[x.name,x.value])),i=Number(a.frame);
   if(!['newbg','newobject','transition','zoom'].includes(tag)||n.namespaceURI){add(null,'Only newbg, newobject, transition and zoom elements are supported.');continue;}
   if(n!==root&&n.children.length){add(i,tag+' must be self-closing (no child elements).');continue;}
+  if(n!==root&&Object.hasOwn(a,'assets')){add(i,'Only the root may define assets.');continue;}
+  if(tag==='newbg'||tag==='newobject'){try{a=resolveAsset(tag==='newbg'?'background':'object',a,library);}catch(e){add(i,e.message);continue;}}
+  else if(Object.hasOwn(a,'asset')){add(i,'Only backgrounds and objects may reference assets.');continue;}
   if(!Number.isInteger(i)||i<1||i>10001){add(null,'Every record needs an integer frame from 1 to 10001.');continue;}
   if(n===root&&i!==1)add(i,'The root must be frame 1.');
   if(!frames.has(i))frames.set(i,{bg:null,objects:new Map(),transitions:[],zooms:[]});
@@ -1321,7 +1476,7 @@ function validateXML(xml){
   }
  }
  if(!root.getAttribute('movie'))warnings.push('Add a movie name to the root record.');
- if(root.hasAttribute('music'))try{if(!Array.isArray(JSON.parse(root.getAttribute('music'))))throw Error()}catch{add(1,'music must be a JSON array stored as an escaped XML attribute.')}
+ if(root.hasAttribute('music'))try{unpackMusic(JSON.parse(root.getAttribute('music')))}catch(e){add(1,e.message||'music must be a JSON array stored as an escaped XML attribute.')}
  if(!errors.length)try{parseXML(xml)}catch(e){add(null,e.message)}
  return {valid:!errors.length,errors,warnings,frames:max};
 }
@@ -1380,7 +1535,7 @@ async function links(movie){
 }
 async function open(input){return parseXML(await decodeXML(input))}
 function hasAudio(movie){return (movie.music||[]).some(t=>t.notes?.length)||movie.frames.some(f=>(f.transitions||[]).some(t=>split(t.animation).some(x=>['talk','sing','talk-to'].includes(x))))}
-return {EDIT_URL,WATCH_URL,toXML,parseXML,normalize,encodeXML,decodeXML,extractPayload,links,open,hasAudio,validateXML,MAX_BYTES};
+return {EDIT_URL,WATCH_URL,toXML,compactXML,parseXML,normalize,encodeXML,decodeXML,extractPayload,links,open,hasAudio,validateXML,packProject,unpackProject,projectAssets,MAX_BYTES};
 })();
 
 </script><script>
