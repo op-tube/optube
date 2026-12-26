@@ -11,7 +11,6 @@
 <changefreq>weekly</changefreq>
 <priority>1.0</priority>
 </url>
-</urlset>
 <url>
 <loc>https://optu.be/?animation=cat</loc>
 <changefreq>never</changefreq>
@@ -52,3 +51,4 @@
 <changefreq>never</changefreq>
 <priority>0.6</priority>
 </url>
+</urlset>
