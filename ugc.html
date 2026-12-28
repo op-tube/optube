@@ -1393,11 +1393,11 @@ return {facePreview,faceConfig,faceStyles,faceHairStyles,faceExpressions,faceOpt
 
 </script><script>
 /* OpTube Animation Studio movie link v1 (compatible binary format). Binary envelope + unpadded Base64URL.
-   Binary layout: CSAM (4 bytes), version (1), encoding (1: DEFLATE, 0: raw),
+   Binary layout: OTV (3 ASCII bytes), reserved zero byte (1), version (1), encoding (1: DEFLATE, 0: raw),
    UTF-8 XML byte count (uint32 BE), CRC-32 of XML (uint32 BE), payload. */
 const MovieFormat=(()=>{
 "use strict";
-const E=Engine,MAGIC=[0x43,0x53,0x41,0x4d],HEADER=14,MAX_BYTES=16*1024*1024,MAX_PACKET=MAX_BYTES+65536;
+const E=Engine,MAGIC=[0x4f,0x54,0x56,0x00],LEGACY_MAGIC=[0x43,0x53,0x41,0x4d],HEADER=14,MAX_BYTES=16*1024*1024,MAX_PACKET=MAX_BYTES+65536;
 const EDIT_URL='https://optu.be/studio',WATCH_URL='https://optu.be/ugc';
 const moving=new Set('walk run sneak jump hop fall fly swim crawl climb slide-motion roll drive move follow-path teleport'.split(' ')),consuming=new Set(['eat','bite','drink']);
 const split=a=>String(a||'').split('+');
@@ -1724,7 +1724,7 @@ function extractPayload(input){
 }
 async function decodeXML(input){
  const packet=fromBase64URL(extractPayload(input));
- if(packet.length<HEADER||!MAGIC.every((v,i)=>packet[i]===v))throw Error('This is not a valid OpTube Animation movie link.');
+ if(packet.length<HEADER||![MAGIC,LEGACY_MAGIC].some(magic=>magic.every((v,i)=>packet[i]===v)))throw Error('This is not a valid OpTube Animation movie link.');
  if(packet[4]!==1)throw Error('This movie link needs a newer player.');
  let view=new DataView(packet.buffer,packet.byteOffset,packet.byteLength),declared=view.getUint32(6),checksum=view.getUint32(10);
  if(!declared||declared>MAX_BYTES)throw Error('The declared movie size is invalid.');
