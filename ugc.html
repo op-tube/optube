@@ -7,10 +7,12 @@
 #languageOverlay .subtitle-check input{accent-color:#bca5ff;width:18px;height:18px}
 .control-row{flex-wrap:wrap}
 
+.reel-embed #hud,.reel-embed #controls,.reel-embed #voiceWarning{display:none!important}.reel-embed .landing-panel{padding:16px}.reel-embed .landing-brand{display:none}.reel-embed .landing-panel h1{font-size:clamp(16px,3vw,28px)}
 </style></head>
 <body>
+<script>if(new URLSearchParams(location.search).get("reel")==="1")document.body.classList.add("reel-embed");</script>
 <main id="viewer" class="viewer">
-  <div id="screen" class="screen" tabindex="0" aria-label="Movie screen. Press to reveal playback controls." role="region">
+  <div id="screen" class="screen" tabindex="0" aria-label="Movie screen. Click or press Space or K to play or pause." role="region">
     <svg id="stage" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="Movie animation"></svg>
   </div>
   <div class="hud hidden" id="hud">
@@ -1967,6 +1969,21 @@ function updateFullscreenButton(){
  btn.classList.toggle('hidden',!enabled);btn.disabled=!enabled;
 }
 function nativeFullscreen(){if(canFullscreen()&&!document.fullscreenElement){try{document.documentElement.requestFullscreen()?.catch?.(()=>{})}catch{}}}
+function toggleFullscreen(){
+ if(canFullscreen()){try{if(document.fullscreenElement)document.exitFullscreen()?.catch?.(()=>{});else nativeFullscreen()}catch{}return;}
+ if(isEmbedded())try{parent.OpTubeWatchControl?.(window,'fullscreen')}catch{}
+}
+// Parent controls use the same-origin bridge immediately in the user gesture,
+// so browser media policies and native fullscreen need not wait for postMessage.
+function playbackState(){return !movie?'loading':ended?'ended':player?.running&&!player.paused?'playing':'paused'}
+window.OpTubeUGCControl=function(source,command){
+ if(!isEmbedded()||source!==parent)return false;
+ if(command==='state')return playbackState();
+ if(command==='toggle'){togglePlayback();return playbackState();}
+ if(command==='play'){if(movie&&playbackState()!=='playing')togglePlayback();return playbackState();}
+ if(command==='pause'){if(movie&&playbackState()==='playing')togglePlayback();return playbackState();}
+ return false;
+};
 let autoplayAttempt=false;
 function startPlayback(){
  if(!movie||downloading)return;
@@ -2036,19 +2053,25 @@ async function downloadMovie(){
  }catch(err){if(err?.name!=='AbortError')toast('Download failed: '+String(err?.message||err))}
  finally{if(downloadController===controller)downloadController=null;downloading=false;$('downloadOverlay').classList.add('hidden');$('controlStatus').textContent=player?.paused?'Paused':'';showControls()}
 }
-$('screen').onclick=()=>{if(movie)showControls()};
+$('screen').onclick=()=>{if(movie)togglePlayback()};
+$('screen').addEventListener('pointermove',showControls);
 $('togglePlay').onclick=togglePlayback;$('skipBack').onclick=()=>seek(-10);$('skipForward').onclick=()=>seek(10);
 $('languageBtn').onclick=openLanguage;$('audioLanguage').onchange=updateLanguage;$('showSubtitles').onchange=updateLanguage;$('preferLocalVoices').onchange=updateLanguage;$('doneLanguage').onclick=closeLanguage;
 $('downloadBtn').onclick=downloadMovie;$('cancelDownload').onclick=()=>downloadController?.abort();
-$('fullBtn').onclick=()=>{if(!canFullscreen())return;try{if(document.fullscreenElement)document.exitFullscreen()?.catch?.(()=>{});else nativeFullscreen()}catch{}};
+$('fullBtn').onclick=toggleFullscreen;
 updateFullscreenButton();document.addEventListener('fullscreenchange',updateFullscreenButton);
 $('beginBtn').onclick=()=>{autoplayAttempt=false;if(!isEmbedded())nativeFullscreen();startPlayback()};
 $('linkForm').onsubmit=e=>{e.preventDefault();openMovie($('linkInput').value,true)};
 $('controls').addEventListener('pointermove',showControls);
 document.addEventListener('keydown',e=>{
  if(!$('languageOverlay').classList.contains('hidden')){if(e.key==='Escape')closeLanguage();return}
- if(!movie||downloading||!$('landing').classList.contains('hidden')||['TEXTAREA','INPUT','BUTTON'].includes(e.target.tagName))return;
- if(e.key===' '){e.preventDefault();togglePlayback()}else if(e.key==='ArrowLeft'){e.preventDefault();seek(-10)}else if(e.key==='ArrowRight'){e.preventDefault();seek(10)}else if(e.key.toLowerCase()==='f'){nativeFullscreen()}
+ if(!movie||downloading||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target?.isContentEditable||['TEXTAREA','INPUT','SELECT'].includes(e.target?.tagName))return;
+ const key=e.key.toLowerCase();if(e.repeat&&[' ','k','f'].includes(key)){e.preventDefault();return}
+ // Preserve native Space activation of focused buttons for accessibility.
+ if(key==='k'||key===' '&&e.target?.tagName!=='BUTTON'){e.preventDefault();togglePlayback()}
+ else if(key==='f'){e.preventDefault();toggleFullscreen()}
+ else if($('landing').classList.contains('hidden')&&key==='arrowleft'){e.preventDefault();seek(-10)}
+ else if($('landing').classList.contains('hidden')&&key==='arrowright'){e.preventDefault();seek(10)}
 });
 function loadHash(){let h=location.hash||'';if(h.startsWith('#movie-'))openMovie(h,true)}
 window.addEventListener('hashchange',loadHash);loadHash();
