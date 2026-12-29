@@ -597,7 +597,15 @@ html,body{max-width:100%;overflow-x:hidden}
 
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://optu.be/#website", "url": "https://optu.be/", "name": "OpTube", "description": "Watch original animated, narrated, ambient and gaming videos.", "publisher": {"@type": "Organization", "name": "ChillSpace", "url": "https://chillspace.ai/"}}, {"@type": "CollectionPage", "@id": "https://optu.be/#homepage", "url": "https://optu.be/", "name": "OpTube", "isPartOf": {"@id": "https://optu.be/#website"}, "inLanguage": ["en", "ko", "es", "pt-BR", "ja", "ru"], "about": {"@type": "WebApplication", "name": "ChillSpace Animation", "url": "https://optu.be/studio"}}]}</script>
-<style>#reelsPanel{position:fixed;inset:0;z-index:10000;background:#0b0d14f5;color:#fff;display:grid;place-items:center;padding:16px;overflow:auto}#reelsPanel[hidden]{display:none}.reels-shell{width:min(100%,780px);margin:auto}.reels-head,.reels-controls{display:flex;align-items:center;justify-content:space-between;gap:12px}.reels-head h2{font-size:24px;margin:0 0 12px}.reels-stage{aspect-ratio:16/9;width:100%;background:#181a24;border-radius:12px;overflow:hidden;display:grid;place-items:center}.reels-stage iframe{width:100%;height:100%;border:0}.reels-shell button{color:#fff;background:#292d3c;border:1px solid #4c5060;border-radius:24px;padding:12px 18px;cursor:pointer}.reels-shell button:disabled{opacity:.45;cursor:default}#reelsTitle{margin:14px 0 4px;font-size:20px}#reelsStatus{font-size:14px;color:#b9bdcf;margin:8px 0 16px}#autoplaySetting[hidden]{display:none!important}</style></head>
+<style>
+#reelsPanel{position:fixed;inset:0;z-index:10000;background:#0a0b0e;color:#fff;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+#reelsPanel[hidden]{display:none!important}.reels-top{height:60px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;background:#111218;border-bottom:1px solid #ffffff15;flex:none;gap:12px}.reels-top h2{margin:0;font-size:19px;letter-spacing:-.35px}.reels-top button{background:#252630;color:#fff;border:0;border-radius:22px;padding:9px 14px;font-weight:650;cursor:pointer;white-space:nowrap}.reels-top #reelsClose{font-size:22px;line-height:1;padding:9px 13px}.reels-loading{position:absolute;inset:60px 0 0;display:grid;place-content:center;padding:25px;text-align:center;color:#c8cad5;z-index:2;background:#0a0b0e}.reels-loading[hidden]{display:none}.reels-scroll{height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:thin;touch-action:pan-y;outline:none;flex:1}
+.reel-card{height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;position:relative;overflow:hidden;box-sizing:border-box}
+.reel-frame{width:min(100%,520px);height:100%;min-height:0;position:relative;display:flex;flex-direction:column;background:linear-gradient(160deg,#151923,#0d0d12 65%);overflow:hidden}.reel-player{position:relative;width:100%;flex:1;min-height:0;display:grid;place-items:center;isolation:isolate}.reel-player iframe{width:100%;height:100%;border:0;pointer-events:none;background:#08090d;position:absolute;inset:0;z-index:1}.reel-player .reel-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:grid;place-items:center;color:#8b8e9c}.reel-poster svg,.reel-poster img{width:100%;height:100%;max-height:100%;object-fit:contain}.reel-caption{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:16px 18px max(20px,env(safe-area-inset-bottom));background:#171820;z-index:3;border-top:1px solid #ffffff12}.reel-caption h3{margin:0 0 5px;font:650 17px/1.3 system-ui}.reel-caption p{margin:0;font-size:13px;color:#a9a9b6}.reel-surface{position:absolute;inset:0;background:transparent;border:0;cursor:pointer;z-index:2;display:grid;place-items:center;touch-action:pan-y;color:white}.reel-surface .reel-icon{border-radius:50%;display:grid;place-items:center;width:64px;height:64px;background:#0009;font-size:25px;transition:opacity .18s;opacity:0;pointer-events:none}.reel-surface[data-paused="true"] .reel-icon,.reel-surface:hover .reel-icon,.reel-surface:focus-visible .reel-icon{opacity:1}.reel-caption .reel-toggle{width:42px;height:42px;flex:none;background:#fff;color:#14151b;border:0;border-radius:50%;font-size:18px;cursor:pointer}.reel-caption .reel-toggle:focus-visible,.reel-surface:focus-visible{outline:2px solid #9c8dff;outline-offset:-3px}
+.reels-shelf{grid-column:1/-1;min-width:0;width:100%;padding:12px 0 15px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-sizing:border-box}.reels-shelf-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;padding:0 4px}.reels-shelf-head h2{font-size:21px;margin:0}.reels-shelf-head button{background:transparent;color:var(--text,inherit);border:1px solid var(--line);border-radius:20px;padding:7px 14px;cursor:pointer;font-weight:600}.reels-shelf-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(144px,1fr);grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;overflow-x:auto;padding:0 4px 5px;scroll-snap-type:x mandatory;scrollbar-width:thin}.reels-shelf-card{background:transparent;color:inherit;padding:0;border:0;cursor:pointer;text-align:left;min-width:0;scroll-snap-align:start}.reels-shelf-thumb{aspect-ratio:9/14;background:#24252f;border-radius:12px;overflow:hidden;position:relative;display:grid;place-items:center}.reels-shelf-thumb svg,.reels-shelf-thumb img{width:100%;height:100%;object-fit:cover;object-position:center}.reels-shelf-thumb svg{min-width:175%}.reels-shelf-card strong{font-size:14px;font-weight:650;display:block;line-height:1.35;margin-top:8px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.reels-shelf-card small{color:var(--muted,#a0a1a9);display:block;margin-top:3px}.reels-shelf-card:hover .reels-shelf-thumb{filter:brightness(1.1)}#autoplaySetting[hidden]{display:none!important}
+@media(max-width:767px){.reels-top{height:54px;padding:7px 12px}.reels-loading{inset:54px 0 0}.reel-frame{width:100%}.reel-caption{padding:15px 16px max(16px,env(safe-area-inset-bottom))}.reels-shelf{padding:10px 10px 12px}.reels-shelf-row{grid-template-columns:none;grid-auto-columns:42%;gap:9px}.reels-shelf-head h2{font-size:19px}}
+@media(min-width:768px){.reel-frame{border-inline:1px solid #ffffff10}.reel-player iframe{max-width:100%}}
+</style></head>
 <body>
 
 <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" focusable="false">
@@ -659,9 +667,9 @@ html,body{max-width:100%;overflow-x:hidden}
 <template id="catThumb"><svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two cats and a cardboard box in a living room"><rect x="0" y="0" width="960" height="540" rx="0" fill="#edcfc2" /><rect x="0" y="370" width="960" height="170" rx="0" fill="#c7a58d" /><rect x="0" y="359" width="960" height="13" rx="0" fill="#ffffff60" /><rect x="0" y="370" width="960" height="7" rx="0" fill="#00000015" /><path d="M-100 540L154.39999999999998 377" fill="none" stroke="#0000000f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M60 540L224.8 377" fill="none" stroke="#0000000f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M220 540L295.2 377" fill="none" stroke="#0000000f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M380 540L365.6 377" fill="none" stroke="#0000000f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M540 540L436 377" fill="none" stroke="#0000000f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M700 540L506.4 377" fill="none" stroke="#0000000f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M860 540L576.8 377" fill="none" stroke="#0000000f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M1020 540L647.2 377" fill="none" stroke="#0000000f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><rect x="95" y="65" width="284" height="229" rx="8" fill="#f4f0e9" /><rect x="105" y="75" width="264" height="209" rx="3" fill="#a8d6e9" /><g transform="translate(190 123) scale(0.6)" ><ellipse cx="0" cy="8" rx="59" ry="18" fill="#f4f5e4" /><circle cx="-27" cy="-2" r="23" fill="#f4f5e4" /><circle cx="1" cy="-14" r="29" fill="#f4f5e4" /><circle cx="34" cy="0" r="21" fill="#f4f5e4" /></g><path d="M105 245Q178 174 265 245T369 219V284H105Z" fill="#8eb5a3" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" /><path d="M237 75L237 284" fill="none" stroke="#f8efe7" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><path d="M105 180L369 180" fill="none" stroke="#f8efe7" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><rect x="543" y="238" width="300" height="129" rx="20" fill="#8a9bba" /><rect x="531" y="288" width="325" height="95" rx="24" fill="#aab8cd" /><rect x="560" y="272" width="127" height="61" rx="13" fill="#aab8cd" /><rect x="694" y="272" width="127" height="61" rx="13" fill="#aab8cd" /><rect x="541" y="365" width="20" height="42" rx="3" fill="#9b765b" /><rect x="824" y="365" width="20" height="42" rx="3" fill="#9b765b" /><rect x="724" y="95" width="90" height="105" rx="4" fill="#8f806e" /><rect x="731" y="102" width="76" height="91" rx="0" fill="#f3e5cd" /><circle cx="767" cy="140" r="18" fill="#d9a48d" /><path d="M731 181L765 149L807 176V193H731Z" fill="#90ad9a" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="460" cy="430" rx="180" ry="37" fill="#e4c9b8" /><g transform="translate(450 415) rotate(0)"  opacity="1"><g transform="scale(1.65 1.65)" ><rect x="-45" y="-75" width="90" height="75" rx="3" fill="#bd9067" /><rect x="-8" y="-75" width="16" height="75" rx="0" fill="#f5dab4a0" /><path d="M-45 -75L-29 -93H59L45 -75Z" fill="#dfbd99" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" /><path d="M45 -75L59 -93V-17L45 0Z" fill="#ad8265" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" /></g></g><g transform="translate(170 415) rotate(0)"  opacity="1"><g transform="scale(1.32 1.32)" ><ellipse cx="0" cy="2" rx="57" ry="8" fill="#20213724" /><g transform="rotate(0 -40 -39)" ><path d="M-40 -39Q-77 -73 -61 -96" fill="none" stroke="#e7a96f" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" /></g><ellipse cx="-9" cy="-39" rx="44" ry="29" fill="#e7a96f" /><g transform="rotate(0 -33 -26)" ><path d="M-33 -26L-31 0" fill="none" stroke="#e7a96f" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /></g><g transform="rotate(0 -12 -26)" ><path d="M-12 -26L-10 0" fill="none" stroke="#e7a96f" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /></g><g transform="rotate(0 21 -26)" ><path d="M21 -26L23 0" fill="none" stroke="#e7a96f" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /></g><g transform="rotate(0 34 -26)" ><path d="M34 -26L36 0" fill="none" stroke="#e7a96f" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /></g><circle cx="34" cy="-67" r="31" fill="#e7a96f" /><path d="M8 -84L10 -116L31 -93ZM40 -94L62 -116L61 -82Z" fill="#e7a96f" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" /><path d="M13 -93L15 -106L25 -94ZM49 -94L58 -105L56 -91Z" fill="#d98997" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" /><path d="M34 -58L44 -58L39 -53Z" fill="#9b6473" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" /><path d="M21 -54L5 -60" fill="none" stroke="#8a7586" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><path d="M55 -54L70 -60" fill="none" stroke="#8a7586" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="25" cy="-72" rx="3.4" ry="4" fill="#463b4b" /><ellipse cx="47" cy="-72" rx="3.4" ry="4" fill="#463b4b" /><path d="M33 -50Q39 -44 45 -50" fill="none" stroke="#463b4b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></g></g><g transform="translate(700 415) rotate(0)"  opacity="1"><g transform="scale(-1.15 1.15)" ><ellipse cx="0" cy="2" rx="57" ry="8" fill="#20213724" /><g transform="rotate(0 -40 -39)" ><path d="M-40 -39Q-77 -73 -61 -96" fill="none" stroke="#a9a0c9" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" /></g><ellipse cx="-9" cy="-39" rx="44" ry="29" fill="#a9a0c9" /><g transform="rotate(0 -33 -26)" ><path d="M-33 -26L-31 0" fill="none" stroke="#a9a0c9" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /></g><g transform="rotate(0 -12 -26)" ><path d="M-12 -26L-10 0" fill="none" stroke="#a9a0c9" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /></g><g transform="rotate(0 21 -26)" ><path d="M21 -26L23 0" fill="none" stroke="#a9a0c9" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /></g><g transform="rotate(0 34 -26)" ><path d="M34 -26L36 0" fill="none" stroke="#a9a0c9" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /></g><circle cx="34" cy="-67" r="31" fill="#a9a0c9" /><path d="M8 -84L10 -116L31 -93ZM40 -94L62 -116L61 -82Z" fill="#a9a0c9" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" /><path d="M13 -93L15 -106L25 -94ZM49 -94L58 -105L56 -91Z" fill="#d98997" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" /><path d="M34 -58L44 -58L39 -53Z" fill="#9b6473" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" /><path d="M21 -54L5 -60" fill="none" stroke="#8a7586" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><path d="M55 -54L70 -60" fill="none" stroke="#8a7586" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="25" cy="-72" rx="3.4" ry="4" fill="#463b4b" /><ellipse cx="47" cy="-72" rx="3.4" ry="4" fill="#463b4b" /><path d="M33 -50Q39 -44 45 -50" fill="none" stroke="#463b4b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></g></g>
 </svg></template>
 <section id="reelsPanel" aria-label="OpTube Reels" role="dialog" aria-modal="true" hidden>
- <div class="reels-shell"><div class="reels-head"><h2>OpTube Reels</h2><button id="reelsClose" type="button" aria-label="Close Reels">✕</button></div>
- <div id="reelsStage" class="reels-stage"></div><h3 id="reelsTitle"></h3><p id="reelsStatus" role="status" aria-live="polite"></p>
- <div class="reels-controls"><button id="reelsPrev" type="button">Previous</button><button id="reelsReplay" type="button">Replay</button><button id="reelsNext" type="button">Next</button></div></div>
+ <header class="reels-top"><button id="reelsClose" type="button" aria-label="Close Reels">←</button><h2>OpTube Reels</h2><button id="reelsAudio" type="button" aria-pressed="true" title="Gaming music">♫ Music on</button></header>
+ <div id="reelsLoading" role="status" class="reels-loading">Finding Reels…</div>
+ <div id="reelsScroll" class="reels-scroll" tabindex="0" aria-label="Scroll up or down to watch Reels"></div>
 </section>
 <main id="feed" class="feed"></main>
 <div id="sentinel" aria-hidden="true"></div>
@@ -1310,7 +1318,7 @@ if (CS.direction === 'down') document.body.classList.add('dir-down');
 if (CS.direction === 'down') {
   // Backwards scrolling: wheel, touch and keys are inverted. The watch
   // page keeps its normal scrolling (it has its own scrollable column).
-  var cvInPlayer = function(t){ return !!(t && t.closest && t.closest('#player')); };
+  var cvInPlayer = function(t){ return !!(t && t.closest && t.closest('#player,#reelsPanel,.reels-shelf-row')); };
   window.addEventListener('wheel', function(e){
     if (cvInPlayer(e.target)) return;
     e.preventDefault();
@@ -3767,7 +3775,7 @@ var Player = (function(){
     if(v.kind==='animation'){
       document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
       tEl.textContent=vd.title;sEl.textContent=vd.sub;showCap('');stage.classList.remove('talking');
-      setPlaying(true);renderBody(vd);mountAnimation(cur);btnBack.focus();return;
+      setPlaying(true);renderBody(vd);mountAnimation(cur);stage.tabIndex=0;stage.focus({preventScroll:true});return;
     }
     if(v.game){GameAudio.reset();GameAudio.setMuted(false);GameAudio.arm();}
     try{if(window.speechSynthesis&&speechSynthesis.resume)speechSynthesis.resume();}catch(e){}
@@ -3905,11 +3913,16 @@ var Player = (function(){
     d.appendChild(av); d.appendChild(body);
     return d;
   }
-  btnPlay.addEventListener('click',function(){
-    if(!cur||cur.v.kind==='animation') return;
-    if(cur.done){ replay(); return; }
-    if(cur.paused) resume(); else pause();
-  });
+  function toggleWatchPlayback(){
+    if(!cur||root.hidden)return;
+    if(cur.v.kind==='animation'){
+      try{animationFrame?.contentWindow?.OpTubeUGCControl?.(window,'toggle')}catch{}
+      return;
+    }
+    if(cur.done){replay();return;}
+    if(cur.paused)resume();else pause();
+  }
+  btnPlay.addEventListener('click',toggleWatchPlayback);
   btnReplay.addEventListener('click',function(){ if(cur&&cur.v.kind!=='animation') replay(); });
   btnMute.addEventListener('click',function(){
     if(!cur||cur.v.kind==='animation') return;
@@ -3981,7 +3994,7 @@ var Player = (function(){
     document.addEventListener(ev, syncFullBtn);
   });
   btnFull.addEventListener('click',function(){if(!root.hidden)toggleFull();});
-  stage.addEventListener('click',function(){if(wasFull)revealControls();});
+  stage.addEventListener('click',function(e){if(e.target.closest?.('button,input,select,a'))return;if(wasFull)revealControls();toggleWatchPlayback();});
   root.addEventListener('click',function(e){if(wasFull&&!e.target.closest('#pFull'))revealControls();});
   likeBtn.addEventListener('click',function(){
     if(!cur) return;
@@ -4015,10 +4028,18 @@ var Player = (function(){
     toast(i>-1 ? t('toast_unsub') : t('toast_sub'));
   });
   comMore.addEventListener('click',function(){ addComments(4); });
+  // Called synchronously by the same-origin animation iframe. Verify the
+  // precise source so no unrelated embed can control this watch page.
+  window.OpTubeWatchControl=function(source,action){
+    if(cur?.v.kind!=='animation'||root.hidden||source!==animationFrame?.contentWindow||action!=='fullscreen')return false;
+    toggleFull();return true;
+  };
   document.addEventListener('keydown',function(e){
-    if(!cur||root.hidden)return;
-    if(e.key.toLowerCase()==='f'){e.preventDefault();if(wasFull)revealControls();else toggleFull();return;}
-    if(e.key==='Escape'){if(wasFull)exitFull();else teardown(false);}
+    if(!cur||root.hidden||!document.getElementById('reelsPanel').hidden||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))return;
+    let key=e.key.toLowerCase();if(e.repeat&&[' ','k','f'].includes(key)){e.preventDefault();return;}
+    if(key==='f'){e.preventDefault();toggleFull();return;}
+    if(key==='k'||key===' '&&e.target?.tagName!=='BUTTON'){e.preventDefault();toggleWatchPlayback();if(wasFull)revealControls();return;}
+    if(key==='escape'){if(wasFull)exitFull();else teardown(false);}
   });
   return {open:open, close:function(){ teardown(false); }, refreshSuggestions:function(){if(cur)renderSug(cur.vd);}, requestFullscreen:function(){ if(!root.hidden) toggleFull(); }};
 })();
@@ -4313,7 +4334,7 @@ var sentinel = $('#sentinel');
 var made = 0;
 updateAnimationFeed();
 
-(function(){
+const Reels=(function(){
  const MAGIC=[0x4f,0x54,0x56,0x00],LEGACY_MAGIC=[0x43,0x53,0x41,0x4d],HEADER=14,MAX_BYTES=16*1024*1024,MAX_PACKET=MAX_BYTES+65536;
 const table=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let b=0;b<8;b++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);return c>>>0});
 function crc32(bytes){let c=0xffffffff;for(let b of bytes)c=table[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0}
@@ -4354,53 +4375,179 @@ async function decodeXML(input){
  try{return new TextDecoder('utf-8',{fatal:true}).decode(raw)}catch{throw Error('The movie contains invalid UTF-8.')}
 }
 
- const panel=document.getElementById('reelsPanel'),stage=document.getElementById('reelsStage'),title=document.getElementById('reelsTitle'),status=document.getElementById('reelsStatus'),prev=document.getElementById('reelsPrev'),next=document.getElementById('reelsNext'),replay=document.getElementById('reelsReplay');
- let items=[],i=0,controller=null,timer=0,request=0,oldOverflow='',oldFocus=null;
- function stop(){clearTimeout(timer);stage.replaceChildren()}
- function show(){
-  stop();const item=items[i];prev.disabled=i<=0;next.disabled=i>=items.length-1;replay.disabled=!item;
-  if(!item){title.textContent='No Reels found';return;}
-  title.textContent=item.title;status.textContent=item.kind+' · '+(i+1)+' / '+items.length;
-  const f=document.createElement('iframe');f.title=item.title;f.setAttribute('sandbox','allow-scripts allow-same-origin allow-downloads');f.setAttribute('allow',"autoplay; fullscreen 'none'");f.src=item.url;stage.append(f);
-  if(item.kind==='Gaming')timer=setTimeout(()=>{if(!panel.hidden&&stage.contains(f)){stop();status.textContent='Gaming preview finished. Replay or choose Next.'}},30000);
+ const panel=document.getElementById('reelsPanel'),scroller=document.getElementById('reelsScroll'),loading=document.getElementById('reelsLoading'),sound=document.getElementById('reelsAudio');
+ let catalogue=[],games=[],queue=[],cards=[],active=null,request=0,controller=null,scrollRAF=0,mountTimer=0,oldOverflow='',oldFocus=null,preferred=null,lastId='',muted=false,visibilityPaused=false;
+ const byCard=new WeakMap();
+ // Original lightweight Web Audio score. Only the visible gaming Reel gets a
+ // music bed; movie clips retain their own soundtracks, speech and subtitles.
+ const music=(()=>{
+  let ctx=null,bus=null,timer=0,nodes=new Set(),generation=0;
+  function arm(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;if(!ctx){ctx=new A();bus=ctx.createGain();bus.gain.value=.17;bus.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume().catch(()=>{});return true}catch{return false}}
+  function stop(){generation++;clearTimeout(timer);for(let n of nodes){try{n.stop()}catch{}}nodes.clear()}
+  function tone(at,seconds,midi,amp,shape='triangle',kick=false){
+   if(!ctx||ctx.state!=='running')return;let osc=ctx.createOscillator(),gain=ctx.createGain(),hz=440*2**((midi-69)/12);osc.type=shape;osc.frequency.setValueAtTime(hz,at);
+   if(kick)osc.frequency.exponentialRampToValueAtTime(44,at+seconds);
+   gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(amp,at+Math.min(.012,seconds/4));gain.gain.exponentialRampToValueAtTime(.0001,at+seconds);
+   osc.connect(gain);gain.connect(bus);nodes.add(osc);osc.onended=()=>{nodes.delete(osc);try{osc.disconnect();gain.disconnect()}catch{}};osc.start(at);osc.stop(at+seconds+.02);
+  }
+  function start(seed){
+   stop();if(muted||!arm())return;
+   const gen=generation,root=[45,48,50,43][Math.abs(seed)%4],bpm=[112,116,120,124][(Math.abs(seed)>>>3)%4],step=30/bpm,chords=[[0,3,7,10],[5,9,12,15],[8,12,15,19],[7,10,14,17]];
+   let cursor=0,at=ctx.currentTime+.045;
+   function schedule(){
+    if(gen!==generation||muted)return;if(ctx.state!=='running'){timer=setTimeout(schedule,180);return;}
+    if(at<ctx.currentTime)at=ctx.currentTime+.04;
+    while(at<ctx.currentTime+.16){
+     const bar=Math.floor(cursor/8),beat=cursor%8,c=chords[bar%4];
+     if(beat===0||beat===4)tone(at,.19,43,.52,'sine',true);
+     if(beat===2||beat===6){tone(at,.07,84,.12,'triangle');tone(at,.075,65,.08,'square')}
+     if(beat%2===1)tone(at,.025,95,.06,'triangle');
+     if(beat===0||beat===3||beat===4||beat===7)tone(at,.21,root+(beat===7?c[2]:c[0]),.32,'triangle');
+     if([1,5].includes(beat))for(let n of c.slice(0,3))tone(at,.3,root+24+n,.08,'sine');
+     if((beat+bar)%3===0)tone(at,.19,root+36+c[(beat+bar)%c.length],.11,'sine');
+     cursor++;at+=step;
+    }timer=setTimeout(schedule,60);
+   }schedule();
+  }
+  return {arm,start,stop};
+ })();
+ function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;}
+ const gameKey=v=>'game:'+v.video.game+':'+(v.video.gameMode||'');
+ function gameItem(vd){const v=vd.video,seed=Math.floor(Math.random()*0x7ffffffe)+1;return {id:gameKey(vd),title:v.gameName,kind:'Gaming',seed,vd,url:v.game+'.html?auto=1&theme='+encodeURIComponent(v.theme)+'&seed='+seed+(v.gameMode?'&mode='+encodeURIComponent(v.gameMode):'')}}
+ function mixCycle(){
+  const clips=shuffle(catalogue.filter(x=>x.kind==='Sitcom').slice()),dances=shuffle(catalogue.filter(x=>x.kind==='Dance').slice()),gamePool=shuffle(games.slice()).map(gameItem);
+  // Mix games between the animation categories, rather than exhausting all
+  // clips first. A finite catalogue repeats only after one shuffled cycle.
+  let shorts=shuffle(clips.concat(dances)),out=[];const gap=Math.max(1,Math.ceil(gamePool.length/Math.max(1,shorts.length+1)));while(gamePool.length||shorts.length){for(let k=0;k<gap&&gamePool.length;k++)out.push(gamePool.shift());if(shorts.length)out.push(shorts.shift())}if(out.length>1){const shift=Math.floor(Math.random()*out.length);out=out.slice(shift).concat(out.slice(0,shift));}
+  if(out.length>1&&out[0].id===lastId){const i=out.findIndex(x=>x.id!==lastId);if(i>0)[out[0],out[i]]=[out[i],out[0]]}
+  return out;
  }
- function shuffle(a){for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
- async function open(){
-  if(!panel.hidden)return;oldFocus=document.activeElement;panel.hidden=false;oldOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';document.getElementById('reelsClose').focus();stop();items=[];i=0;title.textContent='Loading Reels';status.textContent='Finding spoiler-free clips and dance shorts…';prev.disabled=next.disabled=replay.disabled=true;
-  let token=++request;controller=new AbortController();let signal=controller.signal;let discoveryTimeout=setTimeout(()=>controller?.abort(),25000);
+ function pick(){
+  if(!queue.length)queue=mixCycle();const item=queue.shift();if(item)lastId=item.id;return item;
+ }
+ function thumb(item){
+  if(item.entry)return catalogueThumbnail(item.entry);
+  if(item.vd)return videoThumbnail(item.vd,0);
+  const n=document.createElement('span');n.textContent=item.title;return n;
+ }
+ function updateControls(a,state){
+  if(!a)return;
+  const paused=state!=='playing';a.surface.dataset.paused=String(paused);a.surface.setAttribute('aria-label',paused?'Play Reel':'Pause Reel');a.icon.textContent=paused?'▶':'Ⅱ';a.button.textContent=paused?'▶':'Ⅱ';a.button.setAttribute('aria-label',paused?'Play Reel':'Pause Reel');
+ }
+ function clearTimer(a){if(!a)return;if(a.timer){clearTimeout(a.timer);a.timer=0;a.remaining=Math.max(0,a.remaining-(performance.now()-a.started))}}
+ function stop(){
+  clearTimeout(mountTimer);mountTimer=0;music.stop();
+  if(active){clearTimer(active);clearInterval(active.poll);active.iframe?.remove();updateControls(active,'paused');active=null}
+ }
+ function gameSignal(a,paused){try{a.iframe?.contentWindow?.postMessage({type:'chill-watch',paused},location.origin)}catch{}}
+ function gamePlay(a){
+  clearTimer(a);if(a!==active||a.paused||document.hidden)return;
+  gameSignal(a,false);if(!muted)music.start(a.item.seed);
+  a.started=performance.now();a.timer=setTimeout(()=>{if(active===a&&!a.paused){a.timer=0;mount(a.card)}},Math.max(50,a.remaining));
+ }
+ function child(a,method){try{return a.iframe?.contentWindow?.OpTubeUGCControl?.(window,method)||'loading'}catch{return 'loading'}}
+ function setPaused(a,paused){
+  if(a!==active)return;a.paused=paused;
+  if(a.item.kind==='Gaming'){if(paused){clearTimer(a);gameSignal(a,true);music.stop()}else gamePlay(a);updateControls(a,paused?'paused':'playing')}
+  else{updateControls(a,child(a,paused?'pause':'play'))}
+ }
+ function toggle(card){
+  if(active?.card!==card){card.scrollIntoView({block:'start',behavior:'instant'});mount(card);return}
+  const a=active;music.arm();visibilityPaused=false;
+  if(a.item.kind==='Gaming'){setPaused(a,!a.paused)}
+  else{let state=child(a,'toggle');a.paused=state!=='playing';updateControls(a,state)}
+ }
+ function mount(card){
+  if(panel.hidden||document.hidden||!card||!byCard.has(card))return;
+  stop();let model=byCard.get(card),a={...model,card,paused:false,timer:0,remaining:30000,started:0,poll:0,iframe:null};active=a;
+  let f=document.createElement('iframe');f.title=a.item.title;f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.setAttribute('sandbox','allow-scripts allow-same-origin allow-downloads');f.setAttribute('allow',"autoplay; fullscreen 'none'");a.iframe=f;
+  f.addEventListener('load',()=>{if(active!==a)return;if(a.item.kind==='Gaming')gameSignal(a,a.paused||document.hidden);else updateControls(a,child(a,'state'))});
+  f.src=a.item.url;a.player.append(f);
+  if(a.item.kind==='Gaming'){gamePlay(a);updateControls(a,'playing')}
+  else {
+   a.poll=setInterval(()=>{if(active!==a)return;let state=child(a,'state');if(state!=='loading'){a.paused=state!=='playing';updateControls(a,state)}},250);
+   updateControls(a,'loading');
+  }
+ }
+ function makeCard(item){
+  const card=document.createElement('article');card.className='reel-card';card.setAttribute('aria-label',item.title);
+  const frame=document.createElement('div');frame.className='reel-frame';
+  const player=document.createElement('div');player.className='reel-player';
+  const poster=document.createElement('div');poster.className='reel-poster';poster.append(thumb(item));player.append(poster);
+  const surface=document.createElement('button');surface.type='button';surface.className='reel-surface';surface.dataset.paused='true';surface.setAttribute('aria-label','Play Reel');const icon=document.createElement('span');icon.className='reel-icon';icon.textContent='▶';surface.append(icon);surface.onclick=()=>toggle(card);player.append(surface);
+  const caption=document.createElement('div');caption.className='reel-caption';const info=document.createElement('div'),title=document.createElement('h3'),sub=document.createElement('p');title.textContent=item.title;sub.textContent=item.kind==='Gaming'?'Gaming · Original music':item.kind;info.append(title,sub);const button=document.createElement('button');button.type='button';button.className='reel-toggle';button.textContent='▶';button.setAttribute('aria-label','Play Reel');button.onclick=()=>toggle(card);caption.append(info,button);frame.append(player,caption);card.append(frame);
+  byCard.set(card,{item,player,surface,icon,button});return card;
+ }
+ function append(n=6){let fragment=document.createDocumentFragment();for(let i=0;i<n;i++){let item=pick();if(!item)break;let c=makeCard(item);cards.push(c);fragment.append(c)}scroller.append(fragment)}
+ function currentIndex(){return Math.max(0,Math.min(cards.length-1,Math.round(scroller.scrollTop/Math.max(1,scroller.clientHeight))))}
+ function scrollCheck(){
+  scrollRAF=0;if(panel.hidden||!cards.length)return;let i=currentIndex();
+  if(i>=cards.length-4)append();
+  // Retain a generous backward history but cap the number of mounted cards.
+  // No iframes, timers or audio remain in the offscreen history.
+  if(i>44){const remove=i-24,h=scroller.clientHeight,pos=scroller.scrollTop;scroller.style.scrollSnapType='none';for(let card of cards.splice(0,remove))card.remove();scroller.scrollTop=pos-remove*h;scroller.style.scrollSnapType='';i-=remove}
+  let card=cards[i];if(active?.card===card)return;
+  stop();mountTimer=setTimeout(()=>{if(cards[currentIndex()]===card&&!panel.hidden)mount(card)},85);
+ }
+ scroller.addEventListener('scroll',()=>{if(!scrollRAF)scrollRAF=requestAnimationFrame(scrollCheck)},{passive:true});
+ function scrollStep(delta){let i=currentIndex()+delta;if(i>=cards.length)append();let card=cards[Math.max(0,Math.min(cards.length-1,i))];card?.scrollIntoView({block:'start',behavior:'smooth'})}
+ function setSound(){muted=!muted;sound.textContent=muted?'♫ Music off':'♫ Music on';sound.setAttribute('aria-pressed',String(!muted));if(muted)music.stop();else{music.arm();if(active?.item.kind==='Gaming'&&!active.paused)music.start(active.item.seed)}}
+ sound.onclick=setSound;
+ async function open(wanted){
+  if(!panel.hidden)return;preferred=typeof wanted==='string'?wanted:null;music.arm();
+  oldFocus=document.activeElement;panel.hidden=false;oldOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';loading.hidden=false;loading.textContent='Finding Reels…';scroller.replaceChildren();cards=[];queue=[];catalogue=[];games=[];lastId='';scroller.scrollTop=0;visibilityPaused=false;scroller.focus({preventScroll:true});stop();
+  let token=++request;controller=new AbortController();let discoveryController=controller,signal=controller.signal;let discoveryTimeout=setTimeout(()=>discoveryController.abort(),25000);
   try{
-   const entries=(await AnimationCatalogue.load()).filter(e=>e.clippable);
-   let clips=[],dances=[];
-   // Sequential discovery bounds peak memory and never fetches non-opted-in entries.
+   let entries=(await AnimationCatalogue.load()).filter(e=>e.clippable);
+   // Only opened Reels requests eligible movies. The home shelf uses just
+   // the short catalogue records, never the large movie URLs.
    for(let e of entries){
     if(signal.aborted||token!==request)break;
     try{
      const url=await AnimationCatalogue.resolve(e,signal);
-     if(e.reelKind==='dance'){dances.push({title:e.title,kind:'Dance',url:url.replace('#movie-','?autoplay=1#movie-')});continue;}
-     const xml=await decodeXML(url);if(/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml))continue;const doc=new DOMParser().parseFromString(xml,'application/xml');
-     if(doc.querySelector('parsererror')||doc.documentElement?.tagName!=='newbg')continue;
+     if(token!==request)return;
+     if(e.reelKind==='dance'){catalogue.push({id:e.id,title:e.title,kind:'Dance',entry:e,url:url.replace('#movie-','?autoplay=1&reel=1#movie-')});continue}
+     const xml=await decodeXML(url);if(token!==request)return;if(/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml))continue;
+     const doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror')||doc.documentElement?.tagName!=='newbg')continue;
      let n=0,ids=new Set();for(let c of doc.documentElement.children){if(c.tagName!=='clip')continue;
       const id=c.getAttribute('id')||'clip-'+(++n);if(!/^[A-Za-z_][\w.-]{0,99}$/.test(id)||ids.has(id)||!c.children.length)continue;ids.add(id);
-      clips.push({title:c.getAttribute('title')||e.title,kind:'Sitcom',url:url.replace('#movie-','?autoplay=1&clip='+encodeURIComponent(id)+'#movie-')});
+      catalogue.push({id:e.id,clipId:id,title:c.getAttribute('title')||e.title,kind:'Sitcom',entry:e,url:url.replace('#movie-','?autoplay=1&reel=1&clip='+encodeURIComponent(id)+'#movie-')});
      }
-    }catch(e){if(signal.aborted)break;}
+    }catch(e){if(signal.aborted)break}
    }
    await new Promise(resolve=>{XMLVideos.load(resolve);setTimeout(resolve,2500)});
-   if(token!==request)return;
-   const games=shuffle(XMLVideos.namedGames().slice()).slice(0,8).map(vd=>{let v=vd.video;return {title:v.gameName+' — 30-second preview',kind:'Gaming',url:v.game+'.html?auto=1&theme='+encodeURIComponent(v.theme)+'&seed='+encodeURIComponent(v.seed)+(v.gameMode?'&mode='+encodeURIComponent(v.gameMode):'')}});
-   // Interleave genre pools rather than listing all games first.
-   let pools=shuffle([shuffle(clips),shuffle(dances),games]);while(pools.some(p=>p.length))for(let p of pools)if(p.length)items.push(p.shift());
-   status.textContent=items.length?'':'No eligible Reels are available.';show();
+   if(token!==request)return;games=XMLVideos.namedGames().slice();
+   queue=mixCycle();if(preferred){const i=queue.findIndex(x=>x.id===preferred);if(i>=0)queue.unshift(queue.splice(i,1)[0])}
+   append(7);if(cards.length){loading.hidden=true;mount(cards[0])}else loading.textContent='No Reels are available right now.';
   }finally{clearTimeout(discoveryTimeout)}
  }
- function close(){++request;controller?.abort();controller=null;stop();panel.hidden=true;items=[];document.documentElement.style.overflow=oldOverflow;oldFocus?.focus?.();}
- document.getElementById('btnReels').onclick=open;document.getElementById('navReels').onclick=open;document.getElementById('reelsClose').onclick=close;
- prev.onclick=()=>{if(i>0){i--;show()}};next.onclick=()=>{if(i+1<items.length){i++;show()}};replay.onclick=show;
- window.addEventListener('keydown',e=>{if(!panel.hidden&&e.key==='Escape'){e.preventDefault();close()}});
+ function close(){
+  if(document.fullscreenElement===panel)document.exitFullscreen?.().catch?.(()=>{});
+  ++request;controller?.abort();controller=null;stop();if(scrollRAF)cancelAnimationFrame(scrollRAF);scrollRAF=0;panel.hidden=true;scroller.replaceChildren();cards=[];queue=[];catalogue=[];games=[];document.documentElement.style.overflow=oldOverflow;oldFocus?.focus?.({preventScroll:true});scheduleFeedCheck();
+ }
+ function fillShelf(section){
+  const row=section.querySelector('.reels-shelf-row');if(!row)return;row.replaceChildren();
+  const picks=shuffle(AnimationCatalogue.list().filter(e=>e.clippable).map(e=>({id:e.id,title:e.title,kind:e.reelKind==='dance'?'Dance':'Sitcom',entry:e})));
+  const gamePicks=shuffle(XMLVideos.namedGames().slice()).map(vd=>({id:gameKey(vd),title:vd.video.gameName,kind:'Gaming',vd}));
+  const pool=[];while(pool.length<5&&(picks.length||gamePicks.length)){if(picks.length)pool.push(picks.shift());if(pool.length<5&&gamePicks.length)pool.push(gamePicks.shift())}
+  for(const item of pool){let b=document.createElement('button');b.type='button';b.className='reels-shelf-card';let art=document.createElement('div');art.className='reels-shelf-thumb';art.append(thumb(item));let title=document.createElement('strong');title.textContent=item.title;let kind=document.createElement('small');kind.textContent=item.kind;b.append(art,title,kind);b.onclick=()=>open(item.id);row.append(b)}
+  section.hidden=pool.length===0;
+ }
+ function shelf(){let el=document.createElement('section');el.className='reels-shelf';el.setAttribute('aria-label','OpTube Reels');el.innerHTML='<div class="reels-shelf-head"><h2>Reels</h2><button type="button">See all</button></div><div class="reels-shelf-row"></div>';el.querySelector('button').onclick=()=>open();fillShelf(el);return el}
+ function refreshShelves(){document.querySelectorAll('.reels-shelf').forEach(fillShelf)}
+ document.getElementById('btnReels').onclick=()=>open();document.getElementById('navReels').onclick=()=>open();document.getElementById('reelsClose').onclick=close;
+ window.addEventListener('message',e=>{if(!panel.hidden&&active&&e.origin===location.origin&&e.source===active.iframe?.contentWindow&&e.data?.type==='optube-ended'&&!document.hidden){let state=child(active,'play');updateControls(active,state)}});
+ document.addEventListener('visibilitychange',()=>{if(panel.hidden||!active)return;if(document.hidden){visibilityPaused=!active.paused;if(visibilityPaused)setPaused(active,true)}else if(visibilityPaused){visibilityPaused=false;setPaused(active,false)}});
+ window.addEventListener('resize',()=>{if(!panel.hidden&&active){let i=cards.indexOf(active.card);if(i>=0)scroller.scrollTop=i*scroller.clientHeight}});
+ window.addEventListener('keydown',e=>{
+  if(panel.hidden||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))return;
+  const key=e.key.toLowerCase();if(key==='escape'){e.preventDefault();if(document.fullscreenElement===panel)document.exitFullscreen?.().catch?.(()=>{});else close()}else if(key==='f'&&!e.repeat){e.preventDefault();try{if(document.fullscreenElement===panel)document.exitFullscreen?.().catch?.(()=>{});else panel.requestFullscreen?.().catch?.(()=>{})}catch{}}else if(key==='arrowdown'||key==='pagedown'||key==='arrowup'||key==='pageup'){e.preventDefault();scrollStep(['arrowdown','pagedown'].includes(key)?1:-1)}else if(!e.repeat&&active&&(key==='k'||key===' '&&e.target?.tagName!=='BUTTON')){e.preventDefault();toggle(active.card)}
+ });
+ return {open,close,shelf,refreshShelves};
 })();
 
 window.addEventListener('storage',function(event){if(event.key===AnimationCatalogue.watchedKey||event.key===null){AnimationCatalogue.refreshWatched();updateAnimationFeed();renderSearch();Player.refreshSuggestions();}});
-AnimationCatalogue.load().then(()=>{updateAnimationFeed();renderSearch();Player.refreshSuggestions();scheduleFeedCheck();var id=new URLSearchParams(location.search).get('animation');if(id){var entry=AnimationCatalogue.list().find(e=>e.id===id);if(entry)Player.open(AnimationCatalogue.descriptor(entry));else toast('Animation not found in the catalogue.');}});
+AnimationCatalogue.load().then(()=>{updateAnimationFeed();Reels.refreshShelves();renderSearch();Player.refreshSuggestions();scheduleFeedCheck();var id=new URLSearchParams(location.search).get('animation');if(id){var entry=AnimationCatalogue.list().find(e=>e.id===id);if(entry)Player.open(AnimationCatalogue.descriptor(entry));else toast('Animation not found in the catalogue.');}});
 
 function addPosts(n){
    if(n<=0)return;
@@ -4418,6 +4565,7 @@ function addPosts(n){
      var card=vd.video.kind==='animation'?makeCatalogueCard(vd):makePost(made,vd);
      card.dataset.recommendationKey=recommendationKey(vd);
      feed.appendChild(card);rememberRecommendation(vd,feedRecommendations);made++;
+     if(made===3||made>3&&(made-3)%18===0)feed.appendChild(Reels.shelf());
    }
  }
  // The feed starts once the per-language video XML has loaded (or failed
@@ -4428,7 +4576,7 @@ function feedColumns(){return window.matchMedia('(min-width:768px)').matches?3:w
 var feedStarted=false,feedCheckPending=false;
 function initialFeedCount(){var columns=feedColumns();return columns===1?4:columns*3;}
 function feedAvailable(){
-  return feedStarted&&!searchOpen&&!feed.hidden&&!sentinel.hidden&&!document.hidden&&$('#player').hidden;
+  return feedStarted&&!searchOpen&&!feed.hidden&&!sentinel.hidden&&!document.hidden&&$('#player').hidden&&$('#reelsPanel').hidden;
 }
 function scheduleFeedCheck(){
   if(!feedAvailable()||feedCheckPending)return;
@@ -4478,7 +4626,7 @@ function startFeed(){
 }
 var hasSharedGenerated=!sharedVideoParams.has('animation')&&(sharedVideoParams.has('video')||sharedVideoParams.has('game'));
 XMLVideos.load(function(){
- gamesReady=true;
+ gamesReady=true;Reels.refreshShelves();
  if(hasSharedGenerated){
   var vd=resolveSharedGenerated(sharedVideoParams);
   if(vd)Player.open(vd);else toast('This shared video is no longer available.');
