@@ -604,6 +604,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .reel-frame{width:min(100%,520px);height:100%;min-height:0;position:relative;display:flex;flex-direction:column;background:linear-gradient(160deg,#151923,#0d0d12 65%);overflow:hidden}.reel-player{position:relative;width:100%;flex:1;min-height:0;display:grid;place-items:center;isolation:isolate}.reel-player iframe{width:100%;height:100%;border:0;pointer-events:none;background:#08090d;position:absolute;inset:0;z-index:1}.reel-player .reel-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:grid;place-items:center;color:#8b8e9c}.reel-poster svg,.reel-poster img{width:100%;height:100%;max-height:100%;object-fit:contain}.reel-caption{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:16px 18px max(20px,env(safe-area-inset-bottom));background:#171820;z-index:3;border-top:1px solid #ffffff12}.reel-caption h3{margin:0 0 5px;font:650 17px/1.3 system-ui}.reel-caption p{margin:0;font-size:13px;color:#a9a9b6}.reel-surface{position:absolute;inset:0;background:transparent;border:0;cursor:pointer;z-index:2;display:grid;place-items:center;touch-action:pan-y;color:white}.reel-surface .reel-icon{border-radius:50%;display:grid;place-items:center;width:64px;height:64px;background:#0009;font-size:25px;transition:opacity .18s;opacity:0;pointer-events:none}.reel-surface[data-paused="true"] .reel-icon,.reel-surface:hover .reel-icon,.reel-surface:focus-visible .reel-icon{opacity:1}.reel-caption .reel-toggle{width:42px;height:42px;flex:none;background:#fff;color:#14151b;border:0;border-radius:50%;font-size:18px;cursor:pointer}.reel-caption .reel-toggle:focus-visible,.reel-surface:focus-visible{outline:2px solid #9c8dff;outline-offset:-3px}
 .reels-shelf{grid-column:1/-1;min-width:0;width:100%;padding:12px 0 15px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-sizing:border-box}.reels-shelf-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;padding:0 4px}.reels-shelf-head h2{font-size:21px;margin:0}.reels-shelf-head button{background:transparent;color:var(--text,inherit);border:1px solid var(--line);border-radius:20px;padding:7px 14px;cursor:pointer;font-weight:600}.reels-shelf-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(144px,1fr);grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;overflow-x:auto;padding:0 4px 5px;scroll-snap-type:x mandatory;scrollbar-width:thin}.reels-shelf-card{background:transparent;color:inherit;padding:0;border:0;cursor:pointer;text-align:left;min-width:0;scroll-snap-align:start}.reels-shelf-thumb{aspect-ratio:9/14;background:#24252f;border-radius:12px;overflow:hidden;position:relative;display:grid;place-items:center}.reels-shelf-thumb svg,.reels-shelf-thumb img{width:100%;height:100%;object-fit:cover;object-position:center}.reels-shelf-thumb svg{min-width:175%}.reels-shelf-card strong{font-size:14px;font-weight:650;display:block;line-height:1.35;margin-top:8px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.reels-shelf-card small{color:var(--muted,#a0a1a9);display:block;margin-top:3px}.reels-shelf-card:hover .reels-shelf-thumb{filter:brightness(1.1)}#autoplaySetting[hidden]{display:none!important}
 .reel-actions{display:flex;align-items:center;gap:7px;flex:none}.reel-caption>div:first-child{min-width:0}.reel-download{font-size:22px!important}.reel-download-status:not(:empty){margin-top:6px;color:#b9d9ff;font:12px/1.35 system-ui;overflow-wrap:anywhere}.reel-download-status:empty{display:none}
+@media(max-width:380px){.tools .vr-library-link{display:none}}.optube-settings{width:min(490px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;margin:auto;border:1px solid var(--line);border-radius:16px;background:var(--bg,#171820);color:var(--text,#fff);padding:0;box-shadow:0 15px 70px #0008}.optube-settings::backdrop{background:#0009}.optube-settings form{display:flex;flex-direction:column}.optube-settings header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}.optube-settings h2{margin:0;font-size:22px}.optube-settings section{display:grid;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line)}.optube-settings h3{font-size:14px;margin:0;font-weight:700;color:var(--muted,#aaa)}.optube-settings label{display:flex;align-items:center;justify-content:space-between;gap:15px;font-size:14px}.optube-settings label select{min-width:0;max-width:57%;padding:8px;border:1px solid var(--line);border-radius:7px;color:inherit;background:var(--bg,#14141c);font:inherit}.optube-settings .setting-check{justify-content:flex-start;gap:10px}.optube-settings input[type=checkbox]{width:17px;height:17px;accent-color:#ea3657}.optube-settings footer{padding:16px 22px;display:flex;align-items:center;gap:8px;justify-content:space-between}.optube-settings button{border:0;border-radius:9px;background:#e92850;color:#fff;padding:10px 16px;font:650 14px system-ui;cursor:pointer}.optube-settings #settingsClose{background:transparent;color:inherit;font-size:25px;padding:0 8px}.settings-vr-link{color:inherit;font-size:14px;text-decoration:underline}#settingsStatus{font-size:12px;color:var(--muted,#9b9b9b)}
 @media(max-width:767px){.reels-top{height:54px;padding:7px 12px}.reels-loading{inset:54px 0 0}.reel-frame{width:100%}.reel-caption{padding:15px 16px max(16px,env(safe-area-inset-bottom))}.reels-shelf{padding:10px 10px 12px}.reels-shelf-row{grid-template-columns:none;grid-auto-columns:42%;gap:9px}.reels-shelf-head h2{font-size:19px}}
 @media(min-width:768px){.reel-frame{border-inline:1px solid #ffffff10}.reel-player iframe{max-width:100%}}
 </style><style>
@@ -631,12 +632,12 @@ html,body{max-width:100%;overflow-x:hidden}
     <span class="wordmark">OpTube</span>
   </div>
   <div class="tools"><a class="studio-link" href="https://optu.be/studio" title="OpTube Animation Studio" aria-label="Open OpTube Animation Studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M8 4.5v15m8-15v15M3.5 9h4.5m8 0h4.5M3.5 15h4.5m8 0h4.5"/></svg><span>Studio</span></a>
-    <a class="icon-btn" id="btnSettings" href="settings.html" aria-label="Settings" title="Settings">
+    <a class="studio-link vr-library-link" href="/vr.html" title="OpTube VR" aria-label="Open OpTube VR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18l1 10h-7l-3-4-3 4H2z"/><circle cx="7.5" cy="11.5" r="1.6"/><circle cx="16.5" cy="11.5" r="1.6"/></svg><span>VR</span></a><button type="button" class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="3.2"/>
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
       </svg>
-    </a>
+    </button>
     <button class="icon-btn" id="btnTheme" aria-label="Switch theme">
       <svg class="icoSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
         <circle cx="12" cy="12" r="4.3"/>
@@ -674,7 +675,19 @@ html,body{max-width:100%;overflow-x:hidden}
  <div id="reelsLoading" role="status" class="reels-loading">Finding Reels…</div>
  <div id="reelsScroll" class="reels-scroll" tabindex="0" aria-label="Scroll up or down to watch Reels"></div>
 </section>
-<main id="feed" class="feed"></main>
+<dialog id="optubeSettings" class="optube-settings" aria-labelledby="settingsHeading"><form method="dialog" id="optubeSettingsForm">
+ <header><h2 id="settingsHeading">Settings</h2><button type="button" id="settingsClose" aria-label="Close settings">×</button></header>
+ <section><h3>Appearance</h3><label>Theme<select id="optSettingTheme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+ <label>Interface language<select id="optSettingLanguage"><option value="auto">Device language</option><option value="en">English</option><option value="ko">한국어</option><option value="es">Español</option><option value="pt">Português</option><option value="ja">日本語</option><option value="ru">Русский</option></select></label></section>
+ <section><h3>Playback</h3><label>Video shape<select id="optSettingShape"><option value="16:9">16:9 – widescreen</option><option value="1:1">1:1 – square</option><option value="9:16">9:16 – portrait</option></select></label>
+ <label>When opening a video<select id="optSettingAction"><option value="video">Watch page</option><option value="fullscreen">Fullscreen</option><option value="reelspace">OpTube Reels</option></select></label>
+ <label class="setting-check"><input type="checkbox" id="optSettingAutoplay"> Autoplay next episode</label>
+ <label class="setting-check"><input type="checkbox" id="optSettingSubtitles"> Show subtitles by default</label>
+ <label class="setting-check"><input type="checkbox" id="optSettingLocalVoices"> Prefer local speech voices</label>
+ <label>Movie dialogue language<select id="optSettingAudio"><option value="auto">Device language</option><option value="en">English</option><option value="ko">한국어</option><option value="es">Español</option><option value="pt">Português</option><option value="ja">日本語</option><option value="ru">Русский</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh">中文</option></select></label></section>
+ <section><h3>Reels and VR</h3><label class="setting-check"><input type="checkbox" id="optSettingMusic"> Play Reel background music</label><a class="settings-vr-link" href="/vr.html">Open the 180° VR catalogue</a></section>
+ <footer><span id="settingsStatus" role="status"></span><button type="submit" value="save">Save settings</button></footer>
+ </form></dialog><main id="feed" class="feed"></main>
 <div id="sentinel" aria-hidden="true"></div>
 
 <nav class="bottombar" aria-label="Main">
@@ -4034,6 +4047,10 @@ var Player = (function(){
   comMore.addEventListener('click',function(){ addComments(4); });
   // Called synchronously by the same-origin animation iframe. Verify the
   // precise source so no unrelated embed can control this watch page.
+  window.OpTubeWatchVR=function(source){
+    if(cur?.v.kind!=='animation'||root.hidden||source!==animationFrame?.contentWindow)return false;
+    try{const target=new URL(animationFrame.src,location.href);if(target.origin!==location.origin||!target.hash.startsWith('#movie-'))return false;target.searchParams.delete('autoplay');target.searchParams.set('vr','1');location.href=target.href;return true}catch{return false}
+  };
   window.OpTubeWatchControl=function(source,action){
     if(cur?.v.kind!=='animation'||root.hidden||source!==animationFrame?.contentWindow||action!=='fullscreen')return false;
     toggleFull();return true;
@@ -4101,7 +4118,7 @@ function onTap(st){
   var action = cvClickAction();
   if(action==='video'){ Player.open(st); }
   else if(action==='fullscreen'){ Player.open(st); Player.requestFullscreen(); }
-  else if(action==='reelspace'){ go(st); }
+  else if(action==='reelspace'){ Reels.open(); }
   /* 'nothing' -> taps do nothing */
 }
 function attachCarousel(thumb, st){
@@ -4380,7 +4397,7 @@ async function decodeXML(input){
 }
 
  const panel=document.getElementById('reelsPanel'),scroller=document.getElementById('reelsScroll'),loading=document.getElementById('reelsLoading'),sound=document.getElementById('reelsAudio');
- let catalogue=[],games=[],queue=[],cards=[],active=null,request=0,controller=null,scrollRAF=0,mountTimer=0,oldOverflow='',oldFocus=null,preferred=null,lastId='',muted=false,visibilityPaused=false;
+ let catalogue=[],games=[],queue=[],cards=[],active=null,request=0,controller=null,scrollRAF=0,mountTimer=0,oldOverflow='',oldFocus=null,preferred=null,lastId='',muted=!(typeof CS==='undefined'||CS.reels.music!==false),visibilityPaused=false;
  const byCard=new WeakMap();
  let exportJob=null,downloadModule=null;
  // Original lightweight Web Audio score. Only the visible gaming Reel gets a
@@ -4449,35 +4466,52 @@ async function decodeXML(input){
   }
  }
  function downloadTools(){
-  if(window.OpTubeReelFiles)return Promise.resolve(window.OpTubeReelFiles);
-  if(!downloadModule)downloadModule=new Promise((resolve,reject)=>{let tag=document.createElement('script');tag.src='/reel-files.js';tag.onload=()=>window.OpTubeReelFiles?resolve(window.OpTubeReelFiles):reject(Error('Download tools unavailable.'));tag.onerror=()=>reject(Error('Could not load download tools.'));document.head.append(tag)}).catch(e=>{downloadModule=null;throw e});
+  if(window.OpTubeReelVideo)return Promise.resolve(window.OpTubeReelVideo);
+  if(!downloadModule)downloadModule=new Promise((resolve,reject)=>{let tag=document.createElement('script');tag.src='/reel-video.js';tag.onload=()=>window.OpTubeReelVideo?resolve(window.OpTubeReelVideo):reject(Error('Video export tools unavailable.'));tag.onerror=()=>reject(Error('Could not load video export tools.'));document.head.append(tag)}).catch(e=>{downloadModule=null;throw e});
   return downloadModule;
+ }
+ function gameCaptureCanvas(a,signal){
+  return new Promise((resolve,reject)=>{
+   const frame=a.iframe;if(!frame){reject(Error('Game is not mounted.'));return}
+   let timer=0,poll=0,done=false;
+   const cleanup=()=>{clearTimeout(timer);clearInterval(poll);frame.removeEventListener('load',loaded);signal.removeEventListener('abort',cancel)};
+   const finish=(err,value)=>{if(done)return;done=true;cleanup();err?reject(err):resolve(value)};
+   const cancel=()=>finish(new DOMException('Download cancelled.','AbortError'));
+   const find=()=>{if(signal.aborted)return cancel();try{let doc=frame.contentDocument,all=Array.from(doc.querySelectorAll('canvas')).filter(c=>c.width>1&&c.height>1&&c.getBoundingClientRect().width>0),c=doc.getElementById('watchCanvas')||all.sort((a,b)=>b.width*b.height-a.width*a.height)[0];if(c&&c.width>1&&c.height>1){gameSignal(a,true);finish(null,c)}}catch(e){finish(Error('Game canvas cannot be captured.'))}};
+   function loaded(){gameSignal(a,false);poll=setInterval(find,60);find()}
+   signal.addEventListener('abort',cancel,{once:true});timer=setTimeout(()=>finish(Error('Game did not expose a capture canvas.')),12000);frame.addEventListener('load',loaded,{once:true});frame.src=a.item.url;
+  });
  }
  async function downloadReel(card,button,status){
   const model=byCard.get(card);if(!model||!['Gaming','Dance','Sitcom'].includes(model.item.kind))return;
   if(exportJob){if(exportJob.card===card)exportJob.controller.abort();return}
   if(active?.card!==card){mount(card);status.textContent='Reel loading. Press Download once it is ready.';return}
-  const a=active,item=a.item,controller=new AbortController(),signal=controller.signal,job={card,controller};
-  exportJob=job;button.textContent='Cancel';button.setAttribute('aria-label','Cancel download');status.textContent='Preparing download…';
-  // Keep the mounted frame and current seed stable; no competing TTS/audio while exporting.
+  const a=active,item=a.item,controller=new AbortController(),signal=controller.signal,job={card,controller};let audioContext;
+  exportJob=job;button.textContent='Cancel';button.setAttribute('aria-label','Cancel download');status.textContent='Preparing video…';
   setPaused(a,true);
   try{
    let result;
    if(item.kind==='Gaming'||item.generated&&item.kind==='Dance'){
-    const tools=await downloadTools(),{buffer,name}=await window.ReelExtras.renderScore(item.seed,item.kind==='Gaming'?30:undefined,signal);
-    result={blob:tools.wav(buffer),filename:(item.title+'-'+name).replace(/[^a-z0-9_-]+/gi,'-')+'.wav'};
+    // Unlock real-time compatibility audio in the click gesture; native fast
+    // encoders use PCM directly and do not need to play the soundtrack.
+    const A=window.AudioContext||window.webkitAudioContext;if(A){audioContext=new A();audioContext.resume()?.catch?.(()=>{})}
+    const tools=await downloadTools(),score=window.ReelExtras.score(item.seed),seconds=item.kind==='Gaming'?30:64*60/score.bpm;
+    const {buffer}=await window.ReelExtras.renderScore(item.seed,seconds,signal);
+    let draw,onStart,onStop,live=item.kind==='Gaming';
+    if(live){status.textContent='Restarting game for a 30-second recording…';let source=await gameCaptureCanvas(a,signal);draw=ctx=>tools.fit(ctx,source);onStart=()=>gameSignal(a,false);onStop=()=>gameSignal(a,true)}
+    else draw=async(ctx,t)=>{const svg=window.ReelExtras.danceArt(item,t*score.bpm/60).replace('<svg ','<svg width="420" height="720" '),img=await tools.svgImage(svg,signal);tools.fit(ctx,img)};
+    const r=await tools.exportVideo({draw,seconds,buffer,signal,audioContext,live,onStart,onStop,onProgress:p=>{if(!signal.aborted)status.textContent=(p.fast?'Fast '+p.format.toUpperCase()+' · '+p.rate.toFixed(1)+'×':'Recording '+p.format.toUpperCase()+' · real time')+' · '+Math.round(p.progress*100)+'%'}});
+    result={blob:r.blob,filename:item.title.replace(/[^\p{L}\p{N} _.-]/gu,'').replace(/\s+/g,'-')+'-OpTube-Reel.'+r.ext};
    }else{
     const bridge=a.iframe?.contentWindow?.OpTubeReelDownload;
     if(typeof bridge!=='function')throw Error('The Reel is still loading. Try again in a moment.');
-    // Invoke in the click gesture before any await so the iframe can arm audio.
-    result=await bridge(window,item.kind==='Sitcom'?'sitcom':'music',{signal,onProgress:p=>{if(!signal.aborted)status.textContent=p}});
+    result=await bridge(window,item.kind==='Sitcom'?'sitcom':'video',{signal,onProgress:p=>{if(!signal.aborted)status.textContent=p}});
    }
-   if(signal.aborted)return;
-   if(!result?.blob?.size)throw Error('No download data was produced.');
+   if(signal.aborted)return;if(!result?.blob?.size)throw Error('No download data was produced.');
    const href=URL.createObjectURL(result.blob),link=document.createElement('a');link.href=href;link.download=result.filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);
-   status.textContent='Downloaded. Press Play to resume.';
+   status.textContent='Video downloaded. Press Play to resume.';
   }catch(e){if(!signal.aborted)status.textContent='Download unavailable: '+String(e?.message||e);else status.textContent='Download cancelled.'}
-  finally{if(exportJob===job)exportJob=null;button.textContent='↓';button.setAttribute('aria-label',item.kind==='Sitcom'?'Download subtitled clip':'Download music')}
+  finally{if(item.kind==='Gaming')gameSignal(a,true);if(audioContext)try{audioContext.close()?.catch?.(()=>{})}catch{}if(exportJob===job)exportJob=null;button.textContent='↓';button.setAttribute('aria-label',item.kind==='Sitcom'?'Download subtitled clip':'Download Reel video')}
  }
  function makeCard(item){
   const card=document.createElement('article');card.className='reel-card';card.setAttribute('aria-label',item.title);
@@ -4485,7 +4519,7 @@ async function decodeXML(input){
   const player=document.createElement('div');player.className='reel-player';
   const poster=document.createElement('div');poster.className='reel-poster';poster.append(thumb(item));player.append(poster);
   const surface=document.createElement('button');surface.type='button';surface.className='reel-surface';surface.dataset.paused='true';surface.setAttribute('aria-label','Play Reel');const icon=document.createElement('span');icon.className='reel-icon';icon.textContent='▶';surface.append(icon);surface.onclick=()=>toggle(card);player.append(surface);
-  const caption=document.createElement('div');caption.className='reel-caption';const info=document.createElement('div'),title=document.createElement('h3'),sub=document.createElement('p');title.textContent=item.title;sub.textContent=item.kind==='Gaming'?'Gaming · Procedural soundtrack':item.kind==='Text story'?(item.story?.category||'Text story')+' · Fiction':item.generated&&item.kind==='Dance'?'Procedural dance · Original music':item.kind;info.append(title,sub);const button=document.createElement('button');button.type='button';button.className='reel-toggle';button.textContent='▶';button.setAttribute('aria-label','Play Reel');button.onclick=()=>toggle(card);const actions=document.createElement('div');actions.className='reel-actions';actions.append(button);if(['Gaming','Dance','Sitcom'].includes(item.kind)){const dl=document.createElement('button');dl.type='button';dl.className='reel-toggle reel-download';dl.textContent='↓';dl.title=item.kind==='Sitcom'?'Download subtitled clip with music':'Download music (WAV)';dl.setAttribute('aria-label',dl.title);const status=document.createElement('p');status.className='reel-download-status';status.setAttribute('role','status');info.append(status);dl.onclick=()=>downloadReel(card,dl,status);actions.append(dl)}caption.append(info,actions);frame.append(player,caption);card.append(frame);
+  const caption=document.createElement('div');caption.className='reel-caption';const info=document.createElement('div'),title=document.createElement('h3'),sub=document.createElement('p');title.textContent=item.title;sub.textContent=item.kind==='Gaming'?'Gaming · Procedural soundtrack':item.kind==='Text story'?(item.story?.category||'Text story')+' · Fiction':item.generated&&item.kind==='Dance'?'Procedural dance · Original music':item.kind;info.append(title,sub);const button=document.createElement('button');button.type='button';button.className='reel-toggle';button.textContent='▶';button.setAttribute('aria-label','Play Reel');button.onclick=()=>toggle(card);const actions=document.createElement('div');actions.className='reel-actions';actions.append(button);if(['Gaming','Dance','Sitcom'].includes(item.kind)){const dl=document.createElement('button');dl.type='button';dl.className='reel-toggle reel-download';dl.textContent='↓';dl.title=item.kind==='Sitcom'?'Download subtitled clip with music':'Download Reel video with music';dl.setAttribute('aria-label',dl.title);const status=document.createElement('p');status.className='reel-download-status';status.setAttribute('role','status');info.append(status);dl.onclick=()=>downloadReel(card,dl,status);actions.append(dl)}caption.append(info,actions);frame.append(player,caption);card.append(frame);
   byCard.set(card,{item,player,surface,icon,button});return card;
  }
  function append(n=6){let fragment=document.createDocumentFragment();for(let i=0;i<n;i++){let item=pick();if(!item)break;let c=makeCard(item);cards.push(c);fragment.append(c)}scroller.append(fragment)}
@@ -4501,8 +4535,9 @@ async function decodeXML(input){
  }
  scroller.addEventListener('scroll',()=>{if(!scrollRAF)scrollRAF=requestAnimationFrame(scrollCheck)},{passive:true});
  function scrollStep(delta){let i=currentIndex()+delta;if(i>=cards.length)append();let card=cards[Math.max(0,Math.min(cards.length-1,i))];card?.scrollIntoView({block:'start',behavior:'smooth'})}
- function setSound(){muted=!muted;sound.textContent=muted?'♫ Music off':'♫ Music on';sound.setAttribute('aria-pressed',String(!muted));music.setMuted(muted);if(active?.runtime)active.runtime.muted(muted);else if(muted)music.stop();else{music.arm();if(active?.item.kind==='Gaming'&&!active.paused)music.start(active.item.seed)}}
- sound.onclick=setSound;
+ function setSound(desired){muted=typeof desired==='boolean'?!desired:!muted;sound.textContent=muted?'♫ Music off':'♫ Music on';sound.setAttribute('aria-pressed',String(!muted));music.setMuted(muted);if(active?.runtime)active.runtime.muted(muted);else if(muted)music.stop();else if(active?.item.kind==='Gaming'&&!active.paused){music.arm();music.start(active.item.seed)}}
+ sound.onclick=()=>{setSound();try{let raw=JSON.parse(localStorage.getItem('chillspaceSettings')||'{}');raw.reels={...(raw.reels||{}),music:!muted};localStorage.setItem('chillspaceSettings',JSON.stringify(raw));if(typeof CS!=='undefined')CS.reels.music=!muted}catch{}};
+ sound.textContent=muted?'♫ Music off':'♫ Music on';sound.setAttribute('aria-pressed',String(!muted));
  async function open(wanted){
   if(!panel.hidden)return;preferred=typeof wanted==='string'?wanted:null;music.arm();
   oldFocus=document.activeElement;panel.hidden=false;oldOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';loading.hidden=false;loading.textContent='Finding Reels…';scroller.replaceChildren();cards=[];queue=[];catalogue=[];games=[];lastId='';scroller.scrollTop=0;visibilityPaused=false;scroller.focus({preventScroll:true});stop();
@@ -4546,14 +4581,14 @@ async function decodeXML(input){
  function shelf(){let el=document.createElement('section');el.className='reels-shelf';el.setAttribute('aria-label','OpTube Reels');el.innerHTML='<div class="reels-shelf-head"><h2>Reels</h2><button type="button">See all</button></div><div class="reels-shelf-row"></div>';el.querySelector('button').onclick=()=>open();fillShelf(el);return el}
  function refreshShelves(){document.querySelectorAll('.reels-shelf').forEach(fillShelf)}
  document.getElementById('btnReels').onclick=()=>open();document.getElementById('navReels').onclick=()=>open();document.getElementById('reelsClose').onclick=close;
- window.addEventListener('message',e=>{if(!panel.hidden&&active&&e.origin===location.origin&&e.source===active.iframe?.contentWindow&&e.data?.type==='optube-ended'&&!document.hidden){let state=child(active,'play');updateControls(active,state)}});
+ window.addEventListener('message',e=>{if(!panel.hidden&&active&&!exportJob&&e.origin===location.origin&&e.source===active.iframe?.contentWindow&&e.data?.type==='optube-ended'&&!document.hidden){let state=child(active,'play');updateControls(active,state)}});
  document.addEventListener('visibilitychange',()=>{if(panel.hidden||!active)return;if(document.hidden){if(exportJob?.card===active.card)exportJob.controller.abort();visibilityPaused=!active.paused;if(visibilityPaused)setPaused(active,true)}else if(visibilityPaused){visibilityPaused=false;setPaused(active,false)}});
  window.addEventListener('resize',()=>{if(!panel.hidden&&active){let i=cards.indexOf(active.card);if(i>=0)scroller.scrollTop=i*scroller.clientHeight}});
  window.addEventListener('keydown',e=>{
   if(panel.hidden||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))return;
   const key=e.key.toLowerCase();if(key==='escape'){e.preventDefault();if(document.fullscreenElement===panel)document.exitFullscreen?.().catch?.(()=>{});else close()}else if(key==='f'&&!e.repeat){e.preventDefault();try{if(document.fullscreenElement===panel)document.exitFullscreen?.().catch?.(()=>{});else panel.requestFullscreen?.().catch?.(()=>{})}catch{}}else if(key==='arrowdown'||key==='pagedown'||key==='arrowup'||key==='pageup'){e.preventDefault();scrollStep(['arrowdown','pagedown'].includes(key)?1:-1)}else if(!e.repeat&&active&&(key==='k'||key===' '&&e.target?.tagName!=='BUTTON')){e.preventDefault();toggle(active.card)}
  });
- return {open,close,shelf,refreshShelves};
+ return {open,close,shelf,refreshShelves,setMusic:setSound};
 })();
 
 window.addEventListener('storage',function(event){if(event.key===AnimationCatalogue.watchedKey||event.key===null){AnimationCatalogue.refreshWatched();updateAnimationFeed();renderSearch();Player.refreshSuggestions();}});
@@ -4667,6 +4702,27 @@ $('#btnTheme').addEventListener('click', function(){
   applyTheme(t);
 });
 
+/* In-page OpTube Settings — preserves legacy stored preferences. */
+(function(){
+ const d=document.getElementById('optubeSettings'),el=id=>document.getElementById(id);
+ const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback}catch{return fallback}};
+ const readRaw=()=>{try{let v=JSON.parse(read('chillspaceSettings','{}'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}};
+ const put=(key,value)=>{try{localStorage.setItem(key,String(value))}catch{}};
+ const set=(id,value)=>{const q=el(id);if(q.type==='checkbox')q.checked=!!value;else if([...q.options].some(o=>o.value===value))q.value=value;else if(q.tagName==='SELECT')q.value=q.options[0].value};
+ function open(){
+  const raw=readRaw();set('optSettingTheme',document.documentElement.dataset.theme||'dark');set('optSettingLanguage',raw.language||'auto');set('optSettingShape',CS.video.size);set('optSettingAction',['video','fullscreen','reelspace'].includes(CS.video.clickAction)?CS.video.clickAction:'video');set('optSettingAutoplay',read('optube-autoplay','on')!=='off');set('optSettingSubtitles',read('optube-ugc-subtitles','false')==='true');set('optSettingLocalVoices',read('optube-ugc-local-voices','false')==='true');set('optSettingAudio',read('optube-ugc-language','auto'));set('optSettingMusic',CS.reels.music!==false);el('settingsStatus').textContent='';d.showModal();
+ }
+ el('btnSettings').addEventListener('click',open);el('settingsClose').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d&&e.clientX<d.getBoundingClientRect().left||e.target===d&&e.clientX>d.getBoundingClientRect().right)d.close()});
+ el('optubeSettingsForm').addEventListener('submit',e=>{
+  e.preventDefault();const raw=readRaw(),lang=el('optSettingLanguage').value,old=raw.language||'auto',theme=el('optSettingTheme').value;
+  raw.language=lang;raw.video={...(raw.video||{}),size:el('optSettingShape').value,clickAction:el('optSettingAction').value};raw.reels={...(raw.reels||{}),music:el('optSettingMusic').checked};
+  put('chillspaceSettings',JSON.stringify(raw));CS.video.size=raw.video.size;CS.video.clickAction=raw.video.clickAction;CS.reels.music=raw.reels.music;Reels.setMusic(raw.reels.music);
+  document.documentElement.style.setProperty('--cv-ratio',raw.video.size.replace(':','/'));el('player').dataset.size=raw.video.size;
+  put('cvTheme',theme);applyTheme(theme);put('optube-autoplay',el('optSettingAutoplay').checked?'on':'off');el('animationAutoplay').checked=el('optSettingAutoplay').checked;
+  put('optube-ugc-subtitles',el('optSettingSubtitles').checked);put('optube-ugc-local-voices',el('optSettingLocalVoices').checked);put('optube-ugc-language',el('optSettingAudio').value);
+  d.close();toast('Settings saved.');if(old!==lang)location.reload();
+ });
+})();
 /* =============== splash: the logo square being drawn =============== */
 (function(){
   var sp = $('#splash');
