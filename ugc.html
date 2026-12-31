@@ -1120,23 +1120,79 @@ function render(frame,next,t=null,opt={}){if(!frame)return '';
 }
 function length(movie){return movie.frames.reduce((s,f)=>s+Math.max(.05,num(f.duration,3)),0)}
 function atTime(movie,t){let start=0;for(let i=0;i<movie.frames.length;i++){let f=movie.frames[i],d=Math.max(.05,num(f.duration,3));if(t<start+d||i===movie.frames.length-1)return {frame:f,next:movie.frames[i+1],index:i,t:clamp(t-start,0,d),start};start+=d;}return null}
-function parseMusic(xml,name='Music track'){let doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw Error('This is not valid XML.');let root=doc.documentElement;
-if(root.tagName==='chillspace-music'){
- const layers=Object.fromEntries([...root.querySelectorAll('layers > layer')].map(l=>[l.getAttribute('id'),{instrument:l.getAttribute('instrument')||'piano',wave:l.getAttribute('wave')||'triangle',octave:num(l.getAttribute('octaveShift'),0),volume:clamp(num(l.getAttribute('volume'),1)),drum:l.getAttribute('type')==='drum',name:l.getAttribute('name')||l.getAttribute('id')}]));
- let events=root.querySelector('events'),patterns=new Map(),notes=[],known=new Set();
- function readEvent(el,offset=0){let layer=el.getAttribute('l')||el.getAttribute('layerId'),l=layers[layer];if(!l)return;let start=offset+num(el.getAttribute('t')??el.getAttribute('time'),0),duration=num(el.getAttribute('d')??el.getAttribute('duration'),.25),pitch=el.getAttribute('n')??el.getAttribute('notes');if(pitch==null||start<0||duration<=0)return;for(let p of pitch.trim().split(/\s+/)){let n=num(p,-1);if(n<0||n>127)continue;let k=[layer,start,duration,n].join('|');if(known.has(k))continue;known.add(k);notes.push({pitch:n+(l.drum?0:l.octave*12),start,duration,instrument:l.instrument,wave:l.wave,volume:l.volume,drum:l.drum,layer});}}
- for(let e of events?.children||[]){if(e.tagName==='c')patterns.set(e.getAttribute('id'),e);}
- for(let e of events?.children||[]){if(e.tagName==='e'||e.tagName==='event')readEvent(e);else if(e.tagName==='c'){for(let child of e.children)if(child.tagName==='e'||child.tagName==='event')readEvent(child,num(e.getAttribute('t'),0));}else if(e.tagName==='p'){let pat=patterns.get(e.getAttribute('id'));if(pat)for(let child of pat.children)if(child.tagName==='e'||child.tagName==='event')readEvent(child,num(e.getAttribute('t'),0));}}
- if(!notes.length)throw Error('No playable ChillSpace Music events were found.');
- notes.sort((a,b)=>a.start-b.start||a.pitch-b.pitch);
- return {id:uid('track'),name:root.querySelector('metadata > title')?.textContent||name,tempo:clamp(num(root.querySelector('metadata > tempo')?.getAttribute('bpm'),120),20,440),beats:4,mode:'tempo',volume:.45,notes,xml};
+// CSMF v1.1: preserve layer instruments, lyric-to-note mapping, phonemes,
+// patterns, timing, waveform and the source XML. Only new/opt-in tracks
+// request the separate full playback core.
+function parseFullCSMF(root,xml,name='Music track'){
+ const decimal=(el,long,short,fallback)=>{let raw=el?.getAttribute(long)??(short?el?.getAttribute(short):null);if(raw===null||raw===undefined)return fallback;if(String(raw).trim()===''||!Number.isFinite(Number(raw)))throw Error('Invalid '+long+' in ChillSpace Music XML.');return Number(raw)};
+ if(xml.length>8*1024*1024||/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml.replace(/<!--[\s\S]*?-->/g,'')))throw Error('Unsupported or oversized ChillSpace Music XML.');
+ const events=root.querySelector('events');if(!events)throw Error('CSMF needs an events element.');
+ const explicit=[...root.querySelectorAll('layers > layer')];if(explicit.length>128)throw Error('CSMF supports up to 128 layers.');
+ const layers=new Map(),waves=['sine','triangle','square','sawtooth'];
+ for(let [i,l] of explicit.entries()){
+  const id=l.getAttribute('id')||'layer-'+(i+1);if(layers.has(id))throw Error('Duplicate CSMF layer ID: '+id);
+  const instrument=l.getAttribute('instrument')||'piano',wave=l.getAttribute('wave')||'triangle',octave=decimal(l,'octaveShift',null,0),volume=decimal(l,'volume',null,1);
+  if(!waves.includes(wave)||!Number.isInteger(octave)||Math.abs(octave)>12)throw Error('Invalid CSMF layer settings.');
+  layers.set(id,{id,instrument,wave,octave,volume:clamp(volume),drum:l.getAttribute('type')==='drum'||['drumKit','voiceConsonants'].includes(instrument),lyrics:(l.getAttribute('lyrics')||'').split(';').map(x=>x.trim()).filter(Boolean),notes:[]})
+ }
+ const patterns=new Map(),expanded=[],legacyDrums={kick:36,snare:38,hat:42,crash:49};
+ for(let n of events.children){if(n.tagName==='c'){let id=n.getAttribute('id');if(!id||patterns.has(id))throw Error('Duplicate or missing CSMF pattern ID.');if([...n.children].some(x=>!['event','e'].includes(x.tagName)))throw Error('Patterns may contain only notes.');patterns.set(id,n)}else if(!['event','e','p'].includes(n.tagName))throw Error('Unexpected CSMF event: '+n.tagName)}
+ let expandedCount=0;
+ function append(el,offset,pattern){let t=decimal(el,'time','t',0)+offset,d=decimal(el,'duration','d',.5),kind=el.getAttribute('kind')||el.getAttribute('k')||'',raw=(el.getAttribute('notes')??el.getAttribute('n')??'').trim(),pitches=raw?raw.split(/\s+/).map(Number):Object.hasOwn(legacyDrums,kind)?[legacyDrums[kind]]:[];
+  if(!pitches.length||pitches.some(n=>!Number.isFinite(n))||t<0||d<=0||t+d>1024)throw Error('Invalid CSMF event or 256-bar limit exceeded.');
+  expandedCount+=pitches.length;if(expandedCount>50000)throw Error('CSMF expands to more than 50,000 notes.');
+  const sig=JSON.stringify([t,d,[...el.attributes].filter(a=>!['t','time','d','duration'].includes(a.name)).map(a=>[a.name,a.value]).sort((a,b)=>a[0].localeCompare(b[0]))]);expanded.push({el,t,d,kind,pitches,pattern,sig})
+ }
+ for(let n of events.children){if(['event','e'].includes(n.tagName))append(n,0,false);else if(n.tagName==='c'){for(let e of n.children)append(e,decimal(n,'t','time',0),true)}else{let c=patterns.get(n.getAttribute('id'));if(!c||n.children.length)throw Error('Invalid CSMF pattern repeat.');for(let e of c.children)append(e,decimal(n,'t','time',0),true)}}
+ const repeated=new Set(expanded.filter(x=>x.pattern).map(x=>x.sig)),globalOct=decimal(root.querySelector('metadata > octaveShift'),'value',null,0);
+ for(let {el,t,d,kind,pitches,pattern,sig} of expanded){
+  if(!pattern&&repeated.has(sig))continue;
+  let id=el.getAttribute('layerId')||el.getAttribute('l'),l=id?layers.get(id):layers.get(explicit.length?layers.keys().next().value:null);
+  if(id&&!l)throw Error('CSMF note references unknown layer: '+id);
+  if(!l){let octave=globalOct+decimal(el,'octaveShift',null,0),drum=Object.hasOwn(legacyDrums,kind);if(!Number.isInteger(octave)||Math.abs(octave)>12)throw Error('Invalid legacy CSMF octave.');id=(kind||'synth')+'_'+octave;l=layers.get(id);if(!l){if(layers.size>=128)throw Error('Too many CSMF layers.');let wave=[...root.querySelectorAll('timbres > *')].find(x=>x.tagName===(kind==='synth'?'lead':kind))?.getAttribute('wave');l={id,instrument:drum?'drumKit':({pad:'strings',guitar:'harp',arp:'celesta',bass:'bassGuitar'}[kind]||'piano'),wave:waves.includes(wave)?wave:'triangle',octave,volume:1,drum,lyrics:[],notes:[]};layers.set(id,l)}}
+  // The source app snaps imported notes to a quarter-beat grid.
+  const start=Math.round(t*4)/4,duration=Math.max(.25,Math.round(d*4)/4);
+  if(start+duration>1024)throw Error('CSMF note exceeds 256 bars after alignment.');
+  for(let p of pitches){let drum=l.drum||Object.hasOwn(legacyDrums,kind),instrument=drum&&l.instrument!=='voiceConsonants'?'drumKit':l.instrument;
+   let n={pitch:clamp(Math.round(p)+(drum?0:l.octave*12),-12,132),start,duration,instrument,wave:l.wave,volume:l.volume,drum,layer:l.id};
+   if(instrument==='sampledVoice'){n.lyric=el.getAttribute('lyric')||'';n.vowel=el.getAttribute('vowel')||el.getAttribute('v')||'a'}
+   if(instrument==='voiceConsonants'){n.consonant=el.getAttribute('consonant')||el.getAttribute('c')||'';let sp=decimal(el,'sourcePitch','sp',undefined),sd=decimal(el,'sourceDuration','sd',undefined);if(Number.isFinite(sp))n.sourcePitch=sp;if(Number.isFinite(sd))n.sourceDuration=sd;}
+   l.notes.push(n)
+  }
+ }
+ const notes=[];for(let l of layers.values()){l.notes.sort((a,b)=>a.start-b.start||a.pitch-b.pitch);l.notes.forEach((n,i)=>{if(l.lyrics[i]&&!n.drum)n.lyric=l.lyrics[i];notes.push(n)})}
+ if(!notes.length)throw Error('No playable ChillSpace Music notes found.');notes.sort((a,b)=>a.start-b.start||a.pitch-b.pitch);
+ return {id:uid('track'),name:root.querySelector('metadata > title')?.textContent||name,tempo:clamp(decimal(root.querySelector('metadata > tempo'),'bpm',null,112),20,440),beats:4,mode:'tempo',volume:.45,notes,xml,engine:'chillspace',csmfVersion:1,voices:['cantor','samples']}
 }
+const fullMusicTrack=t=>['chillspace','csmf','chillspace-music'].includes(String(t?.engine||'').toLowerCase());
+function upgradeFullMusic(music,rootEngine){
+ return (music||[]).map(t=>{
+  if(!fullMusicTrack(t)&&!['chillspace','csmf','chillspace-music'].includes(String(rootEngine||'').toLowerCase()))return t;
+  const track={...t,engine:'chillspace'};
+  if(track.csmfVersion!==1&&typeof track.xml==='string'&&/<chillspace-music\b/i.test(track.xml)){const p=parseMusic(track.xml,track.name);return {...p,...track,engine:'chillspace',notes:p.notes,csmfVersion:1,voices:track.voices||p.voices}}
+  return track;
+ }).filter(t=>Array.isArray(t.notes));
+}
+let fullMusicLoading;
+function hasFullMusic(movie){return (movie.music||[]).some(fullMusicTrack)}
+async function prepareMusic(movie,api=typeof window==='undefined'?{}:window){
+ const tracks=(movie.music||[]).filter(fullMusicTrack);if(!tracks.length)return;
+ if(!api.ChillSpaceFullMusic){
+  if(!api.document?.createElement)throw Error('Full ChillSpace Music engine requires a web browser.');
+  fullMusicLoading=fullMusicLoading||new Promise((resolve,reject)=>{const script=api.document.createElement('script');script.src='https://optu.be/csmf-engine.js';script.onload=()=>api.ChillSpaceFullMusic?resolve(api.ChillSpaceFullMusic):reject(Error('Full music engine unavailable.'));script.onerror=()=>reject(Error('Could not load ChillSpace Music engine.'));api.document.head.appendChild(script)}).catch(e=>{fullMusicLoading=null;throw e});
+  await fullMusicLoading;
+ }
+ await api.ChillSpaceFullMusic.prepare(tracks);
+}
+
+function parseMusic(xml,name='Music track'){let doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw Error('This is not valid XML.');let root=doc.documentElement;
+if(root.tagName==='chillspace-music')return parseFullCSMF(root,xml,name);
 let tempo=num(root.getAttribute('tempo')||root.getAttribute('bpm')||doc.querySelector('tempo')?.textContent||doc.querySelector('sound[tempo]')?.getAttribute('tempo'),120),beats=num(root.getAttribute('beatsPerBar')||doc.querySelector('beats')?.textContent,4),div=num(doc.querySelector('divisions')?.textContent,1),notes=[],cursor=0;
 let nlist=[...doc.querySelectorAll('note, Note, event, tone')];let midi=s=>{if(s==null)return null;if(/^\d+(\.\d+)?$/.test(s))return +s;let m=String(s).match(/^([A-Ga-g])([#b]?)(-?\d+)$/);return m?12*(+m[3]+1)+({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1].toUpperCase()])+(m[2]==='#'?1:m[2]==='b'?-1:0):null;};
 for(let el of nlist){let a=k=>el.getAttribute(k),step=el.querySelector('step')?.textContent,oct=el.querySelector('octave')?.textContent,alter=num(el.querySelector('alter')?.textContent),pitch=midi(a('midi')||a('pitch')||a('note')||a('name')||(step&&oct?step+oct:null));if(step&&alter)pitch+=alter;let d=Math.max(.05,num(a('duration')||a('length')||a('beats')||el.querySelector('duration')?.textContent,1)/(el.querySelector('duration')?div:1));let start=num(a('start')||a('beat')||a('time'),cursor);if(pitch!==null&&!el.querySelector('rest')&&a('rest')!=='true')notes.push({pitch,start,duration:d});if(!el.hasAttribute('start')&&!el.hasAttribute('beat')&&!el.hasAttribute('time')&&!el.querySelector('chord'))cursor+=d;}
 if(!notes.length)throw Error('No playable note events were found. Expected note elements with pitch (MIDI or C4) and duration in beats, or MusicXML notes.');return {id:uid('track'),name:root.getAttribute('title')||doc.querySelector('work-title')?.textContent||name,tempo:clamp(tempo,20,400),beats:Math.max(1,beats),mode:'tempo',volume:.32,notes,xml};}
-function scheduleMusic(ctx,movie,offset=0,destination=ctx.destination,options={}){let nodes=[],begin=ctx.currentTime+.05,frames=movie.frames,nominal=length(movie);const timeFor=(beat,track)=>{if(track.mode==='sync'){let bar=Math.floor(beat/track.beats),b=beat%track.beats;if(bar>=frames.length)return nominal;let before=frames.slice(0,bar).reduce((a,f)=>a+f.duration,0);return before+b/track.beats*frames[bar].duration;}return beat*60/track.tempo;};
-for(let track of movie.music||[]){if(options.mode==='tempo'&&track.mode==='sync')continue;if(options.mode==='sync'&&track.mode!=='sync')continue;let maxTime=options.unboundedTempo&&track.mode!=='sync'?Infinity:nominal;for(let n of track.notes){let st=timeFor(n.start,track),en=timeFor(n.start+n.duration,track);if(!Number.isFinite(st)||!Number.isFinite(en)||en<=offset||st>=maxTime)continue;let start=begin+Math.max(0,st-offset),end=begin+Math.max(.025,Math.min(en,maxTime)-offset),osc=ctx.createOscillator(),gain=ctx.createGain();const instrumentWaves={piano:'triangle',electricPiano:'sine',bassGuitar:'triangle',churchBells:'sine',celesta:'sine',musicBox:'sine',flute:'sine',organ:'square',strings:'sawtooth',harp:'triangle',synth:n.wave||'triangle'};
+function scheduleMusic(ctx,movie,offset=0,destination=ctx.destination,options={}){let nodes=[],begin=ctx.currentTime+.05,frames=movie.frames,nominal=length(movie),full=typeof window!=='undefined'?window.ChillSpaceFullMusic:null;const timeFor=(beat,track)=>{if(track.mode==='sync'){let bar=Math.floor(beat/track.beats),b=beat%track.beats;if(bar>=frames.length)return nominal;let before=frames.slice(0,bar).reduce((a,f)=>a+f.duration,0);return before+b/track.beats*frames[bar].duration;}return beat*60/track.tempo;};
+for(let track of movie.music||[]){if(options.mode==='tempo'&&track.mode==='sync')continue;if(options.mode==='sync'&&track.mode!=='sync')continue;let maxTime=Math.min(options.limit??Infinity,options.unboundedTempo&&track.mode!=='sync'?Infinity:nominal),useFull=fullMusicTrack(track)&&full?.canPlay(track);for(let n of track.notes){let st=timeFor(n.start,track),en=timeFor(n.start+n.duration,track);if(!Number.isFinite(st)||!Number.isFinite(en)||en<=offset||st>=maxTime)continue;let start=begin+Math.max(0,st-offset),end=begin+Math.max(.025,Math.min(en,maxTime)-offset);if(useFull){nodes.push(...full.schedule(ctx,destination,track,n,start,Math.max(.025,end-start)));continue}let osc=ctx.createOscillator(),gain=ctx.createGain();const instrumentWaves={piano:'triangle',electricPiano:'sine',bassGuitar:'triangle',churchBells:'sine',celesta:'sine',musicBox:'sine',flute:'sine',organ:'square',strings:'sawtooth',harp:'triangle',synth:n.wave||'triangle'};
 osc.type=n.drum?'triangle':(instrumentWaves[n.instrument]||'triangle');osc.frequency.value=n.drum?(n.pitch===36?105:n.pitch===38?190:400+n.pitch*14):440*Math.pow(2,(n.pitch-69)/12);if(n.drum){osc.frequency.setValueAtTime(osc.frequency.value,start);osc.frequency.exponentialRampToValueAtTime(n.pitch===36?38:Math.max(65,osc.frequency.value*.3),Math.max(start+.025,Math.min(end,start+.16)));}
 let amp=Math.max(0,num(track.volume,.32))*num(n.volume,1)*(n.drum?.24:.19);if(n.drum)end=Math.min(end,start+.18);
 gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(amp,start+.01);gain.gain.setValueAtTime(amp,Math.max(start+.01,end-.04));gain.gain.linearRampToValueAtTime(0,Math.max(start+.02,end));osc.connect(gain).connect(destination);osc.start(start);osc.stop(Math.max(start+.03,end+.01));nodes.push(osc);}}return nodes;}
@@ -1338,7 +1394,7 @@ function createPlayer(movie,callbacks={},api=window,options={}){
  }
  function stop(reason='stopped'){
   if(!running)return;
-  running=false;api.cancelAnimationFrame(raf);clearTimer();
+  running=false;preparationId++;preparingMusic=false;preparedStart=null;api.cancelAnimationFrame(raf);clearTimer();
   // Only an explicit stop/navigation may cancel speech. Natural completion
   // takes place after the last queued utterance has ended.
   if(reason!=='ended'){try{if(active&&!active.captionOnly)api.speechSynthesis?.cancel();if(paused)api.speechSynthesis?.resume?.()}catch{}}paused=false;
@@ -1365,14 +1421,30 @@ function createPlayer(movie,callbacks={},api=window,options={}){
   if(complete){if(frameIndex===movie.frames.length-1){stop('ended');return;}enter(frameIndex+1,now)}
   raf=api.requestAnimationFrame(tick);
  }
+ let preparingMusic=false,preparedStart=null,preparationId=0;
  function start(from=0){
+  if(running||!movie.frames.length)return;
+  if(!hasFullMusic(movie)){startReady(from);return}
+  running=true;paused=false;preparingMusic=true;preparedStart=null;reportedAudioFailure=false;
+  const token=++preparationId;
+  // Arm context synchronously in the gesture, then wait for voices, not the movie clock.
+  try{const Audio=api.AudioContext||api.webkitAudioContext;if(Audio){ctx=new Audio();ctx.resume()?.catch?.(audioProblem)}}catch(e){audioProblem(e)}
+  callbacks.onAudioPreparing?.(true);
+  prepareMusic(movie,api).catch(audioProblem).then(()=>{
+   if(token!==preparationId||!running)return;
+   preparingMusic=false;callbacks.onAudioPreparing?.(false);
+   if(paused){preparedStart=from;return}
+   running=false;startReady(from);
+  });
+ }
+ function startReady(from=0){
   if(running||!movie.frames.length)return;
   baseOffset=clamp(num(from,0),0,Math.max(0,nominalTotal-.001));origin=clock();running=true;paused=false;reportedSpeechFailure=false;reportedAudioFailure=false;lastInfo=null;
   let p=atTime(movie,baseOffset);
   if(movie.music?.length){
    try{
     let Audio=api.AudioContext||api.webkitAudioContext;
-    if(Audio){ctx=new Audio();let resumed=ctx.resume();resumed?.catch?.(audioProblem);retainAudio(scheduleMusic(ctx,movie,baseOffset,ctx.destination,{mode:'tempo',unboundedTempo:true}))}
+    if(Audio){ctx=ctx||new Audio();let resumed=ctx.resume();resumed?.catch?.(audioProblem);retainAudio(scheduleMusic(ctx,movie,baseOffset,ctx.destination,{mode:'tempo',unboundedTempo:true}))}
     else audioProblem('Web Audio is unavailable.');
    }catch(err){audioProblem(err)}
   }
@@ -1380,13 +1452,14 @@ function createPlayer(movie,callbacks={},api=window,options={}){
  }
  function pause(){
   if(!running||paused)return;
-  paused=true;pausedAt=clock();api.cancelAnimationFrame(raf);clearTimer();
+  paused=true;pausedAt=clock();api.cancelAnimationFrame(raf);clearTimer();if(preparingMusic||preparedStart!==null){try{ctx?.suspend?.()?.catch?.(audioProblem)}catch{}return}
   if(active&&!active.captionOnly){try{api.speechSynthesis?.pause?.()}catch{}}
   if(ctx){try{ctx.suspend?.()?.catch?.(audioProblem)}catch{}}
   callbacks.onPause?.(lastInfo);
  }
  function resume(){
   if(!running||!paused)return;
+  if(preparingMusic){paused=false;try{ctx?.resume?.()?.catch?.(audioProblem)}catch{}return}if(preparedStart!==null){let from=preparedStart;preparedStart=null;running=false;paused=false;startReady(from);return}
   let shift=clock()-pausedAt;frameStart+=shift;origin+=shift;
   if(active){for(let k of ['requested','started','boundary','idleSince','captionUntil'])if(active[k]!=null)active[k]+=shift;}
   paused=false;
@@ -1399,7 +1472,7 @@ function createPlayer(movie,callbacks={},api=window,options={}){
  function setSubtitles(enabled){subtitles=!!enabled;if(lastInfo&&running){lastInfo={...lastInfo,subtitle:captionState()};if(paused)callbacks.onProgress?.(lastInfo)}}
  return {start,stop,pause,resume,setLanguage,setVoiceMode,setSubtitles,get running(){return running},get paused(){return paused},get info(){return lastInfo}};
 }
-return {facePreview,faceConfig,faceStyles,faceHairStyles,faceExpressions,faceOptions,isProceduralFace,W,H,esc,num,clamp,mix,uid,clone,title,color,bgPresets,objPresets,groups,bgNames,allNames,background,objectArt,objectSvg,defaultBg,defaultObject,render,length,atTime,musicBeat,parseMusic,scheduleMusic,resolveAutoMotion,cameraAt,cameraForFrame,clampCamera,sameBackground,danceMoveNames,parseDanceMoves,createUtterance,scheduleSyncBar,createPlayer,languageId,browserLanguage,languagePreference,translationAttribute,translations,availableLanguages,languageName,languageChoices,resolveDialogue,subtitleMarkup,isSingleBgEffect,validateSVG,renderSVGAsset,safeBackgroundImage,foodPresets,foodConfig,foodSVG,depthMode,depthZ,projectPoint,unprojectPoint,depthShapes,depthBackdrop,defaultDepthYaw,DEPTH_MIN,DEPTH_MAX,DEPTH_CAM};
+return {facePreview,faceConfig,faceStyles,faceHairStyles,faceExpressions,faceOptions,isProceduralFace,W,H,esc,num,clamp,mix,uid,clone,title,color,bgPresets,objPresets,groups,bgNames,allNames,background,objectArt,objectSvg,defaultBg,defaultObject,render,length,atTime,musicBeat,parseMusic,upgradeFullMusic,hasFullMusic,prepareMusic,scheduleMusic,resolveAutoMotion,cameraAt,cameraForFrame,clampCamera,sameBackground,danceMoveNames,parseDanceMoves,createUtterance,scheduleSyncBar,createPlayer,languageId,browserLanguage,languagePreference,translationAttribute,translations,availableLanguages,languageName,languageChoices,resolveDialogue,subtitleMarkup,isSingleBgEffect,validateSVG,renderSVGAsset,safeBackgroundImage,foodPresets,foodConfig,foodSVG,depthMode,depthZ,projectPoint,unprojectPoint,depthShapes,depthBackdrop,defaultDepthYaw,DEPTH_MIN,DEPTH_MAX,DEPTH_CAM};
 })();
 
 </script><script>
@@ -1622,7 +1695,7 @@ function parseXML(xml){
  const root=nodes.find(n=>n.tagName==='newbg'),name=root?.getAttribute('movie')||'Imported movie',library=assetTable(root?.getAttribute('assets'),true);
  let music=[],rawMusic;
  try{rawMusic=JSON.parse(root?.getAttribute('music')||'[]')}catch{rawMusic=[];}
- if(Array.isArray(rawMusic))music=unpackMusic(rawMusic).filter(t=>t&&typeof t==='object'&&Array.isArray(t.notes));
+ if(Array.isArray(rawMusic))music=E.upgradeFullMusic(unpackMusic(rawMusic).filter(t=>t&&typeof t==='object'&&(Array.isArray(t.notes)||typeof t.xml==='string'&&/<chillspace-music\b/i.test(t.xml))),root?.getAttribute('musicEngine'));
  let frames=[],current=-1;
  function ensure(i){while(frames.length<=i){let prev=frames[frames.length-1];frames.push({id:E.uid('frame'),duration:3,bg:prev?{...E.clone(prev.bg),id:E.uid('bg'),transition:'cut'}:E.defaultBg('studio'),objects:[],transitions:[],zooms:[]})}return frames[i]}
  for(let node of nodes){
@@ -1830,7 +1903,7 @@ function buildExportTimeline(movie,{language='auto'}={},api=window){
  });
  return {frames,total,musicMovie:{...movie,frames:frames.map(f=>({...f.frame,duration:f.duration}))}};
 }
-function renderExportFrame(plan,time){
+function renderExportFrame(plan,time,{omitSubtitle=false}={}){
  if(!plan.frames.length)return '';
  const t=E.clamp(time,0,Math.max(0,plan.total-.00001));
  let lo=0,hi=plan.frames.length-1;while(lo<hi){let mid=(lo+hi)>>1;if(t<plan.frames[mid].start+plan.frames[mid].duration)hi=mid;else lo=mid+1}
@@ -1842,32 +1915,61 @@ function renderExportFrame(plan,time){
  subtitle={text:cue.text,language:cue.language,speaker:cue.speaker,charIndex:Math.floor(phase/cue.span*cue.text.length)}}
  let bgTime=Math.min(elapsed,entry.nominal);
  if(entry.tail!=null&&elapsed>=entry.tail)bgTime=Math.min(entry.nominal,Math.max(entry.tail,elapsed-entry.hold));
- return E.render(entry.frame,entry.next,elapsed,{speech,subtitle,bgTime,camera:E.cameraAt(plan.musicMovie,lo,elapsed,bgTime),musicBeat:E.musicBeat(plan.musicMovie,entry.duration,elapsed,t)});
+ return E.render(entry.frame,entry.next,elapsed,{speech,subtitle:omitSubtitle?null:subtitle,bgTime,camera:E.cameraAt(plan.musicMovie,lo,elapsed,bgTime),musicBeat:E.musicBeat(plan.musicMovie,entry.duration,elapsed,t)});
 }
-async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{}}={},api=window){
- checkAbort(signal);
- const canvas=api.document.createElement('canvas');canvas.width=960;canvas.height=540;
+// Reel promotion keeps every original frame and reading cue but uses a tall
+// canvas, a larger caption area, and a four-second branded closing card.
+function reelCue(plan,time){
+ let lo=0,hi=plan.frames.length-1;while(lo<hi){let mid=(lo+hi)>>1;if(time<plan.frames[mid].start+plan.frames[mid].duration)hi=mid;else lo=mid+1}
+ const f=plan.frames[lo],t=time-f.start,cue=f.cues.find(c=>t>=c.start&&t<c.end);return cue?{...cue,progress:E.clamp((t-cue.start)/Math.max(.05,cue.span))}:null
+}
+function wrapCanvas(ctx,text,width,size,maxLines=8){
+ let lines=[];for(let font=size;font>=17;font-=2){ctx.font='600 '+font+'px system-ui,sans-serif';lines=[];let current='';
+  for(let word of String(text||'').split(/\s+/)){let parts=[];if(ctx.measureText(word).width>width){let part='';for(let ch of Array.from(word)){if(part&&ctx.measureText(part+ch).width>width){parts.push(part);part=ch}else part+=ch}if(part)parts.push(part)}else parts=[word];
+   for(let part of parts){let merged=current?current+' '+part:part;if(current&&ctx.measureText(merged).width>width){lines.push(current);current=part}else current=merged}}
+  if(current)lines.push(current);if(lines.length<=maxLines||font<=17)return {lines,size:font};
+ }return {lines,size:17};
+}
+function paintReel(ctx,image,plan,t,promo){
+ const w=720,h=1280,g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#11182a');g.addColorStop(1,'#090a0d');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
+ if(t>=plan.total){
+  ctx.font='800 80px system-ui,sans-serif';ctx.fillText('OpTube',w/2,360);
+  ctx.fillStyle='#fb4268';ctx.fillRect(250,432,220,6);
+  ctx.fillStyle='#fff';ctx.font='700 43px system-ui,sans-serif';ctx.fillText('Watch full episodes',w/2,548);ctx.fillText('on OpTube',w/2,604);
+  ctx.font='700 48px system-ui,sans-serif';ctx.fillText('Go to optu.be',w/2,730);
+  ctx.fillStyle='#cfdae5';ctx.font='600 35px system-ui,sans-serif';ctx.fillText('Free, no ads',w/2,830);
+  return;
+ }
+ let title=wrapCanvas(ctx,promo.title||'OpTube Reel',640,38,3);ctx.fillStyle='#fff';title.lines.slice(0,3).forEach((line,i)=>ctx.fillText(line,w/2,205+i*(title.size+8)));
+ const sceneY=400;ctx.fillStyle='#000';ctx.fillRect(0,sceneY,w,405);if(image)ctx.drawImage(image,0,sceneY,w,405);
+ let cue=reelCue(plan,t);if(cue){let message=(cue.speaker?cue.speaker+': ':'')+cue.text,L=wrapCanvas(ctx,message,632,34,8),lineHeight=L.size*1.32,pages=Math.ceil(L.lines.length/8),page=Math.min(pages-1,Math.floor(cue.progress*pages));ctx.font='600 '+L.size+'px system-ui,sans-serif';ctx.fillStyle='#fff';let y=840+lineHeight/2;for(let line of L.lines.slice(page*8,(page+1)*8)){ctx.fillText(line,w/2,y);y+=lineHeight}}
+}
+async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{},promo=null,audioContext=null}={},api=window){
+ checkAbort(signal);if(!promo){await E.prepareMusic(movie,api);checkAbort(signal)}
+ const canvas=api.document.createElement('canvas');canvas.width=promo?720:960;canvas.height=promo?1280:540;
  const c=canvas.getContext('2d');if(!c||!canvas.captureStream)throw Error('Canvas recording is unavailable.');
- const plan=buildExportTimeline(movie,{language},api),total=plan.total;if(total<=0)throw Error('The movie has no duration.');
- let stream=null,rec=null,audio=null,raf=0,stopped=false,complete=false,finished=null,abortHandler=null;
+ const plan=buildExportTimeline(movie,{language},api),total=plan.total+(promo?4:0);if(total<=0)throw Error('The movie has no duration.');
+ let stream=null,rec=null,audio=null,promoSource=null,raf=0,stopped=false,complete=false,finished=null,abortHandler=null;
  function draw(t){
   return new Promise((resolve,reject)=>{
    if(signal?.aborted){reject(abortError());return;}
-   let url=api.URL.createObjectURL(new Blob([svgWrap(renderExportFrame(plan,t))],{type:'image/svg+xml'})),image=new api.Image(),done=false;
+   if(promo&&t>=plan.total){try{paintReel(c,null,plan,t,promo);resolve()}catch(e){reject(e)}return}
+   let url=api.URL.createObjectURL(new Blob([svgWrap(renderExportFrame(plan,t,{omitSubtitle:!!promo}))],{type:'image/svg+xml'})),image=new api.Image(),done=false;
    function finish(error){if(done)return;done=true;signal?.removeEventListener('abort',onAbort);api.URL.revokeObjectURL(url);if(error)reject(error);else resolve()}
    const onAbort=()=>finish(abortError());signal?.addEventListener('abort',onAbort,{once:true});
-   image.onload=()=>{try{if(!done){c.clearRect(0,0,960,540);c.drawImage(image,0,0);finish()}}catch(e){finish(e)}};
+   image.onload=()=>{try{if(!done){if(promo)paintReel(c,image,plan,t,promo);else{c.clearRect(0,0,960,540);c.drawImage(image,0,0)}finish()}}catch(e){finish(e)}};
    image.onerror=()=>finish(Error('A visual frame could not be rendered.'));image.src=url;
   })
  }
  try{
   // Prepare sound on the user gesture when possible, before asynchronous rasterization.
-  stream=canvas.captureStream(movie.frames.some(f=>E.depthMode(f.bg))?60:30);
+  stream=canvas.captureStream(promo?30:movie.frames.some(f=>E.depthMode(f.bg))?60:30);
   let destination=null;
-  if(hasMusic(movie)){
+  if(promo||hasMusic(movie)){
    let Ctor=api.AudioContext||api.webkitAudioContext;if(!Ctor)throw Error('Music recording is unavailable in this browser.');
    if(format.mime.includes('codecs=')&&!format.mime.includes(','))throw Error('This encoder does not support a music audio track.');
-   audio=new Ctor();let timer;
+   audio=audioContext||new Ctor();let timer;
    try{await Promise.race([audio.resume(),new Promise((_,reject)=>{timer=api.setTimeout(()=>reject(Error('Music recording could not start.')),2000)})])}finally{api.clearTimeout?.(timer)}
    if(audio.state&&audio.state!=='running')throw Error('Music recording could not start.');
    destination=audio.createMediaStreamDestination();const tracks=destination.stream.getAudioTracks();
@@ -1885,7 +1987,10 @@ async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{
   });
   finished.catch(()=>{});
   rec.start(200);
-  if(audio&&destination)E.scheduleMusic(audio,plan.musicMovie,0,destination);
+  if(audio&&destination){
+   if(promo){promoSource=audio.createBufferSource();promoSource.buffer=promo.buffer;promoSource.loop=true;promoSource.loopStart=promo.loopStart;promoSource.loopEnd=promo.loopEnd;promoSource.connect(destination);promoSource.start(audio.currentTime+.02,promo.loopStart)}
+   else E.scheduleMusic(audio,plan.musicMovie,0,destination);
+  }
   let start=api.performance.now();
   const rendering=new Promise((resolve,reject)=>{
    abortHandler=()=>reject(abortError());signal?.addEventListener('abort',abortHandler,{once:true});
@@ -1903,7 +2008,8 @@ async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{
   stopped=true;api.cancelAnimationFrame(raf);if(abortHandler)signal?.removeEventListener('abort',abortHandler);
   if(rec&&rec.state!=='inactive')try{rec.stop()}catch{}
   stream?.getTracks().forEach(t=>t.stop());
-  if(audio)try{let closing=audio.close();closing?.catch?.(()=>{})}catch{}
+  if(promoSource)try{promoSource.stop();promoSource.disconnect()}catch{}
+  if(audio&&!audioContext)try{let closing=audio.close();closing?.catch?.(()=>{})}catch{}
  }
 }
 function standaloneHTML(movie,engineCode){
@@ -1984,6 +2090,60 @@ window.OpTubeUGCControl=function(source,command){
  if(command==='pause'){if(movie&&playbackState()==='playing')togglePlayback();return playbackState();}
  return false;
 };
+// Only the active, same-origin parent Reel can request these specialized exports.
+let reelExportActive=false,reelFilesLoading=null;
+function reelFiles(){
+ if(window.OpTubeReelFiles)return Promise.resolve(window.OpTubeReelFiles);
+ if(!reelFilesLoading)reelFilesLoading=new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='/reel-files.js';s.onload=()=>window.OpTubeReelFiles?resolve(window.OpTubeReelFiles):reject(Error('Download utilities unavailable.'));s.onerror=()=>reject(Error('Could not load WAV utilities.'));document.head.append(s)}).catch(e=>{reelFilesLoading=null;throw e});
+ return reelFilesLoading;
+}
+const reelAbort=signal=>{if(signal?.aborted)throw new DOMException('Download cancelled.','AbortError')};
+async function reelPCM(musicMovie,seconds,signal){
+ reelAbort(signal);if(!Number.isFinite(seconds)||seconds<=0||seconds>1200)throw Error('Soundtrack downloads support up to 20 minutes.');
+ const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O)throw Error('Offline audio is not available.');
+ await E.prepareMusic(musicMovie,window);reelAbort(signal);
+ const rate=44100,ctx=new O(1,Math.ceil((seconds+.05)*rate),rate);
+ E.scheduleMusic(ctx,musicMovie,0,ctx.destination,{limit:seconds});
+ const b=await ctx.startRendering();reelAbort(signal);return b;
+}
+async function promoLoop(signal){
+ const r=await fetch('/reel-promo-music.xml',{signal});if(!r.ok)throw Error('The official Reel soundtrack is unavailable.');
+ const xml=await r.text();reelAbort(signal);const track=E.parseMusic(xml,'OpTube Reel soundtrack');
+ const root=new DOMParser().parseFromString(xml,'application/xml'),duration=Number(root.querySelector('metadata > duration')?.getAttribute('totalBeats')),beats=duration>0&&Number.isFinite(duration)?duration:Math.ceil(Math.max(...track.notes.map(n=>n.start+n.duration))/4)*4;
+ const seconds=beats*60/track.tempo;
+ track.mode='tempo';track.volume=.6;
+ const buffer=await reelPCM({frames:[{duration:seconds}],music:[track]},seconds,signal);
+ return {buffer,loopStart:.05,loopEnd:Math.min(buffer.duration,.05+seconds)};
+}
+window.OpTubeReelDownload=async function(source,kind,{signal,onProgress=()=>{}}={}){
+ if(source!==parent||!isEmbedded()||new URLSearchParams(location.search).get('reel')!=='1')throw Error('This download is available only in OpTube Reels.');
+ if(!movie||reelExportActive||downloading)throw Error('The Reel is not ready or a download is already running.');
+ const isSitcom=kind==='sitcom',isMusic=kind==='music',isClip=new URLSearchParams(location.search).has('clip');
+ if(!isSitcom&&!isMusic||isSitcom&&!isClip||isMusic&&isClip)throw Error('This export does not match the Reel type.');
+ reelExportActive=true;const current=movie;let ctx,armed;
+ try{
+  if(player?.running&&!player.paused)player.pause();
+  if(isSitcom){
+   const formats=MovieDownload.supportedFormats(window,true);if(!formats.length)throw Error('This browser has no WebM/MP4 encoder with audio support.');
+   const A=window.AudioContext||window.webkitAudioContext;if(!A)throw Error('Web Audio is not available.');
+   ctx=new A();armed=ctx.resume();armed?.catch?.(()=>{});
+   onProgress('Preparing the official soundtrack…');const promo={...await promoLoop(signal),title:current.name};
+   reelAbort(signal);let armTimer;try{await Promise.race([armed,new Promise((_,reject)=>{armTimer=setTimeout(()=>reject(Error('Audio recording could not start. Try again.')),3000)})])}finally{clearTimeout(armTimer)}if(ctx.state!=='running')throw Error('Audio recording could not start. Try again.');
+   let failures=[];
+   for(let format of formats){
+    try{reelAbort(signal);onProgress('Rendering '+format.name+' · 0%');
+     const blob=await MovieDownload.renderVideo({...current,music:[]},format,{signal,language:playbackLanguage,promo,audioContext:ctx,onProgress:p=>onProgress('Rendering '+format.name+' · '+Math.round(p.progress*100)+'% · Keep this tab open')},window);
+     reelAbort(signal);return {blob,filename:MovieDownload.fileName({...current,name:current.name+' - OpTube Reel'},format.ext)}
+    }catch(e){reelAbort(signal);failures.push(format.name+': '+String(e?.message||e))}
+   }
+   throw Error(failures.join('; ')||'Video export failed.');
+  }
+  if(!MovieDownload.hasMusic(current))throw Error('This animation has no music track.');
+  onProgress('Rendering soundtrack…');
+  const plan=MovieDownload.buildExportTimeline(current,{language:playbackLanguage},window),files=await reelFiles(),buffer=await reelPCM(plan.musicMovie,plan.total,signal);
+  return {blob:files.wav(buffer),filename:MovieDownload.fileName({...current,name:current.name+' - soundtrack'},'wav')};
+ }finally{reelExportActive=false;if(ctx)try{ctx.close()?.catch?.(()=>{})}catch{}}
+};
 let autoplayAttempt=false;
 function startPlayback(){
  if(!movie||downloading)return;
@@ -1994,8 +2154,9 @@ function startPlayback(){
  player=E.createPlayer(movie,{
   onProgress:p=>{position=p.nominalPosition;$('stage').innerHTML=E.render(p.frame,p.next,p.t,{speech:p.speech,bgTime:p.bgTime,subtitle:p.subtitle,camera:E.cameraAt(movie,p.index,p.t,p.bgTime),musicBeat:E.musicBeat(movie,p.frameDuration,p.t,p.elapsed)});setTime(p.elapsed,p.total);let s=p.preparingVoice?'Preparing voice…':p.waitingForSpeech?'Finishing dialogue…':'';if($('controlStatus').textContent!==s)$('controlStatus').textContent=s},
   onStop:p=>{if(p.reason==='ended'){ended=true;position=E.length(movie);setTime(p.elapsed,p.elapsed);$('controlStatus').textContent='Movie finished';setPlayButton();showControls();if(isEmbedded())parent.postMessage({type:'optube-ended'},location.origin)}},
+  onAudioPreparing:busy=>{$('controlStatus').textContent=busy?'Preparing ChillSpace Music voices…':''},
   onSpeechError:error=>{if(autoplayAttempt&&/not.allowed|permission|gesture/i.test(String(error))){autoplayAttempt=false;queueMicrotask(()=>{if(player?.running)player.stop('blocked');player=null;position=0;drawAt(0);$('landing').classList.remove('hidden');$('landingTitle').textContent=movie.name;$('landingDesc').textContent='Tap Play to enable speech and music.';$('beginBtn').classList.remove('hidden');setPlayButton()});}else toast('A speech voice was unavailable on this device.')},
-  onAudioError:()=>toast('Music playback was unavailable. Dialogue will continue.')
+  onAudioError:()=>toast('Full music could not be prepared or audio was unavailable. Playback may use basic synthesis; dialogue will continue.')
  },window,{language:playbackLanguage,subtitles:subtitlesEnabled,voiceMode:preferLocalVoices?'local':'varied'});
  player.start(position);setPlayButton();showControls();
 }
