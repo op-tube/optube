@@ -11,6 +11,7 @@
 </style></head>
 <body>
 <script>if(new URLSearchParams(location.search).get("reel")==="1")document.body.classList.add("reel-embed");</script>
+<style>.reel-embed #vrBtn{display:none!important}</style>
 <main id="viewer" class="viewer">
   <div id="screen" class="screen" tabindex="0" aria-label="Movie screen. Click or press Space or K to play or pause." role="region">
     <svg id="stage" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="Movie animation"></svg>
@@ -29,6 +30,7 @@
       <div class="control-separator"></div>
       <button id="languageBtn" class="control-button" title="Language and subtitles" aria-label="Language and subtitles"><span data-icon="globe"></span><span>Language</span></button>
       <button id="downloadBtn" class="control-button" title="Download movie" aria-label="Download movie"><span data-icon="download"></span><span>Download</span></button>
+      <button id="vrBtn" class="control-button" title="Watch in 180° VR" aria-label="Watch in 180 degree VR"><span data-icon="vr"></span><span>VR 180°</span></button>
       <button id="fullBtn" class="control-button fullscreen-button" title="Enter or exit fullscreen" aria-label="Enter or exit fullscreen"><span data-icon="fullscreen"></span><span>Fullscreen</span></button>
     </div>
   </div>
@@ -1162,7 +1164,7 @@ function parseFullCSMF(root,xml,name='Music track'){
  }
  const notes=[];for(let l of layers.values()){l.notes.sort((a,b)=>a.start-b.start||a.pitch-b.pitch);l.notes.forEach((n,i)=>{if(l.lyrics[i]&&!n.drum)n.lyric=l.lyrics[i];notes.push(n)})}
  if(!notes.length)throw Error('No playable ChillSpace Music notes found.');notes.sort((a,b)=>a.start-b.start||a.pitch-b.pitch);
- return {id:uid('track'),name:root.querySelector('metadata > title')?.textContent||name,tempo:clamp(decimal(root.querySelector('metadata > tempo'),'bpm',null,112),20,440),beats:4,mode:'tempo',volume:.45,notes,xml,engine:'chillspace',csmfVersion:1,voices:['cantor','samples']}
+ return {id:uid('track'),name:root.querySelector('metadata > title')?.textContent||name,tempo:clamp(decimal(root.querySelector('metadata > tempo'),'bpm',null,112),20,440),beats:4,mode:'tempo',volume:.45,notes,xml,engine:'chillspace',csmfVersion:1,voices:['klattsch','samples']}
 }
 const fullMusicTrack=t=>['chillspace','csmf','chillspace-music'].includes(String(t?.engine||'').toLowerCase());
 function upgradeFullMusic(music,rootEngine){
@@ -2029,16 +2031,37 @@ async function withFallback(movie,engineSource,options={},api=window){
 }
 function fileName(movie,ext){let base=String(movie.name||'OpTube movie').trim().replace(/[^\p{L}\p{N} _.-]/gu,'').replace(/\s+/g,'-').slice(0,120);return (base||'OpTube-movie')+'.'+ext}
 function saveFile(blob,name,api=window){let url=api.URL.createObjectURL(blob),a=api.document.createElement('a');a.href=url;a.download=name;a.click();api.setTimeout(()=>api.URL.revokeObjectURL(url),30000)}
-return {MIME_GROUPS,hasMusic,supportedFormats,buildExportTimeline,renderExportFrame,renderVideo,standaloneHTML,withFallback,fileName,saveFile};
+return {MIME_GROUPS,hasMusic,supportedFormats,buildExportTimeline,renderExportFrame,paintReel,renderVideo,standaloneHTML,withFallback,fileName,saveFile};
 })();
 
 </script><script>
 "use strict";
 const E=Engine,$=id=>document.getElementById(id);
-const paths={globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-9 9h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18',play:'M9 5l11 7-11 7z',pause:'M8 5v14m8-14v14',back:'M4 5v14m15-14L8 12l11 7z',forward:'M20 5v14M5 5l11 7-11 7z',download:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',fullscreen:'M4 9V4h5m6 0h5v5m0 6v5h-5M4 15v5h5',replay:'M3 12a9 9 0 1 1 2.7 6.4M3 12V5m0 7h7'};
+const paths={globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-9 9h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18',play:'M9 5l11 7-11 7z',pause:'M8 5v14m8-14v14',back:'M4 5v14m15-14L8 12l11 7z',forward:'M20 5v14M5 5l11 7-11 7z',download:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',fullscreen:'M4 9V4h5m6 0h5v5m0 6v5h-5M4 15v5h5',vr:'M3 7h18l1 10h-7l-3-4-3 4H2zM7.5 11.5h.01m9 0h.01',replay:'M3 12a9 9 0 1 1 2.7 6.4M3 12V5m0 7h7'};
 function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[name]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 let movie=null,player=null,position=0,hideTimer=0,toastTimer=0,loadToken=0,downloadController=null,ended=false,downloading=false;
+// Preserve the original movie clock in normal mode, and transfer pending
+// callbacks to the active XR session without restarting the movie or its TTS.
+const vrClock=(()=>{
+ let session=null,serial=0,items=new Map();
+ function unschedule(entry){try{entry.owner.cancelAnimationFrame(entry.native)}catch{}}
+ function schedule(id,entry){entry.owner=session||window;let gen=entry.generation=(entry.generation||0)+1;entry.native=entry.owner.requestAnimationFrame(now=>{if(items.get(id)!==entry||entry.generation!==gen)return;items.delete(id);entry.callback(now)})}
+ return {request(callback){let id=++serial,entry={callback};items.set(id,entry);schedule(id,entry);return id},cancel(id){const e=items.get(id);if(e){items.delete(id);unschedule(e)}},use(next){if(session===next)return;session=next;for(let [id,e] of items){unschedule(e);schedule(id,e)}}}
+})();
+const playbackAPI=new Proxy(window,{get(target,key){if(key==='requestAnimationFrame')return vrClock.request;if(key==='cancelAnimationFrame')return vrClock.cancel;let v=Reflect.get(target,key,target);return typeof v==='function'?v.bind(target):v}});
+let vrViewer=null,vrLoading=null;
+function vrModule(){
+ if(window.OpTubeVR)return Promise.resolve(window.OpTubeVR);
+ if(!vrLoading)vrLoading=new Promise((resolve,reject)=>{let tag=document.createElement('script');tag.src='/optube-vr.js';tag.onload=()=>window.OpTubeVR?resolve(window.OpTubeVR):reject(Error('VR viewer unavailable.'));tag.onerror=()=>reject(Error('Could not load VR viewer.'));document.head.append(tag)}).catch(e=>{vrLoading=null;throw e});
+ return vrLoading;
+}
+async function openVR(){
+ if(!movie||downloading||vrViewer)return;
+ if(isEmbedded()){try{if(parent.OpTubeWatchVR?.(window))return}catch{}}
+ try{let vr=await vrModule();if(!movie||vrViewer)return;vrViewer=vr.open({stage:$('stage'),toggle:togglePlayback,playing:()=>playbackState()==='playing',seek,clock:vrClock,onClose:()=>{vrViewer=null;showControls()}})}
+ catch(e){toast('VR viewer unavailable: '+String(e?.message||e))}
+}
 let playbackLanguage='auto',subtitlesEnabled=false,preferLocalVoices=false;
 try{playbackLanguage=E.languageId(localStorage.getItem('optube-ugc-language'))||'auto';subtitlesEnabled=localStorage.getItem('optube-ugc-subtitles')==='true';preferLocalVoices=localStorage.getItem('optube-ugc-local-voices')==='true'}catch{}
 function openLanguage(){
@@ -2091,11 +2114,11 @@ window.OpTubeUGCControl=function(source,command){
  return false;
 };
 // Only the active, same-origin parent Reel can request these specialized exports.
-let reelExportActive=false,reelFilesLoading=null;
-function reelFiles(){
- if(window.OpTubeReelFiles)return Promise.resolve(window.OpTubeReelFiles);
- if(!reelFilesLoading)reelFilesLoading=new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='/reel-files.js';s.onload=()=>window.OpTubeReelFiles?resolve(window.OpTubeReelFiles):reject(Error('Download utilities unavailable.'));s.onerror=()=>reject(Error('Could not load WAV utilities.'));document.head.append(s)}).catch(e=>{reelFilesLoading=null;throw e});
- return reelFilesLoading;
+let reelExportActive=false,reelVideoLoading=null;
+function reelVideo(){
+ if(window.OpTubeReelVideo)return Promise.resolve(window.OpTubeReelVideo);
+ if(!reelVideoLoading)reelVideoLoading=new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='/reel-video.js';s.onload=()=>window.OpTubeReelVideo?resolve(window.OpTubeReelVideo):reject(Error('Video export tools unavailable.'));s.onerror=()=>reject(Error('Could not load video export tools.'));document.head.append(s)}).catch(e=>{reelVideoLoading=null;throw e});
+ return reelVideoLoading;
 }
 const reelAbort=signal=>{if(signal?.aborted)throw new DOMException('Download cancelled.','AbortError')};
 async function reelPCM(musicMovie,seconds,signal){
@@ -2118,30 +2141,26 @@ async function promoLoop(signal){
 window.OpTubeReelDownload=async function(source,kind,{signal,onProgress=()=>{}}={}){
  if(source!==parent||!isEmbedded()||new URLSearchParams(location.search).get('reel')!=='1')throw Error('This download is available only in OpTube Reels.');
  if(!movie||reelExportActive||downloading)throw Error('The Reel is not ready or a download is already running.');
- const isSitcom=kind==='sitcom',isMusic=kind==='music',isClip=new URLSearchParams(location.search).has('clip');
- if(!isSitcom&&!isMusic||isSitcom&&!isClip||isMusic&&isClip)throw Error('This export does not match the Reel type.');
- reelExportActive=true;const current=movie;let ctx,armed;
+ const isSitcom=kind==='sitcom',isDance=kind==='video',isClip=new URLSearchParams(location.search).has('clip');
+ if(!isSitcom&&!isDance||isSitcom&&!isClip||isDance&&isClip)throw Error('This export does not match the Reel type.');
+ reelExportActive=true;const current=movie;let ctx;
  try{
   if(player?.running&&!player.paused)player.pause();
-  if(isSitcom){
-   const formats=MovieDownload.supportedFormats(window,true);if(!formats.length)throw Error('This browser has no WebM/MP4 encoder with audio support.');
-   const A=window.AudioContext||window.webkitAudioContext;if(!A)throw Error('Web Audio is not available.');
-   ctx=new A();armed=ctx.resume();armed?.catch?.(()=>{});
-   onProgress('Preparing the official soundtrack…');const promo={...await promoLoop(signal),title:current.name};
-   reelAbort(signal);let armTimer;try{await Promise.race([armed,new Promise((_,reject)=>{armTimer=setTimeout(()=>reject(Error('Audio recording could not start. Try again.')),3000)})])}finally{clearTimeout(armTimer)}if(ctx.state!=='running')throw Error('Audio recording could not start. Try again.');
-   let failures=[];
-   for(let format of formats){
-    try{reelAbort(signal);onProgress('Rendering '+format.name+' · 0%');
-     const blob=await MovieDownload.renderVideo({...current,music:[]},format,{signal,language:playbackLanguage,promo,audioContext:ctx,onProgress:p=>onProgress('Rendering '+format.name+' · '+Math.round(p.progress*100)+'% · Keep this tab open')},window);
-     reelAbort(signal);return {blob,filename:MovieDownload.fileName({...current,name:current.name+' - OpTube Reel'},format.ext)}
-    }catch(e){reelAbort(signal);failures.push(format.name+': '+String(e?.message||e))}
-   }
-   throw Error(failures.join('; ')||'Video export failed.');
-  }
-  if(!MovieDownload.hasMusic(current))throw Error('This animation has no music track.');
-  onProgress('Rendering soundtrack…');
-  const plan=MovieDownload.buildExportTimeline(current,{language:playbackLanguage},window),files=await reelFiles(),buffer=await reelPCM(plan.musicMovie,plan.total,signal);
-  return {blob:files.wav(buffer),filename:MovieDownload.fileName({...current,name:current.name+' - soundtrack'},'wav')};
+  const A=window.AudioContext||window.webkitAudioContext;if(A){ctx=new A();ctx.resume()?.catch?.(()=>{})}
+  const tools=await reelVideo();reelAbort(signal);
+  const plan=MovieDownload.buildExportTimeline(isSitcom?{...current,music:[]}:current,{language:playbackLanguage},window);
+  let buffer,promo,seconds=plan.total,loopStart=0,loopEnd=0,offset=0;
+  if(isSitcom){onProgress('Preparing the official soundtrack…');promo={...await promoLoop(signal),title:current.name};buffer=promo.buffer;loopStart=promo.loopStart;loopEnd=promo.loopEnd;offset=loopStart;seconds+=4}
+  else if(MovieDownload.hasMusic(current)){onProgress('Rendering soundtrack…');buffer=await reelPCM(plan.musicMovie,plan.total,signal)}
+  reelAbort(signal);
+  const draw=async(context,t)=>{
+   if(isSitcom&&t>=plan.total){MovieDownload.paintReel(context,null,plan,t,promo);return}
+   const art=MovieDownload.renderExportFrame(plan,t,{omitSubtitle:isSitcom});
+   const image=await tools.svgImage('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">'+art+'</svg>',signal);
+   if(isSitcom)MovieDownload.paintReel(context,image,plan,t,promo);else tools.fit(context,image);
+  };
+  const r=await tools.exportVideo({draw,seconds,buffer,signal,audioContext:ctx,loopStart,loopEnd,offset,onProgress:p=>onProgress((p.fast?'Fast '+p.format.toUpperCase()+' · '+p.rate.toFixed(1)+'×':'Recording '+p.format.toUpperCase()+' · real time')+' · '+Math.round(p.progress*100)+'%')});
+  reelAbort(signal);return {blob:r.blob,filename:MovieDownload.fileName({...current,name:current.name+' - OpTube Reel'},r.ext)};
  }finally{reelExportActive=false;if(ctx)try{ctx.close()?.catch?.(()=>{})}catch{}}
 };
 let autoplayAttempt=false;
@@ -2157,7 +2176,7 @@ function startPlayback(){
   onAudioPreparing:busy=>{$('controlStatus').textContent=busy?'Preparing ChillSpace Music voices…':''},
   onSpeechError:error=>{if(autoplayAttempt&&/not.allowed|permission|gesture/i.test(String(error))){autoplayAttempt=false;queueMicrotask(()=>{if(player?.running)player.stop('blocked');player=null;position=0;drawAt(0);$('landing').classList.remove('hidden');$('landingTitle').textContent=movie.name;$('landingDesc').textContent='Tap Play to enable speech and music.';$('beginBtn').classList.remove('hidden');setPlayButton()});}else toast('A speech voice was unavailable on this device.')},
   onAudioError:()=>toast('Full music could not be prepared or audio was unavailable. Playback may use basic synthesis; dialogue will continue.')
- },window,{language:playbackLanguage,subtitles:subtitlesEnabled,voiceMode:preferLocalVoices?'local':'varied'});
+ },playbackAPI,{language:playbackLanguage,subtitles:subtitlesEnabled,voiceMode:preferLocalVoices?'local':'varied'});
  player.start(position);setPlayButton();showControls();
 }
 function togglePlayback(){
@@ -2182,14 +2201,14 @@ function updateVoiceWarning(){
 }
 window.speechSynthesis?.addEventListener?.('voiceschanged',updateVoiceWarning);
 async function openMovie(input,auto=true){
- let token=++loadToken;if(downloadController)downloadController.abort();if(player?.running)player.stop('replace');player=null;movie=null;position=0;ended=false;clearTimeout(hideTimer);
+ let token=++loadToken;if(vrViewer)vrViewer.close();if(downloadController)downloadController.abort();if(player?.running)player.stop('replace');player=null;movie=null;position=0;ended=false;clearTimeout(hideTimer);
  $('voiceWarning').classList.add('hidden');$('languageOverlay').classList.add('hidden');$('hud').classList.add('hidden');$('controls').classList.add('hidden');$('landing').classList.remove('hidden');$('landingTitle').textContent='Opening shared movie';$('landingDesc').textContent='Decoding and validating the movie…';$('linkForm').classList.add('hidden');$('beginBtn').classList.add('hidden');$('errorText').textContent='';
  try{
   let loaded=await MovieFormat.open(input);if(token!==loadToken)return;
   const params=new URLSearchParams(location.search);movie=params.has('clip')?MovieFormat.clipMovie(loaded,params.get('clip')):loaded;document.title=movie.name+' — OpTube UGC';$('movieTitle').textContent=movie.name;drawAt(0);
-  autoplayAttempt=auto&&isEmbedded()&&params.get('autoplay')==='1';
+  if(params.get('vr')==='1')auto=false;autoplayAttempt=auto&&isEmbedded()&&params.get('autoplay')==='1';
   if(auto&&(!MovieFormat.hasAudio(movie)||autoplayAttempt)){startPlayback();return}
-  updateVoiceWarning();$('landingTitle').textContent=movie.name;$('landingDesc').textContent='Tap Play to watch with sound.';$('beginBtn').classList.remove('hidden');
+  updateVoiceWarning();$('landingTitle').textContent=movie.name;$('landingDesc').textContent='Tap Play to watch with sound.';$('beginBtn').classList.remove('hidden');if(params.get('vr')==='1')openVR();
  }catch(err){
   if(token!==loadToken)return;
   $('landingTitle').textContent='Movie link unavailable';$('landingDesc').textContent='Paste a valid OpTube Studio or OpTube UGC movie link.';$('linkForm').classList.remove('hidden');$('errorText').textContent=String(err?.message||err)
@@ -2219,14 +2238,14 @@ $('screen').addEventListener('pointermove',showControls);
 $('togglePlay').onclick=togglePlayback;$('skipBack').onclick=()=>seek(-10);$('skipForward').onclick=()=>seek(10);
 $('languageBtn').onclick=openLanguage;$('audioLanguage').onchange=updateLanguage;$('showSubtitles').onchange=updateLanguage;$('preferLocalVoices').onchange=updateLanguage;$('doneLanguage').onclick=closeLanguage;
 $('downloadBtn').onclick=downloadMovie;$('cancelDownload').onclick=()=>downloadController?.abort();
-$('fullBtn').onclick=toggleFullscreen;
+$('fullBtn').onclick=toggleFullscreen;$('vrBtn').onclick=openVR;
 updateFullscreenButton();document.addEventListener('fullscreenchange',updateFullscreenButton);
 $('beginBtn').onclick=()=>{autoplayAttempt=false;if(!isEmbedded())nativeFullscreen();startPlayback()};
 $('linkForm').onsubmit=e=>{e.preventDefault();openMovie($('linkInput').value,true)};
 $('controls').addEventListener('pointermove',showControls);
 document.addEventListener('keydown',e=>{
  if(!$('languageOverlay').classList.contains('hidden')){if(e.key==='Escape')closeLanguage();return}
- if(!movie||downloading||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target?.isContentEditable||['TEXTAREA','INPUT','SELECT'].includes(e.target?.tagName))return;
+ if(vrViewer||!movie||downloading||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target?.isContentEditable||['TEXTAREA','INPUT','SELECT'].includes(e.target?.tagName))return;
  const key=e.key.toLowerCase();if(e.repeat&&[' ','k','f'].includes(key)){e.preventDefault();return}
  // Preserve native Space activation of focused buttons for accessibility.
  if(key==='k'||key===' '&&e.target?.tagName!=='BUTTON'){e.preventDefault();togglePlayback()}
