@@ -2117,9 +2117,14 @@ return {EDIT_URL,WATCH_URL,toXML,compactXML,parseXML,clipMovie,normalize,encodeX
 const MovieDownload=(()=>{
 "use strict";
 const E=Engine;
+let outputLoading=null;
+function outputTools(api=window){
+ if(api.OpTubeVideoOutput)return Promise.resolve(api.OpTubeVideoOutput);
+ if(!outputLoading)outputLoading=new Promise((resolve,reject)=>{const s=api.document.createElement('script');s.src=api.location?.protocol==='file:'?'https://optu.be/video-output.js':'/video-output.js';s.onload=()=>api.OpTubeVideoOutput?resolve(api.OpTubeVideoOutput):reject(Error('Video finalizer unavailable.'));s.onerror=()=>reject(Error('Could not load video finalizer.'));api.document.head.append(s)}).catch(e=>{outputLoading=null;throw e});return outputLoading;
+}
 const MIME_GROUPS=[
- {ext:'webm',name:'WebM',mimes:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']},
- {ext:'mp4',name:'MP4',mimes:['video/mp4;codecs=avc1.42001E,mp4a.40.2','video/mp4;codecs=avc1.42001E','video/mp4']}
+ {ext:'mp4',name:'MP4',mimes:['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.420028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1.42E01F','video/mp4']},
+ {ext:'webm',name:'WebM',mimes:['video/webm;codecs=vp8,opus','video/webm;codecs=vp8','video/webm;codecs=vp9,opus','video/webm;codecs=vp9','video/webm']}
 ];
 const abortError=()=>new DOMException('Download cancelled.','AbortError');
 function checkAbort(signal){if(signal?.aborted)throw abortError()}
@@ -2184,8 +2189,9 @@ async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{
   })
  }
  try{
-  // Prepare sound on the user gesture when possible, before asynchronous rasterization.
-  stream=canvas.captureStream(movie.frames.some(f=>E.depthMode(f.bg))?60:30);
+  // Render an initial frame before captureStream, especially in Android WebView.
+  await draw(0);checkAbort(signal);
+  stream=canvas.captureStream(/Android/i.test(api.navigator?.userAgent||'')?30:movie.frames.some(f=>E.depthMode(f.bg))?60:30);
   let destination=null;
   if(hasMusic(movie)){
    let Ctor=api.AudioContext||api.webkitAudioContext;if(!Ctor)throw Error('Music recording is unavailable in this browser.');
@@ -2198,7 +2204,6 @@ async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{
    for(let t of tracks)stream.addTrack(t);
    if(!stream.getAudioTracks().length)throw Error('The encoder stream has no music audio track.');
   }
-  await draw(0);checkAbort(signal);
   try{rec=new api.MediaRecorder(stream,{mimeType:format.mime,videoBitsPerSecond:4000000})}catch{rec=new api.MediaRecorder(stream,{mimeType:format.mime})}
   let chunks=[];
   finished=new Promise((resolve,reject)=>{
@@ -2221,7 +2226,10 @@ async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{
   });
   await Promise.race([rendering,finished.then(()=>{throw Error('The recorder ended too soon.')})]);checkAbort(signal);
   complete=true;if(rec.state!=='inactive')rec.stop();
-  let blob=await finished;return blob;
+  let blob=await finished;
+  const output=await outputTools(api);checkAbort(signal);
+  onProgress({format:format.name,elapsed:total,total,progress:1,verifying:true});
+  return (await output.finalize(blob,{api,signal,expected:total,requireAudio:hasMusic(movie),format:format.ext})).blob;
  }finally{
   stopped=true;api.cancelAnimationFrame(raf);if(abortHandler)signal?.removeEventListener('abort',abortHandler);
   if(rec&&rec.state!=='inactive')try{rec.stop()}catch{}
@@ -2245,8 +2253,8 @@ async function withFallback(movie,engineSource,options={},api=window){
  return {blob:new Blob([standaloneHTML(movie,engineSource)],{type:'text/html'}),ext:'html',name:'HTML',failures}
 }
 function fileName(movie,ext){let base=String(movie.name||'OpTube movie').trim().replace(/[^\p{L}\p{N} _.-]/gu,'').replace(/\s+/g,'-').slice(0,120);return (base||'OpTube-movie')+'.'+ext}
-function saveFile(blob,name,api=window){let url=api.URL.createObjectURL(blob),a=api.document.createElement('a');a.href=url;a.download=name;a.click();api.setTimeout(()=>api.URL.revokeObjectURL(url),30000)}
-return {MIME_GROUPS,hasMusic,supportedFormats,buildExportTimeline,renderExportFrame,renderVideo,standaloneHTML,withFallback,fileName,saveFile};
+function saveFile(blob,name,api=window){let url=api.URL.createObjectURL(blob),a=api.document.createElement('a');a.href=url;a.download=name;api.document.body.append(a);a.click();a.remove();api.setTimeout(()=>api.URL.revokeObjectURL(url),120000)}
+return {outputTools,MIME_GROUPS,hasMusic,supportedFormats,buildExportTimeline,renderExportFrame,renderVideo,standaloneHTML,withFallback,fileName,saveFile};
 })();
 
 </script><script>
@@ -2570,7 +2578,8 @@ class Mixer{
 }
 async function probe(format,{width=1280,height=720,fps=30,bitrate=4000000,audio=true}={},api=window){
  if(!api.isSecureContext||!api.VideoEncoder||!api.VideoFrame)throw Error('Fast export needs WebCodecs in a secure page. Try current Chrome or Edge over HTTPS.');
- let codecList=format==='mp4'?['avc1.42002A','avc1.42E02A','avc1.420028','avc1.42E028',...(height<=720&&fps<=30?['avc1.42001F','avc1.42E01F']:[])]:['vp09.00.41.08','vp09.00.40.08','vp8'];
+ let mobile=/Android/i.test(api.navigator?.userAgent||''),small=Math.min(width,height)<=720&&Math.max(width,height)<=1280&&fps<=30;
+ let codecList=format==='mp4'?[...(mobile&&small?['avc1.42E01F','avc1.42001F']:[]),'avc1.420028','avc1.42E028','avc1.42002A','avc1.42E02A',...(small&&!mobile?['avc1.42001F','avc1.42E01F']:[])]:mobile?['vp8','vp09.00.40.08','vp09.00.41.08']:['vp09.00.41.08','vp09.00.40.08','vp8'];
  let videoConfig=null;
  for(let codec of codecList){
   let config={codec,width,height,framerate:fps,bitrate,latencyMode:'realtime',hardwareAcceleration:'no-preference',...(format==='mp4'?{avc:{format:'avc'}}:{})};
@@ -3192,7 +3201,7 @@ function checkSharedHash(){
  if(h.startsWith('#movie-'))loadSharedMovie(h,true,false);
 }
 const filename=ext=>(movie.name.trim()||'OpTube movie').replace(/[^a-z0-9 _.-]/gi,'').replace(/\s+/g,'-')+'.'+ext;
-function download(data,type,ext){let blob=data instanceof Blob?data:new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename(ext);a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+function download(data,type,ext){let blob=data instanceof Blob?data:new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename(ext);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000)}
 function svgWrap(a){return '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">'+a+'</svg>'}
 function exportSMIL(){let plan=MovieDownload.buildExportTimeline(movie,{language:playbackLanguage},window),total=plan.total,rate=Math.min(12,Math.max(.2,1600/total)),samples=Math.max(1,Math.ceil(total*rate)),step=total/samples,parts=['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">','<title>'+esc(movie.name)+'</title>','<desc>OpTube Animation Studio SMIL export. Visual animation with dialogue captions; speech audio and music are not embedded.</desc>'];
 if(samples===1){parts.push(MovieDownload.renderExportFrame(plan,0,{faceVectorOnly:true}),'</svg>');return parts.join('\n')}for(let i=0;i<samples;i++){let b=i*step;let a=MovieDownload.renderExportFrame(plan,b,{faceVectorOnly:true}).replaceAll('sceneWipe','sceneWipe'+i);parts.push('<g visibility="'+(i===0?'visible':'hidden')+'">'+a+'<animate attributeName="visibility" values="'+(i===0?'visible;hidden;hidden':i===samples-1?'hidden;visible;visible':'hidden;visible;hidden;hidden')+'" keyTimes="'+(i===0?'0;'+(step/total)+';1':i===samples-1?'0;'+(b/total)+';1':'0;'+(b/total)+';'+((b+step)/total)+';1')+'" dur="'+total+'s" repeatCount="indefinite" calcMode="discrete"/></g>')}parts.push('</svg>');return parts.join('\n')}
@@ -3208,14 +3217,14 @@ async function exportVideo(format){
  modal('Rendering video','Keep this tab open until the export is complete.','<p id="renderText">Preparing…</p><div class="progress"><div id="renderProgress" style="width:0%"></div></div><p class="form-note">Imported music is recorded into the soundtrack. Browser TTS audio cannot be captured, so dialogue is permanently subtitled in your selected language, with extra reading time where needed. Use XML or HTML for live TTS.</p>','<button class="button neutral" id="cancelRender">Cancel</button>');
  const abort=()=>controller.abort(),cancel=()=>{abort();closeModal()};$('closeDialog').onclick=$('cancelRender').onclick=cancel;dialog.addEventListener('cancel',abort,{once:true});
  try{
-  let blob=await MovieDownload.renderVideo(current,info,{signal:controller.signal,language,onProgress:p=>{if($('renderProgress')){$('renderProgress').style.width=100*p.progress+'%';$('renderText').textContent='Rendering '+p.elapsed.toFixed(1)+' / '+p.total.toFixed(1)+' seconds'}}},window);
-  if(!controller.signal.aborted){download(blob,blob.type,info.ext);closeModal();notice('Video exported with dialogue subtitles and imported music, if present.')}
+  let blob=await MovieDownload.renderVideo(current,info,{signal:controller.signal,language,onProgress:p=>{if($('renderProgress')){$('renderProgress').style.width=100*p.progress+'%';$('renderText').textContent=p.verifying?'Checking exported video…':'Rendering '+p.elapsed.toFixed(1)+' / '+p.total.toFixed(1)+' seconds'}}},window);
+  if(!controller.signal.aborted){const output=await MovieDownload.outputTools(window);closeModal();notice(output.save(blob,MovieDownload.fileName(current,info.ext)))}
  }catch(e){if(!controller.signal.aborted){closeModal();notice(e.message+' Try another video format or HTML.')}}finally{dialog.removeEventListener('cancel',abort);exporting=false}
 }
 /* Fast export workflow: local voice pack, explicit output settings, optional direct file streaming. */
 const WINDOWS_VOICE_HELPER="# Generates OpTube voice-pack WAV files with Windows' installed System.Speech voices.\n# No internet access, credentials, or third-party software required.\n# Usage: powershell.exe -NoProfile -File \".\\OpTube Voice Pack.ps1\" -Request \".\\movie-voice-request.json\"\nparam([string]$Request, [string]$OutputDirectory)\n$ErrorActionPreference = 'Stop'\nAdd-Type -AssemblyName System.Speech\nif (-not $Request) {\n    Add-Type -AssemblyName System.Windows.Forms\n    $dialog = New-Object System.Windows.Forms.OpenFileDialog\n    $dialog.Title = 'Select the OpTube voice request JSON'\n    $dialog.Filter = 'Voice request (*.json)|*.json'\n    if ($dialog.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }\n    $Request = $dialog.FileName\n}\n$Request = (Resolve-Path -LiteralPath $Request).Path\n$manifest = Get-Content -LiteralPath $Request -Raw -Encoding UTF8 | ConvertFrom-Json\nif ($manifest.schema -ne 'OpTube Voice Pack Request v1') { throw 'Not an OpTube Voice Pack Request v1 file.' }\nif (-not $OutputDirectory) {\n    $OutputDirectory = Join-Path (Split-Path -Parent $Request) (([IO.Path]::GetFileNameWithoutExtension($Request)) + '-WAV')\n}\n[IO.Directory]::CreateDirectory([IO.Path]::GetFullPath($OutputDirectory)) | Out-Null\n$OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)\n$synth = New-Object System.Speech.Synthesis.SpeechSynthesizer\n$installed = @($synth.GetInstalledVoices() | Where-Object { $_.Enabled } | ForEach-Object { $_.VoiceInfo } | Sort-Object Name)\nif (-not $installed.Count) { throw 'No enabled Windows System.Speech voices were found.' }\nWrite-Host ('Installed voices: ' + (($installed | ForEach-Object { $_.Name + ' (' + $_.Culture.Name + ')' }) -join ', '))\n$format = [System.Speech.AudioFormat.SpeechAudioFormatInfo]::new(22050, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)\n$ok = 0\n$failures = New-Object System.Collections.Generic.List[string]\n$entries = @($manifest.voices)\ntry {\n    for ($i = 0; $i -lt $entries.Count; $i++) {\n        $e = $entries[$i]\n        $name = [string]$e.filename\n        if ($name -notmatch '^cue-[a-f0-9]{64}\\.wav$' -or $name -ne ('cue-' + [string]$e.id + '.wav')) { throw 'Invalid or unsafe cue filename.' }\n        $target = Join-Path $OutputDirectory $name\n        if ((Test-Path -LiteralPath $target -PathType Leaf) -and (Get-Item -LiteralPath $target).Length -gt 44) { $ok++; continue }\n        $temp = Join-Path $OutputDirectory ($name + '.' + [Guid]::NewGuid().ToString('N') + '.tmp')\n        $language = [string]$e.language\n        $base = ($language -split '-')[0]\n        $compatible = @($installed | Where-Object { ($_.Culture.Name -split '-')[0] -eq $base })\n        if (-not $compatible.Count) {\n            $failures.Add(\"$($e.speaker) [$language] - No installed compatible System.Speech voice: $name\")\n            continue\n        }\n        $exact = @($compatible | Where-Object { $_.Name -eq [string]$e.voice })\n        if ($exact.Count) { $voice = $exact[0] }\n        else {\n            # Distribute characters over available voices while retaining their language.\n            $slot = [Math]::Max(0, [long]$e.slot)\n            $voice = $compatible[$slot % $compatible.Count]\n        }\n        $culture = $voice.Culture.Name\n        if (-not $culture) { $culture = $language }\n        $rateNumber = [Math]::Max(0.5, [Math]::Min(2.5, [double]$e.rate))\n        $pitchNumber = [Math]::Max(0.5, [Math]::Min(1.5, [double]$e.pitch))\n        $rate = [Math]::Round(($rateNumber - 1) * 100)\n        $pitch = [Math]::Round(($pitchNumber - 1) * 100)\n        $cultureEsc = [Security.SecurityElement]::Escape($culture)\n        $txt = [Security.SecurityElement]::Escape([string]$e.text)\n        $rateText = ('{0:+0;-0;0}%' -f $rate)\n        $pitchText = ('{0:+0;-0;0}%' -f $pitch)\n        $ssml = '<speak xmlns=\"http://www.w3.org/2001/10/synthesis\" version=\"1.0\" xml:lang=\"' + $cultureEsc + '\"><prosody rate=\"' + $rateText + '\" pitch=\"' + $pitchText + '\">' + $txt + '<\/prosody><\/speak>'\n        try {\n            $synth.SelectVoice($voice.Name)\n            $synth.SetOutputToWaveFile($temp, $format)\n            try { $synth.SpeakSsml($ssml) } finally { $synth.SetOutputToNull() }\n            if ((Get-Item -LiteralPath $temp).Length -le 44) { throw 'Empty speech output' }\n            Move-Item -LiteralPath $temp -Destination $target -Force\n            $ok++\n        } catch {\n            try { $synth.SetOutputToNull() } catch {}\n            if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force }\n            $failures.Add(\"$($e.speaker) [$language] $name - $($_.Exception.Message)\")\n        }\n        Write-Progress -Activity 'Generating OpTube dialogue' -Status \"$($i+1) / $($entries.Count): $($voice.Name)\" -PercentComplete ((($i+1)/[Math]::Max(1,$entries.Count))*100)\n    }\n} finally {\n    $synth.Dispose()\n    Write-Progress -Activity 'Generating OpTube dialogue' -Completed\n}\nWrite-Host \"Voice pack: $OutputDirectory\"\nWrite-Host \"$ok / $($entries.Count) clips ready. Select this folder in OpTube Studio.\"\nif ($failures.Count) {\n    $log = Join-Path $OutputDirectory 'missing-voices.txt'\n    $failures | Set-Content -LiteralPath $log -Encoding UTF8\n    Write-Warning \"$($failures.Count) clips were not generated. See $log. Install compatible voices or supply 16-bit PCM WAV files with the required filenames, then rerun.\"\n    exit 1\n}\n";
 let fastVoiceFiles=[];
-function saveExportBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+function saveExportBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000)}
 async function fastVideoDialog(format){
  if(exporting)return;
  if(playing)stop();
@@ -3288,8 +3297,10 @@ async function fastVideoDialog(format){
     $('fastRenderDetail').textContent=(p.rate>0?'Average '+p.rate.toFixed(2)+'× playback speed · ':'')+(direct?'Writing directly to disk':'Preparing a regular download');
    }},window);
    if(controller.signal.aborted)return;
-   if(result.blob)saveExportBlob(result.blob,MovieDownload.fileName(current,format));
-   closeModal();notice('Fast '+format.toUpperCase()+' exported'+(result.voice?' with speech audio':'')+(result.audio?' and soundtrack':'')+'.');
+   let readyMessage='Saved · playback checked.';
+   if(result.blob){$('renderText').textContent='Checking exported video…';const output=await MovieDownload.outputTools(window);const checked=await output.finalize(result.blob,{api:window,signal:controller.signal,expected:result.total,requireAudio:result.audio,format});closeModal();readyMessage=output.save(checked.blob,MovieDownload.fileName(current,format))}
+   else if(handle){const output=await MovieDownload.outputTools(window);await output.verifyPlayback(await handle.getFile(),{api:window,signal:controller.signal,expected:result.total})}
+   if(!result.blob)closeModal();notice(readyMessage);
   }catch(e){
    if(writable)try{await writable.abort()}catch{}
    if(controller.signal.aborted){closeModal();notice('Export cancelled.');return}
