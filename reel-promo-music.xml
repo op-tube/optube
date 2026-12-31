@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CHILLSPACE MUSIC FORMAT (CSMF) v1.1 — AI AUTHORING CONTRACT
+  Generate native CSMF, not MusicXML, MIDI XML, or a generic score format. Output one complete UTF-8 XML document, with no Markdown fences or surrounding prose in the saved file. Prefer flat compact events for AI generation; repeated patterns also work. The Player accepts regular XML, compact XML, minified single-line XML and compressed song links.
+  
+  STRUCTURE
+  Root: <chillspace-music version="1.1">. Direct children: metadata, layers, events. Metadata: title (text), source (text), tempo bpm (positive number), key rootPc (integer 0–11) and name, scale type/name/intervals, duration bars and totalBeats. Use 1–256 bars and totalBeats = bars × 4. For unrestricted pitches use chromatic as in the example. rootPc 0=C, 1=C#, 2=D, 3=D#, 4=E, 5=F, 6=F#, 7=G, 8=G#, 9=A, 10=A#, 11=B.
+  
+  LAYERS
+  Each <layer/> belongs inside <layers>. Give each a unique id (e.g. lead, bass, drums), name, type="notes" or type="drum", instrument, octaveShift (integer octaves; use 0 unless needed), volume (0–1, NOT percent). Optional color is a CSS hex color; wave for synth: sine, triangle, square, sawtooth. Exact pitched instrument IDs: piano, electricPiano, bassGuitar, churchBells, celesta, musicBox, flute, organ, strings, harp, synth. Standard percussion: type="drum" instrument="drumKit". Do not invent instrument IDs or use sampledVoice for new songs. The four voice-engine checkboxes (Cantor, Klattsch, UTAU.js, Voice samples) are global playback/WAV settings, not XML instruments. Any combination is allowed; default Cantor + Voice samples. Cantor always synthesizes consonants using Klattsch. Voice samples blend recorded consonants and quiet vowels into any selected synth; when used alone, vowels are louder and Klattsch fills unrecorded consonants. Auto-tune microphone takes, their split/move/delete edits, and the recording guide option are local audio settings; they never appear in XML, MIDI or compressed song URLs.
+  
+  EVENTS AND TIMING
+  Each <e t="0" d="0.25" n="60" l="lead"/> is one note. t = absolute start in beats from zero, d = duration in beats, n = integer MIDI pitch, l = exact declared layer id. All four attributes are required for AI output. Use nonnegative t, positive d, both multiples of 0.25. One beat = quarter note; 0.25 = sixteenth, 0.5 = eighth, 1 = quarter, 2 = half, 4 = whole. Bar 1 starts at 0, bar 2 at 4, bar 3 at 8. Do not use seconds, ticks, bar numbers or note names for t/d/n. End t+d must not exceed totalBeats. Rests are gaps, not events. Chords are separate events with identical t and l, different n. Use MIDI 0–127 for pitched notes; C3=48, C4=60, D4=62, E4=64, F4=65, G4=67, A4=69, B4=71, C5=72. Semitones increment by 1. Prefer musically sensible registers. Sort events by t; for equal t use layer id then pitch. Avoid duplicate events.
+  Full alternative syntax: <event time="0" duration="0.25" notes="60" layerId="lead"/>. Do not mix naming conventions within an event. The importer accepts space-separated pitches but one event per pitch is recommended. Layer settings govern playback; do not use event-level instrument or velocity to control mixing.
+  
+  DRUMS
+  Use only these standard drum row pitches: 36 kick, 38 snare, 39 clap, 45 low tom, 50 high tom, 42 closed hat, 46 open hat, 49 crash, 51 ride. Use the same beat grid as pitched notes. Do not use note names or arbitrary MIDI percussion numbers. Use compact events without kind; the layer determines percussion. Legacy voiceConsonants layers are not recommended for new songs.
+  
+  VOCALS
+  Put lyrics="ha; la; ai; ei" on a pitched layer, normally instrument="piano". Do not put lyric tags inside events for new songs. The importer reads layer lyrics; event lyric attributes are legacy sampledVoice data. Each nonempty semicolon-separated syllable maps to exactly one note, sorted by start time then ascending pitch, regardless of duration or rests. Use a monophonic vocal layer and exactly one syllable per note; empty entries are discarded, so they cannot skip notes. Put instrumental notes in a separate layer without lyrics. Use phonetic syllables, not ordinary English spelling. Lowercase a, e, i, o, u; ai and ei are distinct diphthongs; ch, sh, ng, th are digraphs. ch is the affricate ㅊ (church), never k/ㅋ. o is a steady ㅗ vowel, never an 어우 glide; explicit uppercase OW requests the glide instead. Explicit uppercase ARPABET is also accepted, e.g. AH P; L AE; AY; EY. Supported ARPABET plus pure O: IY IH EH AE AA AO O AH UH UW ER AY AW EY OW OY W Y R L M N NG F TH S SH V DH Z ZH HH P B T D K G CH JH. Do not include stress digits. Engine pronunciation may differ. MIDI export does not reproduce synthesized vocals.
+  
+  OPTIONAL COMPRESSION
+  Prefer flat events for AI generation. A reusable pattern inside events is <c id="1" t="0" length="4"><e t="0" d="1" n="60" l="keys"/></c>. Its child times are relative to the pattern start. <p id="1" t="4"/> repeats it at absolute beat 4. Define each pattern once; use unique IDs, no nested patterns, no undefined references. The original plays at its own t as well as at each repeat. Definitions may be referenced before or after their placement. Repeats are NOT cumulative; every p has an absolute start time. Compact files can omit layer name, color and wave; defaults are applied. length describes pattern span; it does not truncate notes. Count expanded notes when assigning lyrics. Do not also write literal duplicates of repeated notes; the importer removes exact flat copies of pattern events for compatibility with older compact exports.
+  
+  XML SAFETY AND FINAL CHECK
+  Use straight double quotes, close every tag, and escape ampersand as &amp;, less-than as &lt;, and double quote inside attributes as &quot;. No unescaped ampersands, HTML entities such as &nbsp;, DTDs, or comments containing two consecutive hyphens. Never output ellipses, placeholder events, or truncated XML. Before delivery, parse the complete document with an XML parser if available; then check root, sections, unique layer IDs, all event references, finite numeric values, grid alignment, valid pitches/instruments, duration bounds, and exact lyric counts. XML well-formedness alone does not guarantee a playable song. If a long song exceeds output limits, generate a complete shorter song or use valid pattern compression rather than cutting off the document.
+  
+  SELF-CONTAINED SONG URLs (CSMF share-link format v1)
+  Share a whole song as https://chillspace.ai/music/#song=CODEC.PAYLOAD, with CODEC exactly x1 or b1 (lowercase). The fragment is read locally by the Player; it is NOT sent to the web server. No database, API key, upload or request to the website is needed to create or decode it. A valid song link must contain at least one note; never encode an empty layer array or count=0 for every layer. Verify decoded note counts against the source song. Links with the previous /music path (without a trailing slash) still work. A recipient opens the URL and presses Play. Paste full URLs into the Player too. Never invent or hand-type a compressed payload: run real compression code and verify the decoded song. For AI edits, decode first, change musical data, then re-encode. If you cannot execute code, send valid XML instead.
+  
+  COMMON WIRE FORMAT
+  PAYLOAD is unpadded RFC 4648 Base64url (A-Z, a-z, 0-9, underscore, hyphen) of zlib-wrapped DEFLATE compressed bytes (Python zlib.compress; browser CompressionStream("deflate")). NOT raw DEFLATE, gzip, hex, URI-encoded XML or ordinary Base64 with + and /. Restore any necessary "=" padding before decoding. For either codec the decompressed bytes must be <= 2 MiB, and the whole ASCII URL <= 16,000 characters including prefix. The Player accepts at most 5,000 notes and 128 layers per shared song, 1–256 bars, BPM 40–440, octaveShift -2 to 2, scale types chromatic, major, minor, harmonicMinor, melodicMinor, dorian, phrygian, lydian, mixolydian, majorPent, minorPent, wholeTone, blues. Shared links support the standard pitched instruments and drumKit listed above; not legacy voiceConsonants or sampledVoice. Voice engine selection and audio assets are local settings, not encoded. Auto-tune microphone recordings are session-only audio; WAV export includes tuned takes, while XML, MIDI, Library saves and song links retain the original pitched guide notes. For links above 5,000 characters share directly; smaller links can optionally be shortened with is.gd or another service. A shortener creates an external mapping, so test it preserves the entire fragment. If both codecs exceed 16,000 characters, send XML instead.
+  
+  X1 (simplest to generate from XML)
+  UTF-8 flat CSMF 1.1 XML, with no XML comments, DTDs or BOM. Use the structure below, with all attributes shown even when empty/default. REQUIRED metadata: title, tempo bpm, key rootPc, scale type, duration totalBeats (bars also recommended). Every layer must supply id, name, type, instrument, octaveShift, volume, wave, color, lyrics. Use wave="triangle", color="#e94d91", lyrics="" when unspecified. Use one flat <e t="..." d="..." n="..." l="..."/> per pitch, expand all c/p patterns, no event-level lyric attributes. The link decoder requires this canonical flat representation, even though the ordinary XML importer accepts repeat tags and missing defaults. Escape XML text and attribute values correctly; use &#10;, &#13;, &#9; for literal newline, carriage return or tab in attributes. Example canonical X1 payload before compression:
+  <chillspace-music version="1.1"><metadata><title>Hello</title><tempo bpm="120"/><key rootPc="0"/><scale type="chromatic"/><duration bars="1" totalBeats="4"/></metadata><layers><layer id="lead" name="Lead" type="notes" instrument="piano" octaveShift="0" volume="0.8" wave="triangle" color="#e94d91" lyrics="ha; la"/></layers><events><e t="0" d="0.5" n="60" l="lead"/><e t="1" d="1" n="64" l="lead"/></events></chillspace-music>
+  
+  B1 (usually much smaller, for longer songs)
+  Decompressed data = ULEB128(header byte length) + header UTF-8 JSON + note streams. No separator, magic bytes, BOM or newline between fields. ULEB128 is unsigned little-endian base-128: emit low 7 bits, set bit 7 if more bytes follow, shift right by 7, repeat until zero. For example 0 = 00, 127 = 7f, 128 = 80 01 (hex). Header length counts UTF-8 bytes, NOT characters.
+  Exact JSON header shape (no notes arrays in the header):
+  {"title":"Hello","tempo":120,"tonic":0,"scale":"chromatic","steps":32,"layers":[{"id":"lead","name":"Lead","type":"notes","instrument":"piano","octave":0,"volume":0.8,"wave":"triangle","color":"#e94d91","lyrics":"ha; la","count":2}]}
+  IMPORTANT: There are EIGHT internal ticks per beat (32 per bar); one sixteenth-note equals TWO ticks. For 1 bar, steps=32. Convert XML t and d to tick integers by multiplying by 8; for normal sixteenth-note grid use even values. Keep notes within steps. For each layer in header order, sort notes by (step, pitch), and write THREE consecutive streams of exactly count unsigned LEB128 integers each:
+  1. DELTA start steps. Start previous=0 for EACH layer; write step-previous, then previous=step. Simultaneous notes use delta 0.
+  2. PITCH values offset by +36 (MIDI pitch 60 is encoded as 96).
+  3. LENGTH values in ticks (NOT beats).
+  Then start the next layer; do not interleave the three streams. No trailing bytes. The example notes (step=0,pitch=60,length=4) and (step=8,pitch=64,length=8) encode to six bytes 00 08 60 64 04 08 (hex). Lyrics remain one semicolon-separated string per layer, ordered by note onset then pitch. B1 limits: titles/layer names <= 4096 characters, unique nonempty IDs <= 512, lyrics <= 250,000 characters per layer. Color must be a hex CSS color; wave sine/triangle/square/sawtooth. Use ordinary MIDI 0–127 for pitched notes and the standard drum pitches above.
+  
+  RUNNABLE PYTHON REFERENCE (standard library; Python 3)
+  Use make_x1(canonical_xml) for flat XML, make_b1(song) for a dict in the B1 header shape with each layer containing notes=[{"step":0,"pitch":60,"length":4}, ...] instead of count. read_link(url) returns XML for BOTH codecs, including binary links from the Editor. The app compares both encoded lengths and uses the shorter. An AI with a Python runtime can run this code without installing a package or contacting the website. Input must obey the limits and schema above.
+  
+  import base64, json, zlib
+  from urllib.parse import urlsplit
+  import xml.etree.ElementTree as ET
+  BASE = "https://chillspace.ai/music/#song="
+  LIMIT = 2 * 1024 * 1024
+  
+  def pack(codec, raw):
+      if len(raw) > LIMIT:
+          raise ValueError("Data too large")
+      payload = base64.urlsafe_b64encode(zlib.compress(raw)).decode("ascii").rstrip("=")
+      return BASE + codec + "." + payload
+  
+  def make_x1(canonical_xml):
+      ET.fromstring(canonical_xml)
+      return pack("x1", canonical_xml.encode("utf-8"))
+  
+  def uleb(n):
+      if not isinstance(n, int) or n < 0:
+          raise ValueError("Invalid unsigned integer")
+      out = bytearray()
+      while n >= 128:
+          out.append((n & 127) | 128)
+          n >>= 7
+      out.append(n)
+      return bytes(out)
+  
+  def make_b1(song):
+      header = {k:v for k,v in song.items() if k != "layers"}
+      header["layers"] = []
+      body = bytearray()
+      for layer in song["layers"]:
+          notes = sorted(layer["notes"], key=lambda n:(n["step"], n["pitch"]))
+          header["layers"].append(dict({k:v for k,v in layer.items() if k != "notes"}, count=len(notes)))
+          prev = 0
+          for n in notes:
+              body.extend(uleb(n["step"] - prev))
+              prev = n["step"]
+          for n in notes:
+              body.extend(uleb(n["pitch"] + 36))
+          for n in notes:
+              body.extend(uleb(n["length"]))
+      h = json.dumps(header, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+      return pack("b1", uleb(len(h)) + h + body)
+  
+  def read_link(url):
+      fragment = urlsplit(url).fragment
+      if not fragment.startswith("song=") or len(BASE) + len(fragment[5:]) > 16000:
+          raise ValueError("Invalid or oversized URL")
+      codec, payload = fragment[5:].split(".", 1)
+      if not payload or any(c not in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-" for c in payload):
+          raise ValueError("Invalid base64url")
+      compressed = base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))
+      d = zlib.decompressobj()
+      raw = d.decompress(compressed, LIMIT + 1)
+      if len(raw) > LIMIT or not d.eof or d.unused_data:
+          raise ValueError("Oversized or invalid stream")
+      if codec == "x1":
+          text = raw.decode("utf-8")
+          ET.fromstring(text)
+          return text
+      if codec != "b1":
+          raise ValueError("Unknown codec")
+      pos = 0
+      def get():
+          nonlocal pos
+          result = 0
+          for i in range(5):
+              if pos >= len(raw):
+                  raise ValueError("Truncated integer")
+              b = raw[pos]
+              pos += 1
+              result |= (b & 127) << (7*i)
+              if b < 128:
+                  return result
+          raise ValueError("Invalid integer")
+      size = get()
+      h = json.loads(raw[pos:pos+size].decode("utf-8"))
+      pos += size
+      if not 1 <= len(h["layers"]) <= 128:
+          raise ValueError("Invalid layer count")
+      if not 1 <= h["steps"] <= 8192:
+          raise ValueError("Invalid song length")
+      root = ET.Element("chillspace-music", version="1.1")
+      m = ET.SubElement(root, "metadata")
+      ET.SubElement(m, "title").text = h["title"]
+      ET.SubElement(m, "tempo", bpm=str(h["tempo"]))
+      ET.SubElement(m, "key", rootPc=str(h["tonic"]))
+      ET.SubElement(m, "scale", type=h["scale"])
+      ET.SubElement(m, "duration", bars=str((h["steps"]+31)//32), totalBeats=str(h["steps"]/8))
+      layers = ET.SubElement(root, "layers")
+      events = ET.SubElement(root, "events")
+      count = 0
+      for l in h["layers"]:
+          n = l["count"]
+          count += n
+          if not isinstance(n, int) or n < 0 or count > 5000:
+              raise ValueError("Invalid note count")
+          attrs = {k:str(l[k]) for k in ("id","name","type","instrument","volume","wave","color","lyrics")}
+          attrs["octaveShift"] = str(l["octave"])
+          ET.SubElement(layers, "layer", attrs)
+          starts = []
+          step = 0
+          for _ in range(n):
+              step += get()
+              starts.append(step)
+          pitches = [get()-36 for _ in range(n)]
+          lengths = [get() for _ in range(n)]
+          for t,p,length in zip(starts,pitches,lengths):
+              if not 0 <= t < t+length <= h["steps"]:
+                  raise ValueError("Invalid note time")
+              ET.SubElement(events, "e", t=str(t/8), d=str(length/8), n=str(p), l=l["id"])
+      if pos != len(raw):
+          raise ValueError("Trailing bytes")
+      return ET.tostring(root, encoding="unicode")
+  
+  # Example: url = make_x1(canonical_xml); assert len(url) <= 16000
+  # Or: url = make_b1(song); assert len(url) <= 16000
+  # decoded_xml = read_link(url)
+  # Parse and validate the decoded XML, compare notes, instruments, timing and lyrics
+  # to your original, then send the complete URL as plain text. Never truncate it.
+  
+  COMPLETE WORKING TEMPLATE (replace musical content, retain structure)
+  <?xml version="1.0" encoding="UTF-8"?>
+  <chillspace-music version="1.1">
+    <metadata>
+      <title>Example &amp; Test</title>
+      <source>ai-generated</source>
+      <tempo bpm="120"/>
+      <key rootPc="0" name="C"/>
+      <scale name="Chromatic" type="chromatic" intervals="0 1 2 3 4 5 6 7 8 9 10 11"/>
+      <duration bars="1" totalBeats="4"/>
+    </metadata>
+    <layers>
+      <layer id="lead" name="Vocal" type="notes" instrument="piano" octaveShift="0" volume="0.8" lyrics="ha; la; ai; ei"/>
+      <layer id="keys" name="Keys" type="notes" instrument="electricPiano" octaveShift="0" volume="0.4"/>
+      <layer id="drums" name="Drums" type="drum" instrument="drumKit" octaveShift="0" volume="0.6"/>
+    </layers>
+    <events>
+      <e t="0" d="0.5" n="60" l="lead"/>
+      <e t="0" d="2" n="48" l="keys"/>
+      <e t="0" d="2" n="52" l="keys"/>
+      <e t="0" d="2" n="55" l="keys"/>
+      <e t="0" d="0.25" n="36" l="drums"/>
+      <e t="0.75" d="0.75" n="62" l="lead"/>
+      <e t="1" d="0.25" n="38" l="drums"/>
+      <e t="2" d="1" n="64" l="lead"/>
+      <e t="2" d="0.25" n="36" l="drums"/>
+      <e t="3" d="1" n="67" l="lead"/>
+      <e t="3" d="0.25" n="38" l="drums"/>
+    </events>
+  </chillspace-music>
+-->
+<chillspace-music version="1.1">
+  <metadata>
+    <title>My ChillSpace Song</title><source>piano-roll-editor</source>
+    <tempo bpm="112"/><key rootPc="0" name="C"/>
+    <scale name="Chromatic (all notes)" type="chromatic" intervals="0 1 2 3 4 5 6 7 8 9 10 11"/>
+    <duration bars="4" totalBeats="16"/>
+  </metadata>
+  <layers>
+    <layer id="layer-v4hzkeu" name="Melody" type="notes" octaveShift="0" volume="1.00" instrument="piano" wave="triangle" color="#e94d91"/>
+    <layer id="layer-dasd17t" name="Warm chords" type="notes" octaveShift="-1" volume="1.00" instrument="piano" wave="triangle" color="#e94d91"/>
+    <layer id="layer-0armizs" name="Drum kit" type="drum" octaveShift="0" volume="1.00" instrument="drumKit" wave="triangle" color="#15869a"/>
+  </layers>
+  <events>
+    <event time="0.000" duration="0.500" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="0.000" duration="0.500" kind="synth" notes="64" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="0.500" duration="0.500" kind="synth" notes="69" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="1.000" duration="0.500" kind="synth" notes="69" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="1.750" duration="0.500" kind="synth" notes="69" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="2.250" duration="0.500" kind="synth" notes="67" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="3.000" duration="0.500" kind="synth" notes="64" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="3.500" duration="0.500" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="4.000" duration="0.500" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="4.000" duration="0.500" kind="synth" notes="62" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="4.500" duration="0.500" kind="synth" notes="65" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="5.000" duration="0.500" kind="synth" notes="65" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="5.750" duration="0.500" kind="synth" notes="64" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="6.250" duration="0.500" kind="synth" notes="62" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="7.000" duration="0.500" kind="synth" notes="60" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="7.500" duration="0.500" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="8.000" duration="0.500" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="8.000" duration="0.500" kind="synth" notes="57" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="8.500" duration="0.500" kind="synth" notes="62" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="9.000" duration="0.500" kind="synth" notes="62" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="9.750" duration="0.500" kind="synth" notes="60" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="10.250" duration="0.500" kind="synth" notes="59" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="11.000" duration="0.500" kind="synth" notes="57" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="11.500" duration="0.500" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="12.000" duration="0.500" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="12.000" duration="0.500" kind="synth" notes="55" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="12.500" duration="0.500" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="12.500" duration="0.500" kind="synth" notes="57" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="13.000" duration="0.500" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="13.000" duration="0.500" kind="synth" notes="59" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="13.500" duration="0.500" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="13.500" duration="0.500" kind="synth" notes="60" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="14.000" duration="0.250" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="14.000" duration="0.500" kind="synth" notes="62" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="14.250" duration="0.250" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="14.500" duration="0.250" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="14.500" duration="0.500" kind="synth" notes="64" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="14.750" duration="0.250" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="15.000" duration="0.250" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="15.000" duration="0.500" kind="synth" notes="65" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="15.250" duration="0.250" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="15.500" duration="0.250" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+    <event time="15.500" duration="0.500" kind="synth" notes="67" layerId="layer-v4hzkeu" octaveShift="0" instrument="piano" volume="1.00" velocity="0.75"/>
+    <event time="15.750" duration="0.250" kind="kick" notes="36" layerId="layer-0armizs" octaveShift="0" instrument="drumKit" volume="1.00" velocity="0.75"/>
+  </events>
+</chillspace-music>
