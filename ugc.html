@@ -1870,9 +1870,14 @@ return {EDIT_URL,WATCH_URL,toXML,compactXML,parseXML,clipMovie,normalize,encodeX
 const MovieDownload=(()=>{
 "use strict";
 const E=Engine;
+let outputLoading=null;
+function outputTools(api=window){
+ if(api.OpTubeVideoOutput)return Promise.resolve(api.OpTubeVideoOutput);
+ if(!outputLoading)outputLoading=new Promise((resolve,reject)=>{const s=api.document.createElement('script');s.src=api.location?.protocol==='file:'?'https://optu.be/video-output.js':'/video-output.js';s.onload=()=>api.OpTubeVideoOutput?resolve(api.OpTubeVideoOutput):reject(Error('Video finalizer unavailable.'));s.onerror=()=>reject(Error('Could not load video finalizer.'));api.document.head.append(s)}).catch(e=>{outputLoading=null;throw e});return outputLoading;
+}
 const MIME_GROUPS=[
- {ext:'webm',name:'WebM',mimes:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']},
- {ext:'mp4',name:'MP4',mimes:['video/mp4;codecs=avc1.42001E,mp4a.40.2','video/mp4;codecs=avc1.42001E','video/mp4']}
+ {ext:'mp4',name:'MP4',mimes:['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.420028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1.42E01F','video/mp4']},
+ {ext:'webm',name:'WebM',mimes:['video/webm;codecs=vp8,opus','video/webm;codecs=vp8','video/webm;codecs=vp9,opus','video/webm;codecs=vp9','video/webm']}
 ];
 const abortError=()=>new DOMException('Download cancelled.','AbortError');
 function checkAbort(signal){if(signal?.aborted)throw abortError()}
@@ -1965,8 +1970,9 @@ async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{
   })
  }
  try{
-  // Prepare sound on the user gesture when possible, before asynchronous rasterization.
-  stream=canvas.captureStream(promo?30:movie.frames.some(f=>E.depthMode(f.bg))?60:30);
+  // Render an initial frame before captureStream, especially in Android WebView.
+  await draw(0);checkAbort(signal);
+  stream=canvas.captureStream(/Android/i.test(api.navigator?.userAgent||'')?30:promo?30:movie.frames.some(f=>E.depthMode(f.bg))?60:30);
   let destination=null;
   if(promo||hasMusic(movie)){
    let Ctor=api.AudioContext||api.webkitAudioContext;if(!Ctor)throw Error('Music recording is unavailable in this browser.');
@@ -1979,7 +1985,6 @@ async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{
    for(let t of tracks)stream.addTrack(t);
    if(!stream.getAudioTracks().length)throw Error('The encoder stream has no music audio track.');
   }
-  await draw(0);checkAbort(signal);
   try{rec=new api.MediaRecorder(stream,{mimeType:format.mime,videoBitsPerSecond:4000000})}catch{rec=new api.MediaRecorder(stream,{mimeType:format.mime})}
   let chunks=[];
   finished=new Promise((resolve,reject)=>{
@@ -2005,7 +2010,10 @@ async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{
   });
   await Promise.race([rendering,finished.then(()=>{throw Error('The recorder ended too soon.')})]);checkAbort(signal);
   complete=true;if(rec.state!=='inactive')rec.stop();
-  let blob=await finished;return blob;
+  let blob=await finished;
+  const output=await outputTools(api);checkAbort(signal);
+  onProgress({format:format.name,elapsed:total,total,progress:1,verifying:true});
+  return (await output.finalize(blob,{api,signal,expected:total,requireAudio:!!promo||hasMusic(movie),format:format.ext})).blob;
  }finally{
   stopped=true;api.cancelAnimationFrame(raf);if(abortHandler)signal?.removeEventListener('abort',abortHandler);
   if(rec&&rec.state!=='inactive')try{rec.stop()}catch{}
@@ -2030,8 +2038,8 @@ async function withFallback(movie,engineSource,options={},api=window){
  return {blob:new Blob([standaloneHTML(movie,engineSource)],{type:'text/html'}),ext:'html',name:'HTML',failures}
 }
 function fileName(movie,ext){let base=String(movie.name||'OpTube movie').trim().replace(/[^\p{L}\p{N} _.-]/gu,'').replace(/\s+/g,'-').slice(0,120);return (base||'OpTube-movie')+'.'+ext}
-function saveFile(blob,name,api=window){let url=api.URL.createObjectURL(blob),a=api.document.createElement('a');a.href=url;a.download=name;a.click();api.setTimeout(()=>api.URL.revokeObjectURL(url),30000)}
-return {MIME_GROUPS,hasMusic,supportedFormats,buildExportTimeline,renderExportFrame,paintReel,renderVideo,standaloneHTML,withFallback,fileName,saveFile};
+function saveFile(blob,name,api=window){let url=api.URL.createObjectURL(blob),a=api.document.createElement('a');a.href=url;a.download=name;api.document.body.append(a);a.click();a.remove();api.setTimeout(()=>api.URL.revokeObjectURL(url),120000)}
+return {outputTools,MIME_GROUPS,hasMusic,supportedFormats,buildExportTimeline,renderExportFrame,paintReel,renderVideo,standaloneHTML,withFallback,fileName,saveFile};
 })();
 
 </script><script>
@@ -2159,7 +2167,7 @@ window.OpTubeReelDownload=async function(source,kind,{signal,onProgress=()=>{}}=
    const image=await tools.svgImage('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">'+art+'</svg>',signal);
    if(isSitcom)MovieDownload.paintReel(context,image,plan,t,promo);else tools.fit(context,image);
   };
-  const r=await tools.exportVideo({draw,seconds,buffer,signal,audioContext:ctx,loopStart,loopEnd,offset,onProgress:p=>onProgress((p.fast?'Fast '+p.format.toUpperCase()+' · '+p.rate.toFixed(1)+'×':'Recording '+p.format.toUpperCase()+' · real time')+' · '+Math.round(p.progress*100)+'%')});
+  const r=await tools.exportVideo({draw,seconds,buffer,signal,audioContext:ctx,loopStart,loopEnd,offset,onProgress:p=>onProgress(p.verifying?'Checking exported video…':(p.fast?'Fast '+p.format.toUpperCase()+' · '+p.rate.toFixed(1)+'×':'Recording '+p.format.toUpperCase()+' · real time')+' · '+Math.round(p.progress*100)+'%')});
   reelAbort(signal);return {blob:r.blob,filename:MovieDownload.fileName({...current,name:current.name+' - OpTube Reel'},r.ext)};
  }finally{reelExportActive=false;if(ctx)try{ctx.close()?.catch?.(()=>{})}catch{}}
 };
@@ -2225,11 +2233,12 @@ async function downloadMovie(){
   let result=await MovieDownload.withFallback(current,engineSource,{
    signal:controller.signal,language:playbackLanguage,
    onAttempt:(format,failures)=>{const fallback=failures.length?'Trying fallback: ':'';$('downloadTitle').textContent=format.name==='HTML'?'Preparing HTML movie':'Rendering '+format.name;$('downloadStatus').textContent=fallback+(format.name==='HTML'?'Creating an offline player with dialogue.':format.name+' video');$('downloadProgress').style.width='0%'},
-   onProgress:p=>{$('downloadProgress').style.width=Math.round(p.progress*100)+'%';$('downloadStatus').textContent='Recording '+p.format+' · '+displayTime(p.elapsed)+' / '+displayTime(p.total)}
+   onProgress:p=>{$('downloadProgress').style.width=Math.round(p.progress*100)+'%';$('downloadStatus').textContent=p.verifying?'Checking exported video…':'Recording '+p.format+' · '+displayTime(p.elapsed)+' / '+displayTime(p.total)}
   });
   if(controller.signal.aborted)return;
-  MovieDownload.saveFile(result.blob,MovieDownload.fileName(current,result.ext));
-  toast(result.name+' downloaded'+(result.ext==='html'?' · includes live TTS':''));
+  const output=await MovieDownload.outputTools(window);
+  if(controller.signal.aborted)return;
+  toast(output.save(result.blob,MovieDownload.fileName(current,result.ext))+(result.ext==='html'?' · Video unavailable; HTML includes live TTS.':''));
  }catch(err){if(err?.name!=='AbortError')toast('Download failed: '+String(err?.message||err))}
  finally{if(downloadController===controller)downloadController=null;downloading=false;$('downloadOverlay').classList.add('hidden');$('controlStatus').textContent=player?.paused?'Paused':'';showControls()}
 }
