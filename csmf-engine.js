@@ -273,7 +273,7 @@ function scheduleUtauVoice(ctx,out,l,n,midi,when,duration){
 
 
 const selections=['cantor','klattsch','utau','samples'];
-const choice=t=>{let ids=Array.isArray(t.voices)?t.voices.filter(x=>selections.includes(x)):['cantor','samples'];if(!ids.length)ids=['cantor','samples'];return Object.fromEntries(selections.map(x=>[x,ids.includes(x)]))};
+const choice=t=>{let ids=Array.isArray(t.voices)?t.voices.filter(x=>selections.includes(x)):['klattsch','samples'];if(!ids.length)ids=['klattsch','samples'];return Object.fromEntries(selections.map(x=>[x,ids.includes(x)]))};
 let prepared=new Set(),proxyCache=new WeakMap(),noises=new WeakMap(),buses=new WeakMap();
 const vocal=n=>!n.drum&&(n.lyric||n.instrument==='sampledVoice');
 const voicePhone=n=>({syllable:{lyric:n.lyric||legacyVowel(n.vowel||'a')}});
