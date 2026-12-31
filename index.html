@@ -4497,10 +4497,10 @@ async function decodeXML(input){
     const A=window.AudioContext||window.webkitAudioContext;if(A){audioContext=new A();audioContext.resume()?.catch?.(()=>{})}
     const tools=await downloadTools(),score=window.ReelExtras.score(item.seed),seconds=item.kind==='Gaming'?30:64*60/score.bpm;
     const {buffer}=await window.ReelExtras.renderScore(item.seed,seconds,signal);
-    let draw,onStart,onStop,live=item.kind==='Gaming';
-    if(live){status.textContent='Restarting game for a 30-second recording…';let source=await gameCaptureCanvas(a,signal);draw=ctx=>tools.fit(ctx,source);onStart=()=>gameSignal(a,false);onStop=()=>gameSignal(a,true)}
+    let draw,onStart,onStop,onRetry,live=item.kind==='Gaming';
+    if(live){status.textContent='Restarting game for a 30-second recording…';let source=await gameCaptureCanvas(a,signal);draw=ctx=>tools.fit(ctx,source);onStart=()=>gameSignal(a,false);onStop=()=>gameSignal(a,true);onRetry=async()=>{status.textContent="Restarting game for fallback recording…";source=await gameCaptureCanvas(a,signal)}}
     else draw=async(ctx,t)=>{const svg=window.ReelExtras.danceArt(item,t*score.bpm/60).replace('<svg ','<svg width="420" height="720" '),img=await tools.svgImage(svg,signal);tools.fit(ctx,img)};
-    const r=await tools.exportVideo({draw,seconds,buffer,signal,audioContext,live,onStart,onStop,onProgress:p=>{if(!signal.aborted)status.textContent=(p.fast?'Fast '+p.format.toUpperCase()+' · '+p.rate.toFixed(1)+'×':'Recording '+p.format.toUpperCase()+' · real time')+' · '+Math.round(p.progress*100)+'%'}});
+    const r=await tools.exportVideo({draw,seconds,buffer,signal,audioContext,live,onStart,onStop,onRetry,onProgress:p=>{if(!signal.aborted)status.textContent=p.verifying?'Checking exported video…':(p.fast?'Fast '+p.format.toUpperCase()+' · '+p.rate.toFixed(1)+'×':'Recording '+p.format.toUpperCase()+' · real time')+' · '+Math.round(p.progress*100)+'%'}});
     result={blob:r.blob,filename:item.title.replace(/[^\p{L}\p{N} _.-]/gu,'').replace(/\s+/g,'-')+'-OpTube-Reel.'+r.ext};
    }else{
     const bridge=a.iframe?.contentWindow?.OpTubeReelDownload;
@@ -4508,8 +4508,9 @@ async function decodeXML(input){
     result=await bridge(window,item.kind==='Sitcom'?'sitcom':'video',{signal,onProgress:p=>{if(!signal.aborted)status.textContent=p}});
    }
    if(signal.aborted)return;if(!result?.blob?.size)throw Error('No download data was produced.');
-   const href=URL.createObjectURL(result.blob),link=document.createElement('a');link.href=href;link.download=result.filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);
-   status.textContent='Video downloaded. Press Play to resume.';
+   const output=await (await downloadTools()).outputTools();
+   if(signal.aborted)return;
+   status.textContent=output.save(result.blob,result.filename)+' Press Play to resume.';
   }catch(e){if(!signal.aborted)status.textContent='Download unavailable: '+String(e?.message||e);else status.textContent='Download cancelled.'}
   finally{if(item.kind==='Gaming')gameSignal(a,true);if(audioContext)try{audioContext.close()?.catch?.(()=>{})}catch{}if(exportJob===job)exportJob=null;button.textContent='↓';button.setAttribute('aria-label',item.kind==='Sitcom'?'Download subtitled clip':'Download Reel video')}
  }
