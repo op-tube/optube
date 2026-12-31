@@ -182,7 +182,7 @@ body[data-theme="light"] .library-footer{color:#64697f}
 <p>Use <code>animation="talk"</code> (or <code>sing</code>, <code>talk-to</code>, <code>walk+talk</code>). <code>text</code> is the default English dialogue; add translations as <code>text-ko</code>, <code>text-es</code>, <code>text-pt-BR</code>, <code>text-ja</code>, <code>text-ru</code> or any valid BCP 47 language ID. The player follows browser locale by default, matches exact then compatible language, then English. The language menu can override audio and turn on subtitles. Supply translations yourself; the engine does not translate automatically. Use <code>voice="en-GB"</code>, <code>rate="1.0"</code>, <code>pitch="1.0"</code>, <code>mouthSync="tts"</code>. Browser TTS availability varies; mouths follow the available speech events and timing.</p>
 <pre>&lt;transition object1=&quot;miso&quot; animation=&quot;walk+talk&quot; frame=&quot;1&quot; duration=&quot;5&quot; autoMatch=&quot;true&quot; text=&quot;A splendid day!&quot; text-ko=&quot;멋진 하루야!&quot; text-es=&quot;¡Un día espléndido!&quot; voice=&quot;en-GB&quot; mouthSync=&quot;tts&quot; /&gt;</pre>
 <p>For soundtrack music import a ChillSpace Music XML through the studio. The movie stores tracks in the root <code>music</code> attribute as an XML-escaped JSON array. Example track (escape quotation marks before placing inside XML): <code>[{"id":"track1","name":"Gentle melody","mode":"tempo","tempo":100,"beats":4,"volume":0.18,"notes":[{"pitch":60,"start":0,"duration":1},{"pitch":64,"start":1,"duration":1}]}]</code>. Notes use MIDI pitches, beat offsets and beat durations. Use <code>mode:"sync"</code> to map one bar per slide, or <code>mode:"tempo"</code> for the score's original tempo. Omit music or use <code>music="[]"</code> for a silent soundtrack.</p>
-<p>For music videos, use <code>animation="dance"</code> on one character or <code>dance-with</code> on two. Set <code>beatSync="music"</code> to match the rhythm of the first imported music track (its original BPM or frame-synced beat grid), and <code>speed="1"</code> for one movement cycle per beat. The dance editor defaults to beat sync for new dance transitions. Compose multiple transitions for choreography. The <code>sing</code> animation uses spoken browser TTS, not pitched vocal synthesis. WebM and MP4 exports record imported music and burn in translated dialogue subtitles; they use estimated reading time for dialogue because native browser TTS is not included in recordings. SVG uses captions but no audio; HTML and XML retain live speech and music.</p>
+<p><strong>Full ChillSpace Music playback:</strong> Import CSMF v1.1 XML in Music tracks, select Full ChillSpace Music, and choose Cantor Digitalis, Klattsch, UTAU.js and/or voice samples. For generated OpTube XML, a music track JSON object may set <code>engine="chillspace"</code> (JSON syntax: <code>"engine":"chillspace"</code>), <code>"voices":["cantor","samples"]</code> and <code>"xml"</code> to the complete escaped CSMF source. Alternatively set <code>musicEngine="chillspace"</code> on the root newbg to opt in existing tracks. The original CSMF source is enough when the track explicitly selects the full engine; its notes are parsed automatically. Legacy tracks retain basic playback. Full synthesis is loaded only for opt-in tracks and works in tempo or one-bar-per-frame mode. Voice engines require a browser with Web Audio; Cantor also needs AudioWorklet. No WebGL, WebGPU or WASM is used. Microphone takes are not included in CSMF XML.</p><p>For music videos, use <code>animation="dance"</code> on one character or <code>dance-with</code> on two. Set <code>beatSync="music"</code> to match the rhythm of the first imported music track (its original BPM or frame-synced beat grid), and <code>speed="1"</code> for one movement cycle per beat. The dance editor defaults to beat sync for new dance transitions. Compose multiple transitions for choreography. The <code>sing</code> animation uses spoken browser TTS, not pitched vocal synthesis. WebM and MP4 exports record imported music and burn in translated dialogue subtitles; they use estimated reading time for dialogue because native browser TTS is not included in recordings. SVG uses captions but no audio; HTML and XML retain live speech and music.</p>
 <pre>&lt;transition object1=&quot;miso&quot; animation=&quot;dance&quot; beatSync=&quot;music&quot; speed=&quot;1&quot; duration=&quot;4&quot; loop=&quot;true&quot; frame=&quot;1&quot; /&gt;</pre>
 <h3 id="svg-rig">5. Custom SVG objects and backgrounds</h3>
 <p>Click Import custom SVG object in the Objects library. SVG assets must contain a positive <code>viewBox</code> (or width and height) and be under 250,000 characters. Artwork without rig tags is a static prop but still moves, scales, rotates and fades. For a character, mark SVG elements or groups with the following attributes. Use the part's local parent-coordinate pivot; place artwork at its rest pose and let the engine add rotations. Use opposite groups for left and right arms/legs. A positive <code>data-cs-pivot-x</code> or y is in the SVG's own coordinate units, not the movie stage.</p>
@@ -1369,23 +1369,79 @@ function render(frame,next,t=null,opt={}){if(!frame)return '';
 }
 function length(movie){return movie.frames.reduce((s,f)=>s+Math.max(.05,num(f.duration,3)),0)}
 function atTime(movie,t){let start=0;for(let i=0;i<movie.frames.length;i++){let f=movie.frames[i],d=Math.max(.05,num(f.duration,3));if(t<start+d||i===movie.frames.length-1)return {frame:f,next:movie.frames[i+1],index:i,t:clamp(t-start,0,d),start};start+=d;}return null}
-function parseMusic(xml,name='Music track'){let doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw Error('This is not valid XML.');let root=doc.documentElement;
-if(root.tagName==='chillspace-music'){
- const layers=Object.fromEntries([...root.querySelectorAll('layers > layer')].map(l=>[l.getAttribute('id'),{instrument:l.getAttribute('instrument')||'piano',wave:l.getAttribute('wave')||'triangle',octave:num(l.getAttribute('octaveShift'),0),volume:clamp(num(l.getAttribute('volume'),1)),drum:l.getAttribute('type')==='drum',name:l.getAttribute('name')||l.getAttribute('id')}]));
- let events=root.querySelector('events'),patterns=new Map(),notes=[],known=new Set();
- function readEvent(el,offset=0){let layer=el.getAttribute('l')||el.getAttribute('layerId'),l=layers[layer];if(!l)return;let start=offset+num(el.getAttribute('t')??el.getAttribute('time'),0),duration=num(el.getAttribute('d')??el.getAttribute('duration'),.25),pitch=el.getAttribute('n')??el.getAttribute('notes');if(pitch==null||start<0||duration<=0)return;for(let p of pitch.trim().split(/\s+/)){let n=num(p,-1);if(n<0||n>127)continue;let k=[layer,start,duration,n].join('|');if(known.has(k))continue;known.add(k);notes.push({pitch:n+(l.drum?0:l.octave*12),start,duration,instrument:l.instrument,wave:l.wave,volume:l.volume,drum:l.drum,layer});}}
- for(let e of events?.children||[]){if(e.tagName==='c')patterns.set(e.getAttribute('id'),e);}
- for(let e of events?.children||[]){if(e.tagName==='e'||e.tagName==='event')readEvent(e);else if(e.tagName==='c'){for(let child of e.children)if(child.tagName==='e'||child.tagName==='event')readEvent(child,num(e.getAttribute('t'),0));}else if(e.tagName==='p'){let pat=patterns.get(e.getAttribute('id'));if(pat)for(let child of pat.children)if(child.tagName==='e'||child.tagName==='event')readEvent(child,num(e.getAttribute('t'),0));}}
- if(!notes.length)throw Error('No playable ChillSpace Music events were found.');
- notes.sort((a,b)=>a.start-b.start||a.pitch-b.pitch);
- return {id:uid('track'),name:root.querySelector('metadata > title')?.textContent||name,tempo:clamp(num(root.querySelector('metadata > tempo')?.getAttribute('bpm'),120),20,440),beats:4,mode:'tempo',volume:.45,notes,xml};
+// CSMF v1.1: preserve layer instruments, lyric-to-note mapping, phonemes,
+// patterns, timing, waveform and the source XML. Only new/opt-in tracks
+// request the separate full playback core.
+function parseFullCSMF(root,xml,name='Music track'){
+ const decimal=(el,long,short,fallback)=>{let raw=el?.getAttribute(long)??(short?el?.getAttribute(short):null);if(raw===null||raw===undefined)return fallback;if(String(raw).trim()===''||!Number.isFinite(Number(raw)))throw Error('Invalid '+long+' in ChillSpace Music XML.');return Number(raw)};
+ if(xml.length>8*1024*1024||/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml.replace(/<!--[\s\S]*?-->/g,'')))throw Error('Unsupported or oversized ChillSpace Music XML.');
+ const events=root.querySelector('events');if(!events)throw Error('CSMF needs an events element.');
+ const explicit=[...root.querySelectorAll('layers > layer')];if(explicit.length>128)throw Error('CSMF supports up to 128 layers.');
+ const layers=new Map(),waves=['sine','triangle','square','sawtooth'];
+ for(let [i,l] of explicit.entries()){
+  const id=l.getAttribute('id')||'layer-'+(i+1);if(layers.has(id))throw Error('Duplicate CSMF layer ID: '+id);
+  const instrument=l.getAttribute('instrument')||'piano',wave=l.getAttribute('wave')||'triangle',octave=decimal(l,'octaveShift',null,0),volume=decimal(l,'volume',null,1);
+  if(!waves.includes(wave)||!Number.isInteger(octave)||Math.abs(octave)>12)throw Error('Invalid CSMF layer settings.');
+  layers.set(id,{id,instrument,wave,octave,volume:clamp(volume),drum:l.getAttribute('type')==='drum'||['drumKit','voiceConsonants'].includes(instrument),lyrics:(l.getAttribute('lyrics')||'').split(';').map(x=>x.trim()).filter(Boolean),notes:[]})
+ }
+ const patterns=new Map(),expanded=[],legacyDrums={kick:36,snare:38,hat:42,crash:49};
+ for(let n of events.children){if(n.tagName==='c'){let id=n.getAttribute('id');if(!id||patterns.has(id))throw Error('Duplicate or missing CSMF pattern ID.');if([...n.children].some(x=>!['event','e'].includes(x.tagName)))throw Error('Patterns may contain only notes.');patterns.set(id,n)}else if(!['event','e','p'].includes(n.tagName))throw Error('Unexpected CSMF event: '+n.tagName)}
+ let expandedCount=0;
+ function append(el,offset,pattern){let t=decimal(el,'time','t',0)+offset,d=decimal(el,'duration','d',.5),kind=el.getAttribute('kind')||el.getAttribute('k')||'',raw=(el.getAttribute('notes')??el.getAttribute('n')??'').trim(),pitches=raw?raw.split(/\s+/).map(Number):Object.hasOwn(legacyDrums,kind)?[legacyDrums[kind]]:[];
+  if(!pitches.length||pitches.some(n=>!Number.isFinite(n))||t<0||d<=0||t+d>1024)throw Error('Invalid CSMF event or 256-bar limit exceeded.');
+  expandedCount+=pitches.length;if(expandedCount>50000)throw Error('CSMF expands to more than 50,000 notes.');
+  const sig=JSON.stringify([t,d,[...el.attributes].filter(a=>!['t','time','d','duration'].includes(a.name)).map(a=>[a.name,a.value]).sort((a,b)=>a[0].localeCompare(b[0]))]);expanded.push({el,t,d,kind,pitches,pattern,sig})
+ }
+ for(let n of events.children){if(['event','e'].includes(n.tagName))append(n,0,false);else if(n.tagName==='c'){for(let e of n.children)append(e,decimal(n,'t','time',0),true)}else{let c=patterns.get(n.getAttribute('id'));if(!c||n.children.length)throw Error('Invalid CSMF pattern repeat.');for(let e of c.children)append(e,decimal(n,'t','time',0),true)}}
+ const repeated=new Set(expanded.filter(x=>x.pattern).map(x=>x.sig)),globalOct=decimal(root.querySelector('metadata > octaveShift'),'value',null,0);
+ for(let {el,t,d,kind,pitches,pattern,sig} of expanded){
+  if(!pattern&&repeated.has(sig))continue;
+  let id=el.getAttribute('layerId')||el.getAttribute('l'),l=id?layers.get(id):layers.get(explicit.length?layers.keys().next().value:null);
+  if(id&&!l)throw Error('CSMF note references unknown layer: '+id);
+  if(!l){let octave=globalOct+decimal(el,'octaveShift',null,0),drum=Object.hasOwn(legacyDrums,kind);if(!Number.isInteger(octave)||Math.abs(octave)>12)throw Error('Invalid legacy CSMF octave.');id=(kind||'synth')+'_'+octave;l=layers.get(id);if(!l){if(layers.size>=128)throw Error('Too many CSMF layers.');let wave=[...root.querySelectorAll('timbres > *')].find(x=>x.tagName===(kind==='synth'?'lead':kind))?.getAttribute('wave');l={id,instrument:drum?'drumKit':({pad:'strings',guitar:'harp',arp:'celesta',bass:'bassGuitar'}[kind]||'piano'),wave:waves.includes(wave)?wave:'triangle',octave,volume:1,drum,lyrics:[],notes:[]};layers.set(id,l)}}
+  // The source app snaps imported notes to a quarter-beat grid.
+  const start=Math.round(t*4)/4,duration=Math.max(.25,Math.round(d*4)/4);
+  if(start+duration>1024)throw Error('CSMF note exceeds 256 bars after alignment.');
+  for(let p of pitches){let drum=l.drum||Object.hasOwn(legacyDrums,kind),instrument=drum&&l.instrument!=='voiceConsonants'?'drumKit':l.instrument;
+   let n={pitch:clamp(Math.round(p)+(drum?0:l.octave*12),-12,132),start,duration,instrument,wave:l.wave,volume:l.volume,drum,layer:l.id};
+   if(instrument==='sampledVoice'){n.lyric=el.getAttribute('lyric')||'';n.vowel=el.getAttribute('vowel')||el.getAttribute('v')||'a'}
+   if(instrument==='voiceConsonants'){n.consonant=el.getAttribute('consonant')||el.getAttribute('c')||'';let sp=decimal(el,'sourcePitch','sp',undefined),sd=decimal(el,'sourceDuration','sd',undefined);if(Number.isFinite(sp))n.sourcePitch=sp;if(Number.isFinite(sd))n.sourceDuration=sd;}
+   l.notes.push(n)
+  }
+ }
+ const notes=[];for(let l of layers.values()){l.notes.sort((a,b)=>a.start-b.start||a.pitch-b.pitch);l.notes.forEach((n,i)=>{if(l.lyrics[i]&&!n.drum)n.lyric=l.lyrics[i];notes.push(n)})}
+ if(!notes.length)throw Error('No playable ChillSpace Music notes found.');notes.sort((a,b)=>a.start-b.start||a.pitch-b.pitch);
+ return {id:uid('track'),name:root.querySelector('metadata > title')?.textContent||name,tempo:clamp(decimal(root.querySelector('metadata > tempo'),'bpm',null,112),20,440),beats:4,mode:'tempo',volume:.45,notes,xml,engine:'chillspace',csmfVersion:1,voices:['cantor','samples']}
 }
+const fullMusicTrack=t=>['chillspace','csmf','chillspace-music'].includes(String(t?.engine||'').toLowerCase());
+function upgradeFullMusic(music,rootEngine){
+ return (music||[]).map(t=>{
+  if(!fullMusicTrack(t)&&!['chillspace','csmf','chillspace-music'].includes(String(rootEngine||'').toLowerCase()))return t;
+  const track={...t,engine:'chillspace'};
+  if(track.csmfVersion!==1&&typeof track.xml==='string'&&/<chillspace-music\b/i.test(track.xml)){const p=parseMusic(track.xml,track.name);return {...p,...track,engine:'chillspace',notes:p.notes,csmfVersion:1,voices:track.voices||p.voices}}
+  return track;
+ }).filter(t=>Array.isArray(t.notes));
+}
+let fullMusicLoading;
+function hasFullMusic(movie){return (movie.music||[]).some(fullMusicTrack)}
+async function prepareMusic(movie,api=typeof window==='undefined'?{}:window){
+ const tracks=(movie.music||[]).filter(fullMusicTrack);if(!tracks.length)return;
+ if(!api.ChillSpaceFullMusic){
+  if(!api.document?.createElement)throw Error('Full ChillSpace Music engine requires a web browser.');
+  fullMusicLoading=fullMusicLoading||new Promise((resolve,reject)=>{const script=api.document.createElement('script');script.src='https://optu.be/csmf-engine.js';script.onload=()=>api.ChillSpaceFullMusic?resolve(api.ChillSpaceFullMusic):reject(Error('Full music engine unavailable.'));script.onerror=()=>reject(Error('Could not load ChillSpace Music engine.'));api.document.head.appendChild(script)}).catch(e=>{fullMusicLoading=null;throw e});
+  await fullMusicLoading;
+ }
+ await api.ChillSpaceFullMusic.prepare(tracks);
+}
+
+function parseMusic(xml,name='Music track'){let doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw Error('This is not valid XML.');let root=doc.documentElement;
+if(root.tagName==='chillspace-music')return parseFullCSMF(root,xml,name);
 let tempo=num(root.getAttribute('tempo')||root.getAttribute('bpm')||doc.querySelector('tempo')?.textContent||doc.querySelector('sound[tempo]')?.getAttribute('tempo'),120),beats=num(root.getAttribute('beatsPerBar')||doc.querySelector('beats')?.textContent,4),div=num(doc.querySelector('divisions')?.textContent,1),notes=[],cursor=0;
 let nlist=[...doc.querySelectorAll('note, Note, event, tone')];let midi=s=>{if(s==null)return null;if(/^\d+(\.\d+)?$/.test(s))return +s;let m=String(s).match(/^([A-Ga-g])([#b]?)(-?\d+)$/);return m?12*(+m[3]+1)+({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1].toUpperCase()])+(m[2]==='#'?1:m[2]==='b'?-1:0):null;};
 for(let el of nlist){let a=k=>el.getAttribute(k),step=el.querySelector('step')?.textContent,oct=el.querySelector('octave')?.textContent,alter=num(el.querySelector('alter')?.textContent),pitch=midi(a('midi')||a('pitch')||a('note')||a('name')||(step&&oct?step+oct:null));if(step&&alter)pitch+=alter;let d=Math.max(.05,num(a('duration')||a('length')||a('beats')||el.querySelector('duration')?.textContent,1)/(el.querySelector('duration')?div:1));let start=num(a('start')||a('beat')||a('time'),cursor);if(pitch!==null&&!el.querySelector('rest')&&a('rest')!=='true')notes.push({pitch,start,duration:d});if(!el.hasAttribute('start')&&!el.hasAttribute('beat')&&!el.hasAttribute('time')&&!el.querySelector('chord'))cursor+=d;}
 if(!notes.length)throw Error('No playable note events were found. Expected note elements with pitch (MIDI or C4) and duration in beats, or MusicXML notes.');return {id:uid('track'),name:root.getAttribute('title')||doc.querySelector('work-title')?.textContent||name,tempo:clamp(tempo,20,400),beats:Math.max(1,beats),mode:'tempo',volume:.32,notes,xml};}
-function scheduleMusic(ctx,movie,offset=0,destination=ctx.destination,options={}){let nodes=[],begin=ctx.currentTime+.05,frames=movie.frames,nominal=length(movie);const timeFor=(beat,track)=>{if(track.mode==='sync'){let bar=Math.floor(beat/track.beats),b=beat%track.beats;if(bar>=frames.length)return nominal;let before=frames.slice(0,bar).reduce((a,f)=>a+f.duration,0);return before+b/track.beats*frames[bar].duration;}return beat*60/track.tempo;};
-for(let track of movie.music||[]){if(options.mode==='tempo'&&track.mode==='sync')continue;if(options.mode==='sync'&&track.mode!=='sync')continue;let maxTime=options.unboundedTempo&&track.mode!=='sync'?Infinity:nominal;for(let n of track.notes){let st=timeFor(n.start,track),en=timeFor(n.start+n.duration,track);if(!Number.isFinite(st)||!Number.isFinite(en)||en<=offset||st>=maxTime)continue;let start=begin+Math.max(0,st-offset),end=begin+Math.max(.025,Math.min(en,maxTime)-offset),osc=ctx.createOscillator(),gain=ctx.createGain();const instrumentWaves={piano:'triangle',electricPiano:'sine',bassGuitar:'triangle',churchBells:'sine',celesta:'sine',musicBox:'sine',flute:'sine',organ:'square',strings:'sawtooth',harp:'triangle',synth:n.wave||'triangle'};
+function scheduleMusic(ctx,movie,offset=0,destination=ctx.destination,options={}){let nodes=[],begin=ctx.currentTime+.05,frames=movie.frames,nominal=length(movie),full=typeof window!=='undefined'?window.ChillSpaceFullMusic:null;const timeFor=(beat,track)=>{if(track.mode==='sync'){let bar=Math.floor(beat/track.beats),b=beat%track.beats;if(bar>=frames.length)return nominal;let before=frames.slice(0,bar).reduce((a,f)=>a+f.duration,0);return before+b/track.beats*frames[bar].duration;}return beat*60/track.tempo;};
+for(let track of movie.music||[]){if(options.mode==='tempo'&&track.mode==='sync')continue;if(options.mode==='sync'&&track.mode!=='sync')continue;let maxTime=Math.min(options.limit??Infinity,options.unboundedTempo&&track.mode!=='sync'?Infinity:nominal),useFull=fullMusicTrack(track)&&full?.canPlay(track);for(let n of track.notes){let st=timeFor(n.start,track),en=timeFor(n.start+n.duration,track);if(!Number.isFinite(st)||!Number.isFinite(en)||en<=offset||st>=maxTime)continue;let start=begin+Math.max(0,st-offset),end=begin+Math.max(.025,Math.min(en,maxTime)-offset);if(useFull){nodes.push(...full.schedule(ctx,destination,track,n,start,Math.max(.025,end-start)));continue}let osc=ctx.createOscillator(),gain=ctx.createGain();const instrumentWaves={piano:'triangle',electricPiano:'sine',bassGuitar:'triangle',churchBells:'sine',celesta:'sine',musicBox:'sine',flute:'sine',organ:'square',strings:'sawtooth',harp:'triangle',synth:n.wave||'triangle'};
 osc.type=n.drum?'triangle':(instrumentWaves[n.instrument]||'triangle');osc.frequency.value=n.drum?(n.pitch===36?105:n.pitch===38?190:400+n.pitch*14):440*Math.pow(2,(n.pitch-69)/12);if(n.drum){osc.frequency.setValueAtTime(osc.frequency.value,start);osc.frequency.exponentialRampToValueAtTime(n.pitch===36?38:Math.max(65,osc.frequency.value*.3),Math.max(start+.025,Math.min(end,start+.16)));}
 let amp=Math.max(0,num(track.volume,.32))*num(n.volume,1)*(n.drum?.24:.19);if(n.drum)end=Math.min(end,start+.18);
 gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(amp,start+.01);gain.gain.setValueAtTime(amp,Math.max(start+.01,end-.04));gain.gain.linearRampToValueAtTime(0,Math.max(start+.02,end));osc.connect(gain).connect(destination);osc.start(start);osc.stop(Math.max(start+.03,end+.01));nodes.push(osc);}}return nodes;}
@@ -1587,7 +1643,7 @@ function createPlayer(movie,callbacks={},api=window,options={}){
  }
  function stop(reason='stopped'){
   if(!running)return;
-  running=false;api.cancelAnimationFrame(raf);clearTimer();
+  running=false;preparationId++;preparingMusic=false;preparedStart=null;api.cancelAnimationFrame(raf);clearTimer();
   // Only an explicit stop/navigation may cancel speech. Natural completion
   // takes place after the last queued utterance has ended.
   if(reason!=='ended'){try{if(active&&!active.captionOnly)api.speechSynthesis?.cancel();if(paused)api.speechSynthesis?.resume?.()}catch{}}paused=false;
@@ -1614,14 +1670,30 @@ function createPlayer(movie,callbacks={},api=window,options={}){
   if(complete){if(frameIndex===movie.frames.length-1){stop('ended');return;}enter(frameIndex+1,now)}
   raf=api.requestAnimationFrame(tick);
  }
+ let preparingMusic=false,preparedStart=null,preparationId=0;
  function start(from=0){
+  if(running||!movie.frames.length)return;
+  if(!hasFullMusic(movie)){startReady(from);return}
+  running=true;paused=false;preparingMusic=true;preparedStart=null;reportedAudioFailure=false;
+  const token=++preparationId;
+  // Arm context synchronously in the gesture, then wait for voices, not the movie clock.
+  try{const Audio=api.AudioContext||api.webkitAudioContext;if(Audio){ctx=new Audio();ctx.resume()?.catch?.(audioProblem)}}catch(e){audioProblem(e)}
+  callbacks.onAudioPreparing?.(true);
+  prepareMusic(movie,api).catch(audioProblem).then(()=>{
+   if(token!==preparationId||!running)return;
+   preparingMusic=false;callbacks.onAudioPreparing?.(false);
+   if(paused){preparedStart=from;return}
+   running=false;startReady(from);
+  });
+ }
+ function startReady(from=0){
   if(running||!movie.frames.length)return;
   baseOffset=clamp(num(from,0),0,Math.max(0,nominalTotal-.001));origin=clock();running=true;paused=false;reportedSpeechFailure=false;reportedAudioFailure=false;lastInfo=null;
   let p=atTime(movie,baseOffset);
   if(movie.music?.length){
    try{
     let Audio=api.AudioContext||api.webkitAudioContext;
-    if(Audio){ctx=new Audio();let resumed=ctx.resume();resumed?.catch?.(audioProblem);retainAudio(scheduleMusic(ctx,movie,baseOffset,ctx.destination,{mode:'tempo',unboundedTempo:true}))}
+    if(Audio){ctx=ctx||new Audio();let resumed=ctx.resume();resumed?.catch?.(audioProblem);retainAudio(scheduleMusic(ctx,movie,baseOffset,ctx.destination,{mode:'tempo',unboundedTempo:true}))}
     else audioProblem('Web Audio is unavailable.');
    }catch(err){audioProblem(err)}
   }
@@ -1629,13 +1701,14 @@ function createPlayer(movie,callbacks={},api=window,options={}){
  }
  function pause(){
   if(!running||paused)return;
-  paused=true;pausedAt=clock();api.cancelAnimationFrame(raf);clearTimer();
+  paused=true;pausedAt=clock();api.cancelAnimationFrame(raf);clearTimer();if(preparingMusic||preparedStart!==null){try{ctx?.suspend?.()?.catch?.(audioProblem)}catch{}return}
   if(active&&!active.captionOnly){try{api.speechSynthesis?.pause?.()}catch{}}
   if(ctx){try{ctx.suspend?.()?.catch?.(audioProblem)}catch{}}
   callbacks.onPause?.(lastInfo);
  }
  function resume(){
   if(!running||!paused)return;
+  if(preparingMusic){paused=false;try{ctx?.resume?.()?.catch?.(audioProblem)}catch{}return}if(preparedStart!==null){let from=preparedStart;preparedStart=null;running=false;paused=false;startReady(from);return}
   let shift=clock()-pausedAt;frameStart+=shift;origin+=shift;
   if(active){for(let k of ['requested','started','boundary','idleSince','captionUntil'])if(active[k]!=null)active[k]+=shift;}
   paused=false;
@@ -1648,7 +1721,7 @@ function createPlayer(movie,callbacks={},api=window,options={}){
  function setSubtitles(enabled){subtitles=!!enabled;if(lastInfo&&running){lastInfo={...lastInfo,subtitle:captionState()};if(paused)callbacks.onProgress?.(lastInfo)}}
  return {start,stop,pause,resume,setLanguage,setVoiceMode,setSubtitles,get running(){return running},get paused(){return paused},get info(){return lastInfo}};
 }
-return {facePreview,faceConfig,faceStyles,faceHairStyles,faceExpressions,faceOptions,isProceduralFace,W,H,esc,num,clamp,mix,uid,clone,title,color,bgPresets,objPresets,groups,bgNames,allNames,background,objectArt,objectSvg,defaultBg,defaultObject,render,length,atTime,musicBeat,parseMusic,scheduleMusic,resolveAutoMotion,cameraAt,cameraForFrame,clampCamera,sameBackground,danceMoveNames,parseDanceMoves,createUtterance,scheduleSyncBar,createPlayer,languageId,browserLanguage,languagePreference,translationAttribute,translations,availableLanguages,languageName,languageChoices,resolveDialogue,subtitleMarkup,isSingleBgEffect,validateSVG,renderSVGAsset,safeBackgroundImage,foodPresets,foodConfig,foodSVG,depthMode,depthZ,projectPoint,unprojectPoint,depthShapes,depthBackdrop,defaultDepthYaw,DEPTH_MIN,DEPTH_MAX,DEPTH_CAM};
+return {facePreview,faceConfig,faceStyles,faceHairStyles,faceExpressions,faceOptions,isProceduralFace,W,H,esc,num,clamp,mix,uid,clone,title,color,bgPresets,objPresets,groups,bgNames,allNames,background,objectArt,objectSvg,defaultBg,defaultObject,render,length,atTime,musicBeat,parseMusic,upgradeFullMusic,hasFullMusic,prepareMusic,scheduleMusic,resolveAutoMotion,cameraAt,cameraForFrame,clampCamera,sameBackground,danceMoveNames,parseDanceMoves,createUtterance,scheduleSyncBar,createPlayer,languageId,browserLanguage,languagePreference,translationAttribute,translations,availableLanguages,languageName,languageChoices,resolveDialogue,subtitleMarkup,isSingleBgEffect,validateSVG,renderSVGAsset,safeBackgroundImage,foodPresets,foodConfig,foodSVG,depthMode,depthZ,projectPoint,unprojectPoint,depthShapes,depthBackdrop,defaultDepthYaw,DEPTH_MIN,DEPTH_MAX,DEPTH_CAM};
 })();
 
 </script><script>
@@ -1871,7 +1944,7 @@ function parseXML(xml){
  const root=nodes.find(n=>n.tagName==='newbg'),name=root?.getAttribute('movie')||'Imported movie',library=assetTable(root?.getAttribute('assets'),true);
  let music=[],rawMusic;
  try{rawMusic=JSON.parse(root?.getAttribute('music')||'[]')}catch{rawMusic=[];}
- if(Array.isArray(rawMusic))music=unpackMusic(rawMusic).filter(t=>t&&typeof t==='object'&&Array.isArray(t.notes));
+ if(Array.isArray(rawMusic))music=E.upgradeFullMusic(unpackMusic(rawMusic).filter(t=>t&&typeof t==='object'&&(Array.isArray(t.notes)||typeof t.xml==='string'&&/<chillspace-music\b/i.test(t.xml))),root?.getAttribute('musicEngine'));
  let frames=[],current=-1;
  function ensure(i){while(frames.length<=i){let prev=frames[frames.length-1];frames.push({id:E.uid('frame'),duration:3,bg:prev?{...E.clone(prev.bg),id:E.uid('bg'),transition:'cut'}:E.defaultBg('studio'),objects:[],transitions:[],zooms:[]})}return frames[i]}
  for(let node of nodes){
@@ -2095,7 +2168,7 @@ function renderExportFrame(plan,time,{subtitles=true,faceVectorOnly=false}={}){
  return E.render(entry.frame,entry.next,elapsed,{speech,subtitle,bgTime,faceVectorOnly,camera:E.cameraAt(plan.musicMovie,lo,elapsed,bgTime),musicBeat:E.musicBeat(plan.musicMovie,entry.duration,elapsed,t)});
 }
 async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{}}={},api=window){
- checkAbort(signal);
+ checkAbort(signal);await E.prepareMusic(movie,api);checkAbort(signal);
  const canvas=api.document.createElement('canvas');canvas.width=960;canvas.height=540;
  const c=canvas.getContext('2d');if(!c||!canvas.captureStream)throw Error('Canvas recording is unavailable.');
  const plan=buildExportTimeline(movie,{language},api),total=plan.total;if(total<=0)throw Error('The movie has no duration.');
@@ -2418,6 +2491,7 @@ async function loadVoicePack(req,files,signal,onProgress=()=>{}){
 function musicEvents(plan){
  let events=[],starts=plan.frames.map(f=>f.start),total=plan.total;
  for(let track of plan.musicMovie.music||[]){
+  if(E.hasFullMusic({music:[track]}))continue;
   const beats=Math.max(1,E.num(track.beats,4)),tempo=Math.max(1,E.num(track.tempo,120));
   const at=beat=>{if(track.mode!=='sync')return beat*60/tempo;let bar=Math.floor(beat/beats);return bar<0?0:bar>=plan.frames.length?total:starts[bar]+(beat%beats)/beats*plan.frames[bar].duration};
   for(let n of track.notes||[]){
@@ -2446,11 +2520,26 @@ function overlap(events,start,end,cursor){
 class Mixer{
  constructor(plan){
   this.music=musicEvents(plan);this.speech=plan.frames.flatMap(f=>f.cues.filter(c=>c.voiceClip).map(c=>({...c,start:f.start+c.start,end:f.start+c.end}))).sort((a,b)=>a.start-b.start);
-  this.mc={next:0,active:[]};this.sc={next:0,active:[]};this.last=0;
+  this.mc={next:0,active:[]};this.sc={next:0,active:[]};this.last=0;this.fullMovie={...plan.musicMovie,music:(plan.musicMovie.music||[]).filter(t=>E.hasFullMusic({music:[t]}))};this.fullBlock=null;
+ }
+ async fullPCM(first,n,signal){
+  const out=new Float32Array(n);if(!this.fullMovie.music.length)return out;
+  const blockLength=8*SR,preroll=5*SR,delay=Math.round(.05*SR);
+  for(let at=first;at<first+n;){
+   const base=Math.floor(at/blockLength)*blockLength;
+   if(this.fullBlock?.base!==base){
+    check(signal);const from=Math.max(0,base-preroll),skip=base-from+delay,Ctor=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    if(!Ctor)throw Error('Full music requires OfflineAudioContext for Fast export.');
+    const ctx=new Ctor(1,skip+blockLength,SR);
+    E.scheduleMusic(ctx,this.fullMovie,from/SR,ctx.destination,{limit:(base+blockLength)/SR});
+    const rendered=await ctx.startRendering();check(signal);this.fullBlock={base,data:rendered.getChannelData(0).slice(skip,skip+blockLength)};
+   }
+   const take=Math.min(first+n-at,base+blockLength-at);out.set(this.fullBlock.data.subarray(at-base,at-base+take),at-first);at+=take;
+  }return out
  }
  async pcm(first,n,signal){
   check(signal);if(first<this.last)throw Error('Audio rendering must run in timestamp order.');this.last=first+n;
-  let music=new Float32Array(n),speech=new Float32Array(n*CHANNELS),start=first/SR,end=(first+n)/SR;
+  let music=await this.fullPCM(first,n,signal),speech=new Float32Array(n*CHANNELS),start=first/SR,end=(first+n)/SR;
   for(let note of overlap(this.music,start,end,this.mc)){
    let a=Math.max(0,Math.ceil(note.start*SR-first)),b=Math.min(n,Math.ceil(note.end*SR-first)),span=note.end-note.start,freq=Math.min(note.freq,SR*.45);
    if(freq<=0||!Number.isFinite(freq))continue;
@@ -2530,6 +2619,7 @@ async function render(movie,format,options={},api=window){
   ve=new api.VideoEncoder({output:capture('video'),error:e=>{err=e}});ve.configure(cfg.videoConfig);
   if(audio){ae=new api.AudioEncoder({output:capture('audio'),error:e=>{err=e}});ae.configure(cfg.audioConfig)}
   const canvas=api.document.createElement('canvas');canvas.width=width;canvas.height=height;const draw=rasterizer(canvas,api,signal);
+  await E.prepareMusic(plan.musicMovie,api);check(signal);
   const mixer=audio?new Mixer(plan):null,audioFrame=format==='mp4'?1024:960,totalSamples=Math.round(total*SR);
   let sample=0,started=api.performance.now(),batchSize=fps*2;
   function assertReady(){check(signal);if(err)throw err}
@@ -3040,16 +3130,16 @@ function play(from=0){
    updateTime(p.elapsed,p.total,p.waitingForSpeech);
   },
   onSpeechError:()=>notice('A speech voice was unavailable. The movie will continue.'),
-  onAudioError:()=>notice('Music playback was unavailable. Dialogue will continue.'),
+  onAudioError:()=>notice('Full music could not be prepared or audio was unavailable. Playback may use basic synthesis; dialogue will continue.'),
   onStop:finishPreview,
  },window,{language:playbackLanguage,subtitles:subtitlesEnabled});
  activePlayer.start(from);
 }
 function stop(){if(!playing)return;if(activePlayer?.running)activePlayer.stop();else finishPreview({reason:'stopped',index})}
 function musicDialog(){let tracks=movie.music||[],h='<p class="form-note">Import native ChillSpace Music XML (regular or compact) or MusicXML note events. Choose whether to keep its original tempo or map one measure to each animation frame.</p><div class="choice-list">';
-for(let i=0;i<tracks.length;i++){let t=tracks[i];h+='<div class="info-card" style="display:block"><div class="section-head"><div><b>'+esc(t.name)+'</b><small>'+t.notes.length+' notes · '+t.tempo+' BPM</small></div><button class="icon-btn" data-remove-track="'+i+'" title="Remove track">'+icon('trash')+'</button></div><label class="field">Playback timing<select data-music-mode="'+i+'"><option value="tempo" '+(t.mode==='tempo'?'selected':'')+'>At music’s tempo</option><option value="sync" '+(t.mode==='sync'?'selected':'')+'>One bar per frame</option></select></label><label class="field">Volume<input type="range" min="0" max="1" step=".05" value="'+t.volume+'" data-volume="'+i+'"></label><label class="field">Beats per bar<input type="number" min="1" step="1" value="'+t.beats+'" data-beats="'+i+'"></label></div>'}
+for(let i=0;i<tracks.length;i++){let t=tracks[i];h+='<div class="info-card" style="display:block"><div class="section-head"><div><b>'+esc(t.name)+'</b><small>'+t.notes.length+' notes · '+t.tempo+' BPM</small></div><button class="icon-btn" data-remove-track="'+i+'" title="Remove track">'+icon('trash')+'</button></div><label class="field">Playback timing<select data-music-mode="'+i+'"><option value="tempo" '+(t.mode==='tempo'?'selected':'')+'>At music’s tempo</option><option value="sync" '+(t.mode==='sync'?'selected':'')+'>One bar per frame</option></select></label><label class="field">Volume<input type="range" min="0" max="1" step=".05" value="'+t.volume+'" data-volume="'+i+'"></label><label class="field">Beats per bar<input type="number" min="1" step="1" value="'+t.beats+'" data-beats="'+i+'"></label><label class="field">Sound engine<select data-music-engine="'+i+'"><option value="basic" '+(E.hasFullMusic({music:[t]})?'':'selected')+'>Basic (legacy)</option><option value="chillspace" '+(E.hasFullMusic({music:[t]})?'selected':'')+'>Full ChillSpace Music</option></select></label><div class="field"><span>Vocal engines (full)</span>'+['cantor','klattsch','utau','samples'].map(v=>'<label class="check-row"><input type="checkbox" data-voice-track="'+i+'" value="'+v+'" '+((t.voices||['cantor','samples']).includes(v)?'checked':'')+'> '+({'cantor':'Cantor Digitalis','klattsch':'Klattsch','utau':'UTAU.js','samples':'Voice samples'}[v])+'</label>').join('')+'</div></div>'}
 h+='</div><button class="choice full" id="importMusicChoice">'+icon('music')+'<div><b>Import music XML</b><small>Select a local .xml file</small></div>'+icon('plus')+'</button><p class="form-note">Tempo-based tracks continue independently of dialogue. With one bar per frame, the next bar waits for the next frame if speech takes longer.</p><a href="https://chillspace.ai/music" target="_blank" rel="noopener" style="color:#bfaaff;font-size:13px">Open ChillSpace Music</a>';
-modal('Music tracks','Add a soundtrack to your movie.',h,'<button class="button primary" id="doneMusic">Done</button>');$('doneMusic').onclick=closeModal;$('importMusicChoice').onclick=()=>$('musicFile').click();document.querySelectorAll('[data-music-mode]').forEach(el=>el.onchange=()=>commit(()=>tracks[+el.dataset.musicMode].mode=el.value));document.querySelectorAll('[data-volume]').forEach(el=>el.onchange=()=>commit(()=>tracks[+el.dataset.volume].volume=+el.value));document.querySelectorAll('[data-beats]').forEach(el=>el.onchange=()=>commit(()=>tracks[+el.dataset.beats].beats=Math.max(1,+el.value||4)));document.querySelectorAll('[data-remove-track]').forEach(el=>el.onclick=()=>{commit(()=>tracks.splice(+el.dataset.removeTrack,1));musicDialog()})}
+modal('Music tracks','Add a soundtrack to your movie.',h,'<button class="button primary" id="doneMusic">Done</button>');$('doneMusic').onclick=closeModal;$('importMusicChoice').onclick=()=>$('musicFile').click();document.querySelectorAll('[data-music-mode]').forEach(el=>el.onchange=()=>commit(()=>tracks[+el.dataset.musicMode].mode=el.value));document.querySelectorAll('[data-music-engine]').forEach(el=>el.onchange=()=>{commit(()=>{let i=+el.dataset.musicEngine,t=tracks[i];if(el.value==='chillspace'){movie.music[i]=E.upgradeFullMusic([{...t,engine:'chillspace'}],'chillspace')[0]}else t.engine='basic'});musicDialog()});document.querySelectorAll('[data-voice-track]').forEach(el=>el.onchange=()=>{let i=+el.dataset.voiceTrack,voices=[...document.querySelectorAll('[data-voice-track="'+i+'"]:checked')].map(x=>x.value);if(!voices.length){el.checked=true;return}commit(()=>movie.music[i].voices=voices)});document.querySelectorAll('[data-volume]').forEach(el=>el.onchange=()=>commit(()=>tracks[+el.dataset.volume].volume=+el.value));document.querySelectorAll('[data-beats]').forEach(el=>el.onchange=()=>commit(()=>tracks[+el.dataset.beats].beats=Math.max(1,+el.value||4)));document.querySelectorAll('[data-remove-track]').forEach(el=>el.onclick=()=>{commit(()=>tracks.splice(+el.dataset.removeTrack,1));musicDialog()})}
 $('musicFile').onchange=async()=>{const file=$('musicFile').files[0];$('musicFile').value='';if(!file)return;try{let track=E.parseMusic(await file.text(),file.name.replace(/\.xml$/i,''));commit(()=>movie.music.push(track));musicDialog();notice('Music imported')}catch(e){notice(e.message)}};
 function exportXML(){return MovieFormat.toXML(movie)}
 function importXML(txt){return MovieFormat.parseXML(txt)}
