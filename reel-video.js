@@ -158,7 +158,8 @@ return {Sink,MP4,WebM,copyPacket,join,box,ebml};
 const M=FastMux,SR=48000,CHANNELS=2,AB=128000;
 async function probe(format,{width=1280,height=720,fps=30,bitrate=4000000,audio=true}={},api=window){
  if(!api.isSecureContext||!api.VideoEncoder||!api.VideoFrame)throw Error('Fast export needs WebCodecs in a secure page. Try current Chrome or Edge over HTTPS.');
- let codecList=format==='mp4'?['avc1.42002A','avc1.42E02A','avc1.420028','avc1.42E028',...(height<=720&&fps<=30?['avc1.42001F','avc1.42E01F']:[])]:['vp09.00.41.08','vp09.00.40.08','vp8'];
+ let mobile=/Android/i.test(api.navigator?.userAgent||''),small=Math.min(width,height)<=720&&Math.max(width,height)<=1280&&fps<=30;
+ let codecList=format==='mp4'?[...(mobile&&small?['avc1.42E01F','avc1.42001F']:[]),'avc1.420028','avc1.42E028','avc1.42002A','avc1.42E02A',...(small&&!mobile?['avc1.42001F','avc1.42E01F']:[])]:mobile?['vp8','vp09.00.40.08','vp09.00.41.08']:['vp09.00.41.08','vp09.00.40.08','vp8'];
  let videoConfig=null;
  for(let codec of codecList){
   let config={codec,width,height,framerate:fps,bitrate,latencyMode:'realtime',hardwareAcceleration:'no-preference',...(format==='mp4'?{avc:{format:'avc'}}:{})};
@@ -225,9 +226,15 @@ async function fast(format,options){
   assert();return {blob:await mux.finish(),ext:format,fast:true};
  }catch(e){await sink.abort();throw e}finally{try{ve?.close()}catch{}try{ae?.close()}catch{}}
 }
+let outputLoading=null;
+function outputTools(api=window){
+ if(api.OpTubeVideoOutput)return Promise.resolve(api.OpTubeVideoOutput);
+ if(!outputLoading)outputLoading=new Promise((resolve,reject)=>{const s=api.document.createElement('script');s.src=api.location?.protocol==='file:'?'https://optu.be/video-output.js':'/video-output.js';s.onload=()=>api.OpTubeVideoOutput?resolve(api.OpTubeVideoOutput):reject(Error('Video finalizer unavailable.'));s.onerror=()=>reject(Error('Could not load video finalizer.'));api.document.head.append(s)}).catch(e=>{outputLoading=null;throw e});return outputLoading;
+}
 function recordFormats(audio){
+ if(window.OpTubeVideoOutput)return window.OpTubeVideoOutput.formats(window,audio);
  if(!window.MediaRecorder||typeof MediaRecorder.isTypeSupported!=='function'||!HTMLCanvasElement.prototype.captureStream)return [];
- let options=[{ext:'webm',types:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']},{ext:'mp4',types:['video/mp4;codecs=avc1.42002A,mp4a.40.2','video/mp4']}];return options.flatMap(o=>{const mime=o.types.find(t=>MediaRecorder.isTypeSupported(t));return mime?[{ext:o.ext,mime}]:[]});
+ return [{ext:'mp4',types:['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.420028,mp4a.40.2','video/mp4']},{ext:'webm',types:['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm']}].flatMap(o=>{const mime=o.types.find(t=>MediaRecorder.isTypeSupported(t));return mime?[{ext:o.ext,mime}]:[]});
 }
 async function record(options,format){
  const {draw,seconds,buffer,signal,onProgress=()=>{},width=720,height=1280,fps=30,bitrate=3000000,audioContext,onStart=()=>{},onStop=()=>{}}=options;
@@ -250,9 +257,12 @@ async function record(options,format){
 }
 async function exportVideo(options){
  const {signal,onProgress=()=>{},live=false}=options,errors=[];
- if(!live)for(let format of ['mp4','webm']){check(signal);try{return await fast(format,options)}catch(e){check(signal);errors.push(format+': '+String(e?.message||e))}}
- for(let format of recordFormats(!!options.buffer)){check(signal);try{return await record(options,format)}catch(e){check(signal);errors.push(format.ext+': '+String(e?.message||e));if(live)break}}
+ const output=await outputTools();check(signal);
+ const verify=async r=>{onProgress({format:r.ext,progress:1,rate:0,fast:r.fast,verifying:true});return {...r,...await output.finalize(r.blob,{signal,expected:options.seconds,requireAudio:!!options.buffer,format:r.ext})}};
+ if(!live)for(let format of ['mp4','webm']){check(signal);try{return await verify(await fast(format,options))}catch(e){check(signal);errors.push(format+': '+String(e?.message||e))}}
+ let attempt=0;
+ for(let format of recordFormats(!!options.buffer)){check(signal);try{if(attempt++&&live){if(!options.onRetry)break;await options.onRetry()}return await verify(await record(options,format))}catch(e){check(signal);errors.push(format.ext+': '+String(e?.message||e))}}
  throw Error(errors.join('; ')||'This browser has no compatible video encoder with sound.');
 }
-return {exportVideo,fit,svgImage,audioBlock,probe,fast,recordFormats};
+return {exportVideo,outputTools,fit,svgImage,audioBlock,probe,fast,recordFormats};
 })();
