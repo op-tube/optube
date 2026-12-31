@@ -10,7 +10,7 @@ const css=`
 .optube-vr-top{top:0;justify-content:space-between}.optube-vr-top strong{font-size:17px}.optube-vr-controls{bottom:0;justify-content:center;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .optube-vr button{font:650 13px system-ui;padding:9px 12px;border:1px solid #ffffff32;color:#fff;background:#252a38;border-radius:8px;cursor:pointer}
 .optube-vr button:disabled{opacity:.45;cursor:default}.optube-vr button[aria-pressed=true]{background:#b7274d}.optube-vr button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.optube-vr-tech{font-size:12px;color:#c1c8d4;text-align:center;flex:1 1 100%}.optube-vr[data-hide=true] .optube-vr-controls,.optube-vr[data-hide=true] .optube-vr-top{visibility:hidden}
+.optube-vr-size{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:12px;touch-action:auto}.optube-vr-size[hidden]{display:none!important}.optube-vr-size input{width:94px;accent-color:#b7274d;touch-action:auto}.optube-vr-tech{font-size:12px;color:#c1c8d4;text-align:center;flex:1 1 100%}.optube-vr[data-hide=true] .optube-vr-controls,.optube-vr[data-hide=true] .optube-vr-top{visibility:hidden}
 @media(max-width:650px){.optube-vr button{padding:8px;font-size:12px}.optube-vr-top,.optube-vr-controls{gap:5px;padding:8px}.optube-vr-top strong{font-size:15px}}`;
 function make(tag,cls,text){let e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 function makeButton(text,action){const b=make('button','',text);b.type='button';b.onclick=action;return b}
@@ -50,6 +50,17 @@ function project(ctx,source,x0,w,h,yaw,pitch){
  }
  ctx.restore();
 }
+// Center a smaller aperture around each optical axis. On extra-wide phones
+// use the shorter of eye width and screen height, avoiding an oversized view.
+function projectCardboard(ctx,source,w,h,yaw,pitch,fill=.65){
+ ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
+ const half=Math.floor(w/2);
+ for(const [start,eyeWidth] of [[0,half],[half,w-half]]){
+  if(eyeWidth<1)continue;
+  const aperture=Math.max(1,Math.floor(Math.min(eyeWidth,h)*clamp(fill,.45,.9)));
+  project(ctx,source,start+Math.floor((eyeWidth-aperture)/2),aperture,h,yaw,pitch);
+ }
+}
 let active=null;
 function open(options){
  if(active)return active;
@@ -58,10 +69,12 @@ function open(options){
  const root=make('section','optube-vr');root.setAttribute('role','dialog');root.setAttribute('aria-label','OpTube 180° VR player');
  const view=make('canvas');view.setAttribute('aria-label','180 degree movie view');const ctx=view.getContext('2d',{alpha:false}),source=make('canvas');source.width=960;source.height=540;const sc=source.getContext('2d',{alpha:false});sc.fillStyle='#050609';sc.fillRect(0,0,960,540);
  const top=make('header','optube-vr-top'),heading=make('strong','','OpTube · 180°'),controls=make('div','optube-vr-controls'),status=make('div','optube-vr-tech','Drag to look around. Choose Motion or Cardboard on a phone.');status.setAttribute('role','status');
- let session=null,renderer=null,gl=null,dead=false,dirty=true,loading=false,url=null,revision=0,frameId=0,cardboard=false,motion=false,lastMotion=null,home=null,yaw=0,pitch=0,drag=null,hideTimer=0,entering=false,lastSnapshot=-Infinity,lastArt='',lastProjection='';
+ let session=null,renderer=null,gl=null,dead=false,dirty=true,loading=false,url=null,revision=0,frameId=0,cardboard=false,motion=false,lastMotion=null,home=null,yaw=0,pitch=0,drag=null,hideTimer=0,entering=false,lastSnapshot=-Infinity,lastArt='',lastProjection='',cardboardFill=.65;
+ try{const saved=localStorage.getItem('optube-cardboard-width-v1');if(saved!==null&&Number.isFinite(+saved))cardboardFill=clamp(+saved,.45,.9)}catch{}
  function show(){root.dataset.hide='false';clearTimeout(hideTimer);if(cardboard)hideTimer=setTimeout(()=>root.dataset.hide='true',5000)}
  const play=makeButton(playing()?'Pause':'Play',()=>{toggle();sync();show()}),back=makeButton('−10s',()=>{seek(-10);show()}),next=makeButton('+10s',()=>{seek(10);show()}),center=makeButton('Recenter',()=>{yaw=pitch=0;if(lastMotion)home={...lastMotion};show()}),motionBtn=makeButton('Motion',()=>enableMotion()),card=makeButton('Cardboard',()=>switchCardboard()),xr=makeButton('Enter immersive VR',()=>enterXR()),exit=makeButton('Exit VR',()=>close());xr.disabled=true;xr.title='Checking headset support';
- top.append(heading,exit);controls.append(back,play,next,center,motionBtn,card,xr,status);root.append(view,top,controls);document.body.append(root);
+ const sizeLabel=make('label','optube-vr-size'),sizeInput=make('input'),sizeText=make('span');sizeLabel.hidden=true;sizeInput.type='range';sizeInput.min='45';sizeInput.max='90';sizeInput.step='5';sizeInput.value=String(Math.round(cardboardFill*100));sizeInput.setAttribute('aria-label','Cardboard image width');sizeText.textContent='Size '+sizeInput.value+'%';sizeInput.oninput=()=>{cardboardFill=Number(sizeInput.value)/100;sizeText.textContent='Size '+sizeInput.value+'%';try{localStorage.setItem('optube-cardboard-width-v1',String(cardboardFill))}catch{}show()};sizeLabel.append(sizeText,sizeInput);
+ top.append(heading,exit);controls.append(back,play,next,center,motionBtn,card,sizeLabel,xr,status);root.append(view,top,controls);document.body.append(root);
  function sync(){play.textContent=playing()?'Pause':'Play'}
  function setStatus(s){status.textContent=s;show()}
  const observer=new MutationObserver(()=>{dirty=true});observer.observe(stage,{childList:true,subtree:true,attributes:true});
@@ -73,7 +86,7 @@ function open(options){
  }
  function draw(){
   if(dead||session)return;snapshot();let box=view.getBoundingClientRect(),scale=Math.min(1,1280/Math.max(1,box.width),1024/Math.max(1,box.height)),w=Math.max(2,Math.round(box.width*scale)),h=Math.max(2,Math.round(box.height*scale));if(view.width!==w||view.height!==h){view.width=w;view.height=h}
-  const signature=[w,h,revision,yaw,pitch,cardboard].join(':');if(signature!==lastProjection){lastProjection=signature;if(cardboard){let half=Math.floor(w/2);project(ctx,source,0,half,h,yaw,pitch);project(ctx,source,half,w-half,h,yaw,pitch);ctx.fillStyle='#000';ctx.fillRect(half-2,0,4,h)}else project(ctx,source,0,w,h,yaw,pitch);}
+  const signature=[w,h,revision,yaw,pitch,cardboard,cardboard?cardboardFill:1].join(':');if(signature!==lastProjection){lastProjection=signature;if(cardboard)projectCardboard(ctx,source,w,h,yaw,pitch,cardboardFill);else project(ctx,source,0,w,h,yaw,pitch);}
   sync();frameId=requestAnimationFrame(draw)
  }
  function orientation(e){let d=direction(e);if(!d)return;lastMotion=d;if(!motion)return;if(!home)home={...d};yaw=wrap(d.yaw-home.yaw);pitch=clamp(d.pitch-home.pitch,-PI*.47,PI*.47)}
@@ -86,8 +99,8 @@ function open(options){
   }catch(e){setStatus(String(e?.message||e))}
  }
  function switchCardboard(){
-  cardboard=!cardboard;card.setAttribute('aria-pressed',String(cardboard));show();
-  if(cardboard){if(!motion)enableMotion();try{root.requestFullscreen?.()?.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch{}setStatus('Place your phone in Cardboard in landscape. Tap to show controls. Two monoscopic views.')}
+  cardboard=!cardboard;sizeLabel.hidden=!cardboard;card.setAttribute('aria-pressed',String(cardboard));show();
+  if(cardboard){if(!motion)enableMotion();try{root.requestFullscreen?.()?.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch{}setStatus('Place your phone in Cardboard in landscape. Use Size to adjust the black side borders; tap to show controls.')}
   else{if(document.fullscreenElement===root)document.exitFullscreen?.().catch(()=>{});setStatus('Drag to look around. Choose Motion on a phone.')}
  }
  view.addEventListener('pointerdown',e=>{show();drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY};view.setPointerCapture?.(e.pointerId)});
@@ -117,5 +130,5 @@ function open(options){
  }
  active={close,get immersive(){return !!session}};draw();show();return active;
 }
-return {open,mesh,direction,project};
+return {open,mesh,direction,project,projectCardboard};
 })();
