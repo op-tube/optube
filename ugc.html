@@ -78,7 +78,7 @@ house:{name:'House',sky:'#a7d8ef',ground:'#87bb8a'},forest:{name:'Forest',sky:'#
 Object.assign(bgPresets,{"office": {"name": "Office", "sky": "#e0e7ec", "ground": "#a8b3c2"}, "home-kitchen": {"name": "Home kitchen", "sky": "#f3e5ca", "ground": "#d6b59b"}, "bakery": {"name": "Bakery", "sky": "#f4d3b4", "ground": "#b88d72"}, "warehouse": {"name": "Warehouse", "sky": "#b9c7d0", "ground": "#8996a3"}, "train-station": {"name": "Train station", "sky": "#a3c6dc", "ground": "#a4a9af"}, "community-hall": {"name": "Community hall", "sky": "#e8d8bc", "ground": "#b29c83"}, "courtroom": {"name": "Hearing room", "sky": "#e6d6bc", "ground": "#af9176"}, "festival": {"name": "Festival", "sky": "#b6def0", "ground": "#a5c48e"}, "garden-shed": {"name": "Garden shed", "sky": "#dac5a0", "ground": "#a69270"}, "pond": {"name": "Pond", "sky": "#b8e0ef", "ground": "#a2c98e"}, "restaurant": {"name": "Restaurant", "sky": "#e9b7a5", "ground": "#ac8571"}, "shop": {"name": "Shop", "sky": "#c8d9e7", "ground": "#b0bac8"}, "hospital": {"name": "Hospital", "sky": "#d9eceb", "ground": "#b0cacc"}, "theatre": {"name": "Theatre", "sky": "#483959", "ground": "#62536e"}, "library": {"name": "Library", "sky": "#ead5b9", "ground": "#ad977e"}, "bus-stop": {"name": "Bus stop", "sky": "#b7d6e5", "ground": "#a8b7ba"}, "meeting-room": {"name": "Meeting room", "sky": "#e0dbe8", "ground": "#a8a5bb"}, "street-market": {"name": "Street market", "sky": "#c4dfed", "ground": "#b9ad96"}, "gym": {"name": "Gym", "sky": "#d6e1e8", "ground": "#c8ad82"}, "office-reception": {"name": "Office reception", "sky": "#d6e8ea", "ground": "#99b4bb"}});
 const objPresets={human:{name:'Human',color:'#7c6acb'},cat:{name:'Cat',color:'#e7a96f'},dog:{name:'Dog',color:'#bc885d'},rabbit:{name:'Rabbit',color:'#e7e0dd'},bird:{name:'Bird',color:'#75b8db'},burger:{name:'Burger',color:'#ecb064'},tree:{name:'Tree',color:'#6fa785'},car:{name:'Car',color:'#da7080'},ball:{name:'Ball',color:'#ec9a5d'},flower:{name:'Flower',color:'#eb94b8'},cloud:{name:'Cloud',color:'#f4f7ff'},sun:{name:'Sun',color:'#f8c769'},apple:{name:'Apple',color:'#e95869'},cup:{name:'Cup',color:'#94c0e7'},chair:{name:'Chair',color:'#ab835f'},table:{name:'Table',color:'#c59a76'},lamp:{name:'Lamp',color:'#f5ce8d'},book:{name:'Book',color:'#927dc5'},phone:{name:'Phone',color:'#7a8da7'},house:{name:'House',color:'#eac4a3'},star:{name:'Star',color:'#ffda78'},fish:{name:'Fish',color:'#e8a373'},speech:{name:'Speech bubble',color:'#ffffff'},robot:{name:'Robot',color:'#9fb6d9'},door:{name:'Door',color:'#b68a68'},hat:{name:'Hat',color:'#706b9e'},box:{name:'Box',color:'#caa17b'}};
 const bgNames='cut fade fade-through-black fade-through-white dissolve slide-left slide-right slide-up slide-down push-left push-right push-up push-down wipe-left wipe-right wipe-up wipe-down iris-in iris-out curtain blinds checkerboard zoom-in zoom-out cross-zoom whip-pan blur-dissolve flip-horizontal flip-vertical spin page-turn morph glitch camera-pan ken-burns parallax-scroll day-night weather-rain-in weather-snow-in weather-fog-in lightning flash screen-shake'.split(' ');
-const groups={Locomotion:'walk run sneak jump hop fall fly swim crawl climb slide-motion roll drive float bob sway bounce-loop orbit follow-path teleport',Appearance:'appear pop-in disappear pop-out fade-in fade-out slide-in-left slide-in-right slide-in-top slide-in-bottom slide-out-left slide-out-right slide-out-top slide-out-bottom zoom-in zoom-out grow shrink drop-in spawn despawn materialize explode assemble build',Properties:'move scale rotate rotate-y flip tint recolor opacity squash-stretch hide show layer swap-variant morph',Idle:'idle-breath blink look-around head-turn nod-yes shake-no tail-wag ear-twitch hover wiggle shiver spin-in-place pulse rotate-loop sleep-zzz snore',Character:'talk sing laugh cry angry surprised think wave point shrug clap cheer dance sleep wake scared wink smile frown yawn sneeze cough',Interactions:'eat bite drink kiss hug hit punch slap kick push pull grab hold pick-up put-down carry throw catch give receive high-five handshake pet feed scare chase follow flee sit-on ride open close enter exit attach detach combine merge swap-positions collide bump stack pour cut fight talk-to dance-with play'};
+const groups={Locomotion:'walk run sneak jump hop fall fly swim crawl climb glide slide-motion roll drive float bob sway bounce-loop orbit follow-path teleport',Appearance:'appear pop-in disappear pop-out fade-in fade-out slide-in-left slide-in-right slide-in-top slide-in-bottom slide-out-left slide-out-right slide-out-top slide-out-bottom zoom-in zoom-out grow shrink drop-in spawn despawn materialize explode assemble build',Properties:'move scale rotate rotate-y flip tint recolor opacity squash-stretch hide show layer swap-variant morph',Idle:'idle-breath blink look-around head-turn nod-yes shake-no tail-wag ear-twitch hover wiggle shiver spin-in-place pulse rotate-loop sleep-zzz snore',Character:'talk sing laugh cry angry surprised think wave point shrug clap cheer dance sleep wake scared wink smile frown yawn sneeze cough',Interactions:'eat bite drink kiss hug hit punch slap kick push pull grab hold pick-up put-down carry throw catch give receive high-five handshake pet feed scare chase follow flee sit-on ride open close enter exit attach detach combine merge swap-positions collide bump stack pour cut fight talk-to dance-with play'};
 for(let k in groups)groups[k]=groups[k].split(' ');
 const allNames=new Set([...bgNames,...Object.values(groups).flat()]);
 const R=(x,y,w,h,f,rx=0,extra='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+f+'" '+extra+'/>',C=(x,y,r,f,extra='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" '+extra+'/>',E=(x,y,rx,ry,f,extra='')=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" '+extra+'/>',P=(d,f,stroke='none',sw=1,extra='')=>'<path d="'+d+'" fill="'+f+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>',G=(s,t='',extra='')=>'<g transform="'+t+'" '+extra+'>'+s+'</g>',line=(x,y,x2,y2,f,sw=4)=>P('M'+x+' '+y+'L'+x2+' '+y2,'none',f,sw),txt=(x,y,s,f,size=20,extra='')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+f+'" font-family="system-ui,sans-serif" '+extra+'>'+esc(s)+'</text>';
@@ -90,7 +90,7 @@ function hill(d,f){return P(d,f)}
 // Inline SVG assets: parse once into an inert, allowlisted vector tree; never inject uploaded markup.
 const svgAssetCache=new Map();let svgInstance=0;
 const SVG_NS='http://www.w3.org/2000/svg';
-const vectorTags=new Set('svg g path rect circle ellipse line polygon polyline text tspan defs linearGradient radialGradient stop clipPath mask'.split(' '));
+const vectorTags=new Set('svg g height path rect circle ellipse line polygon polyline text tspan defs linearGradient radialGradient stop clipPath mask'.split(' '));
 const vectorAttrs=new Set('x y x1 y1 x2 y2 cx cy r rx ry width height d points transform fill fill-opacity fill-rule stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset stroke-miterlimit opacity font-family font-size font-weight text-anchor dominant-baseline dx dy rotate gradientUnits gradientTransform offset stop-color stop-opacity spreadMethod fx fy fr clip-path clip-rule clipPathUnits mask maskUnits maskContentUnits id viewBox preserveAspectRatio'.split(' '));
 const rigParts=new Set('arm-left arm-right leg-left leg-right forearm-left forearm-right hand-left hand-right shin-left shin-right foot-left foot-right arm leg mouth mouth-open mouth-closed eyes eye-left eye-right tail head wing-left wing-right nose eyebrow-left eyebrow-right face-front portrait portrait-secondary'.split(' '));
 const faceParts=new Set(['eyes','eye-left','eye-right','mouth','mouth-open','mouth-closed','nose','eyebrow-left','eyebrow-right','face-front']);
@@ -139,13 +139,15 @@ function parseSVGAsset(raw){
  let vb=(root.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
  if(vb.length!==4||!vb.every(Number.isFinite)||vb[2]<=0||vb[3]<=0){let w=parseFloat(root.getAttribute('width')),h=parseFloat(root.getAttribute('height'));vb=[0,0,w,h];if(!(w>0&&h>0&&Number.isFinite(w)&&Number.isFinite(h)))throw Error('SVG needs a positive viewBox or width and height.');}
  if(vb.some(n=>Math.abs(n)>1e7))throw Error('SVG viewBox is too large.');
- let parts=new Set(),ids=new Map(),count=0,removed=0;
+ let parts=new Set(),ids=new Map(),count=0,removed=0,heightTags=0;
  function tree(el,depth=0,parent=''){
   if(depth>40||++count>4000)throw Error('SVG artwork is too complex.');
   let tag=el.localName;if(!vectorTags.has(tag)||(el.namespaceURI&&el.namespaceURI!==SVG_NS)){removed++;return null;}
+  let heightValue=null;
+  if(tag==='height'){let h=el.getAttribute('h');if(h==null||!String(h).trim()||!Number.isFinite(Number(h))||Math.abs(Number(h))>HEIGHT_LIMIT)throw Error('SVG height h must be a finite number from -'+HEIGHT_LIMIT+' to '+HEIGHT_LIMIT+'.');heightValue=Number(h);heightTags++;}
   let attrs={},part=el.getAttribute('data-cs-part')||'',px=Number(el.getAttribute('data-cs-pivot-x')||0),py=Number(el.getAttribute('data-cs-pivot-y')||0);
   if(!rigParts.has(part))part='';if(part)parts.add(part);if(!Number.isFinite(px)||!Number.isFinite(py)||Math.abs(px)>1e7||Math.abs(py)>1e7){px=0;py=0;}
-  for(let a of el.attributes){let k=a.name,v=a.value.trim();
+  for(let a of el.attributes){let k=a.name,v=a.value.trim();if(tag==='height'&&k==='h'&&!a.namespaceURI)continue;
    if(!vectorAttrs.has(k)||a.namespaceURI){if(!['xmlns','xmlns:xlink','data-cs-part','data-cs-pivot-x','data-cs-pivot-y'].includes(k))removed++;continue;}
    if(v.length>100000||/[<>]/.test(v)||/javascript:|data:|https?:|@import|expression\s*\(/i.test(v)){removed++;continue;}
    if(/url\s*\(/i.test(v)&&!/^url\(\s*#[A-Za-z_][\w.-]*\s*\)$/.test(v)){removed++;continue;}
@@ -154,13 +156,13 @@ function parseSVGAsset(raw){
    attrs[k]=v;
   }
   const children=[];for(let ch of el.childNodes){if(ch.nodeType===1){let n=tree(ch,depth+1,tag);if(n)children.push(n)}else if(ch.nodeType===3&&['text','tspan'].includes(tag))children.push(ch.nodeValue||'');}
-  return {tag,attrs,part,px,py,children};
+  return {tag,attrs,part,px,py,children,heightValue};
  }
  let node=tree(root);if(!node)throw Error('No supported SVG artwork.');
- let asset={node,vb,parts:[...parts],ids,removed};annotateFace(asset);if(svgAssetCache.size>=64)svgAssetCache.delete(svgAssetCache.keys().next().value);svgAssetCache.set(raw,asset);return asset;
+ let asset={node,vb,parts:[...parts],ids,removed,heightTags,heightPlans:new Map()};asset.heightAreas=buildHeightAreas(asset);annotateFace(asset);if(svgAssetCache.size>=64)svgAssetCache.delete(svgAssetCache.keys().next().value);svgAssetCache.set(raw,asset);return asset;
 }
 function isFaceRig(raw){try{return parseSVGAsset(raw).character;}catch{return false;}}
-function validateSVG(raw){let asset=parseSVGAsset(raw);return {parts:asset.parts,viewBox:asset.vb,removed:asset.removed};}
+function validateSVG(raw){let asset=parseSVGAsset(raw);return {parts:asset.parts,viewBox:asset.vb,removed:asset.removed,heightTags:asset.heightTags,heightAreas:asset.heightAreas.length,heightLevels:[...new Set(asset.heightAreas.map(a=>a.h))]};}
 function renderSVGAsset(raw,state={},backgroundMode=false){
  let asset;try{asset=parseSVGAsset(raw)}catch{return '';}
  let prefix='csv'+(++svgInstance)+'-',mouth=clamp(num(state.mouth,0)),blink=!!state.blink;
@@ -208,7 +210,7 @@ function renderSVGAsset(raw,state={},backgroundMode=false){
    if(k==='transform'&&transform){v=transform+' '+v;transform='';}a+=' '+k+'="'+esc(v)+'"';
   }
   if(transform)a+=' transform="'+esc(transform)+'"';
-  let out='<'+(root?'g':tag)+a+'>'+children.map(c=>draw(c,false,parentFace||isFace)).join('')+'</'+(root?'g':tag)+'>';
+  let outputTag=root||tag==='height'?'g':tag;let out='<'+outputTag+a+'>'+children.map(c=>draw(c,false,parentFace||isFace)).join('')+'</'+outputTag+'>';
   // Separate face opacity from body opacity, so a turn never shows two faces
   // through one another and the rear can be completely face-free.
   if(view&&isFace&&!parentFace)out=G(out,'','data-depth-feature="'+esc(role)+'"'+(faceAlpha<.999?' opacity="'+roundPose(faceAlpha)+'"':''));
@@ -538,7 +540,11 @@ function person(o,s){
   if(foot){
    let restK=joint(...hip,24,side*4),restEnd=joint(...restK,23,side);k=k.map((n,i)=>roundPose(mix(restK[i],n,foot.env)));end=end.map((n,i)=>roundPose(mix(restEnd[i],n,foot.env)));
   }
-  let toe=end[0]+(foot?mix(side*9,12,foot.env):side*9);
+  if(foot&&s.terrainBlend>0){
+   let targetK=joint(...hip,24,angle+side*4),targetEnd=joint(...targetK,23,angle+num(knee)-side*3);
+   k=k.map((n,i)=>roundPose(mix(n,targetK[i],s.terrainBlend)));end=end.map((n,i)=>roundPose(mix(n,targetEnd[i],s.terrainBlend)));
+  }
+  let toe=end[0]+(foot?mix(mix(side*9,12,foot.env),side*9,num(s.terrainBlend)):side*9);
   return limbPath(hip,k,end,left?shadeColor(pants,-.075):pants,12)+P('M'+end[0]+' '+end[1]+'L'+roundPose(toe)+' '+end[1],'none',shoe,9);
  }
  function armArt(side){
@@ -706,6 +712,89 @@ function projectPoint(x,y,z,bg,camera={}){
 function unprojectPoint(x,y,z,bg,camera={}){
  let p=projectPoint(0,0,z,bg,camera);return {x:(num(x)-p.x)/p.factor,y:(num(y)-p.y)/p.factor};
 }
+// SVG height areas are inert groups. Hit-test their filled geometry in the
+// neutral background's coordinate system; no raster/3D renderer or physics state.
+const HEIGHT_LIMIT=2000,HEIGHT_SHAPES=256;
+const terrainIdentity=[1,0,0,1,0,0];
+function terrainMatrix(a,b){return [a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]]}
+function terrainInverse(m){let [a,b,c,d,x,y]=m,k=a*d-b*c;if(!Number.isFinite(k)||Math.abs(k)<1e-12)return null;return [d/k,-b/k,-c/k,a/k,(c*y-d*x)/k,(b*x-a*y)/k]}
+function terrainPoint(m,x,y){return [m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]]}
+const terrainNumbers=s=>(String(s||'').match(/[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?/g)||[]).map(Number);
+function terrainTransform(s){
+ let m=terrainIdentity;
+ for(let [,op,args] of String(s||'').matchAll(/(matrix|translate|scale|rotate|skewX|skewY)\(([^)]*)\)/g)){
+  let n=terrainNumbers(args),b=null,x=n[0],y=n[1]??0;
+  if(!n.every(Number.isFinite))continue;
+  if(op==='matrix'&&n.length===6)b=n;
+  if(op==='translate'&&n.length>=1&&n.length<=2)b=[1,0,0,1,x,y];
+  if(op==='scale'&&n.length>=1&&n.length<=2)b=[x,0,0,n[1]??x,0,0];
+  if(op==='rotate'&&(n.length===1||n.length===3)){let c=Math.cos(x*Math.PI/180),s=Math.sin(x*Math.PI/180),tx=n[1]??0,ty=n[2]??0;b=[c,s,-s,c,tx-c*tx+s*ty,ty-s*tx-c*ty]}
+  if(op==='skewX'&&n.length===1)b=[1,0,Math.tan(x*Math.PI/180),1,0,0];
+  if(op==='skewY'&&n.length===1)b=[1,Math.tan(x*Math.PI/180),0,1,0,0];
+  if(b&&b.every(Number.isFinite))m=terrainMatrix(m,b);
+ }
+ return m;
+}
+let terrainPathContext;
+function terrainPathHit(d,rule){
+ try{
+  if(typeof Path2D==='undefined')return null;
+  if(!terrainPathContext){let canvas=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(1,1):typeof document!=='undefined'?document.createElement('canvas'):null;if(!canvas)return null;terrainPathContext=canvas.getContext('2d')}
+  if(!terrainPathContext)return null;let path=new Path2D(d);return (x,y)=>terrainPathContext.isPointInPath(path,x,y,rule);
+ }catch{return null}
+}
+function terrainShape(node,rule){
+ const a=node.attrs,n=(k,d=0)=>num(a[k],d);
+ if(node.tag==='rect'){
+  let x=n('x'),y=n('y'),w=n('width'),h=n('height');if(w<=0||h<=0)return null;
+  let rx=clamp(n('rx',n('ry')),0,w/2),ry=clamp(n('ry',n('rx')),0,h/2);
+  return (px,py)=>{let u=px-x,v=py-y;if(u<0||u>w||v<0||v>h)return false;if(!rx||!ry||u>=rx&&u<=w-rx||v>=ry&&v<=h-ry)return true;return ((u-(u<rx?rx:w-rx))/rx)**2+((v-(v<ry?ry:h-ry))/ry)**2<=1};
+ }
+ if(node.tag==='circle'||node.tag==='ellipse'){
+  let cx=n('cx'),cy=n('cy'),rx=node.tag==='circle'?n('r'):n('rx'),ry=node.tag==='circle'?rx:n('ry');if(rx<=0||ry<=0)return null;
+  return (x,y)=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1;
+ }
+ if(node.tag==='polygon'||node.tag==='polyline'){
+  let pts=terrainNumbers(a.points);if(pts.length<6||pts.length%2||!pts.every(Number.isFinite))return null;
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  for(let i=0;i<pts.length;i+=2){x0=Math.min(x0,pts[i]);x1=Math.max(x1,pts[i]);y0=Math.min(y0,pts[i+1]);y1=Math.max(y1,pts[i+1])}
+  return (x,y)=>{if(x<x0||x>x1||y<y0||y>y1)return false;let winding=0;for(let i=0,j=pts.length-2;i<pts.length;j=i,i+=2){let ax=pts[j],ay=pts[j+1],bx=pts[i],by=pts[i+1],cross=(bx-ax)*(y-ay)-(by-ay)*(x-ax);if(Math.abs(cross)<1e-8&&x>=Math.min(ax,bx)&&x<=Math.max(ax,bx)&&y>=Math.min(ay,by)&&y<=Math.max(ay,by))return true;if(ay<=y&&by>y&&cross>0)winding++;else if(ay>y&&by<=y&&cross<0)winding--}return rule==='evenodd'?Math.abs(winding)%2===1:winding!==0};
+ }
+ if(node.tag==='path'&&a.d)return terrainPathHit(a.d,rule);
+ return null;
+}
+function buildHeightAreas(asset){
+ if(!asset.heightTags)return [];
+ const [x,y,w,h]=asset.vb,k=Math.max(W/w,H/h),base=[k,0,0,k,(W-w*k)/2-x*k,(H-h*k)/2-y*k],out=[];
+ function visit(node,m,level=null,rule='nonzero'){
+  if(typeof node==='string'||['defs','clipPath','mask','linearGradient','radialGradient','stop'].includes(node.tag))return;
+  m=terrainMatrix(m,terrainTransform(node.attrs.transform));rule=node.attrs['fill-rule']?(node.attrs['fill-rule']==='evenodd'?'evenodd':'nonzero'):rule;
+  if(node.tag==='height')level=node.heightValue;
+  if(level!==null){let inv=terrainInverse(m),hit=terrainShape(node,rule);if(inv&&hit){if(out.length>=HEIGHT_SHAPES)throw Error('An SVG background supports up to '+HEIGHT_SHAPES+' height shapes.');out.push({h:level,hit,inv,m,node,rule})}}
+  for(let c of node.children)visit(c,m,level,rule);
+ }
+ visit(asset.node,base);return out;
+}
+function heightAsset(bg){
+ if(!depthMode(bg)||bg.preset!=='svg'||!bg.svg)return null;
+ let a=svgAssetCache.get(bg.svg);
+ if(!a){if(!/<(?:[\w.-]+:)?height(?=[\s>])/i.test(bg.svg))return null;try{a=parseSVGAsset(bg.svg)}catch{return null}}
+ return a.heightAreas.length?a:null;
+}
+function areaHeight(asset,x,y){
+ if(!asset)return 0;
+ // Later-painted regions override earlier regions, including explicit h=0.
+ for(let i=asset.heightAreas.length-1;i>=0;i--){const a=asset.heightAreas[i];let [u,v]=terrainPoint(a.inv,x,y);if(a.hit(u,v))return a.h}
+ return 0;
+}
+function groundHeight(bg,x,y,z=0,asset=heightAsset(bg)){
+ if(!asset)return 0;
+ const p=projectPoint(x,y,z,bg);return areaHeight(asset,p.x,p.y);
+}
+function heightOverlay(raw){
+ try{let asset=parseSVGAsset(raw);return asset.heightAreas.map(a=>{let {tag,attrs}=a.node,fill=a.h<0?'#e96459':a.h>0?'#58c88b':'#859dcc',geometry=Object.entries(attrs).filter(([k])=>['x','y','width','height','cx','cy','r','rx','ry','d','points'].includes(k)).map(([k,v])=>' '+k+'="'+esc(v)+'"').join('');return '<'+tag+geometry+' transform="matrix('+a.m.join(' ')+')" fill="'+fill+'" fill-rule="'+esc(a.rule)+'" fill-opacity=".30" stroke="'+fill+'" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/>'}).join('')}catch{return ''}
+}
+
 function depthBackdrop(b,camera={}){
  let art=background(b);if(!depthMode(b))return art;
  if(truthy(b.depthFloor)){
@@ -982,6 +1071,85 @@ function handGesture(s,name,p,phase,loop){
  }
  s.arm=left*env;s.armLeft=left*env;s.armRight=right*env;s.elbowLeft=el*env;s.elbowRight=er*env;s.wristLeft=wl*env;s.wristRight=wr*env;
 }
+// An elevation route is a deterministic time map. Horizontal progress pauses
+// at a ledge, then resumes after the vertical action, all within the authored
+// transition duration. This works equally in live preview, scrubbing and exports.
+const terrainWalkNames=new Set(['walk','run','sneak','crawl','climb']);
+const terrainCharacters=new Set(['human','cat','dog','rabbit','bird','fish','robot']);
+function terrainWalker(o,name){
+ if(!terrainWalkNames.has(name))return false;
+ if(terrainCharacters.has(o.preset))return true;
+ if(o.preset==='svg'&&o.svg)try{return parseSVGAsset(o.svg).parts.some(p=>/^(leg|shin|foot|arm|head|wing)(-|$)/.test(p))}catch{}
+ return false;
+}
+function terrainRoute(sx,sy,sz,ex,ey,ez,path){
+ let pts=Array.isArray(path)&&path.length>=4&&path.length%2===0&&path.every(Number.isFinite)?path:null;
+ return u=>{
+  let x=mix(sx,ex,u),y=mix(sy,ey,u),z=mix(sz,ez,u);
+  if(pts){let n=pts.length/2-1,i=Math.min(n-1,Math.floor(u*n)),p=u*n-i;x=mix(pts[i*2],pts[i*2+2],p);y=mix(pts[i*2+1],pts[i*2+3],p)}
+  return {x,y,z};
+ };
+}
+function terrainProfile(bg,o,name,sx,sy,sz,ex,ey,ez,path,d){
+ let asset=heightAsset(bg);if(!asset||name==='teleport')return null;
+ const walker=terrainWalker(o,name),size=Math.max(.05,num(o.scale,1))*clamp(num(o.stretchY,1),.05,12);
+ const key=JSON.stringify([horizon(bg),focalLength(bg),name,walker,size,sx,sy,sz,ex,ey,ez,path,d]);
+ if(asset.heightPlans.has(key))return asset.heightPlans.get(key);
+ const route=terrainRoute(sx,sy,sz,ex,ey,ez,path),get=u=>{let v=route(u);return groundHeight(bg,v.x,v.y,v.z,asset)};
+ let dist=0,last=null;
+ // Project the route before selecting sample density. Even Z-only movement
+ // can cross a footprint. A finite cap keeps complex movie playback bounded.
+ const probe=Math.min(128,Math.max(16,(path?.length||0)*2));
+ for(let i=0;i<=probe;i++){let v=route(i/probe),p=projectPoint(v.x,v.y,v.z,bg);if(last)dist+=Math.hypot(p.x-last.x,p.y-last.y);last=p}
+ let samples=clamp(Math.ceil(dist/2),12,512),events=[],h=get(0),start=h;
+ for(let i=1;i<=samples;i++){
+  let u=i/samples,next=get(u);if(next===h)continue;
+  // Refine each crossing rather than jumping on a sampled video frame.
+  let lo=(i-1)/samples,hi=u;
+  for(let j=0;j<12;j++){let m=(lo+hi)/2;if(get(m)===h)lo=m;else hi=m}
+  let at=hi,to=next,delta=to-h,kind=delta<0?'fall':walker?(delta<=32*size?'step':'climb'):'lift';
+  let sec=kind==='fall'?clamp(Math.sqrt(2*Math.abs(delta)/760),.16,1.25):kind==='step'?clamp(.16+delta/(180*size),.18,.42):kind==='climb'?clamp(.28+delta/(120*size),.46,2.1):clamp(.20+delta/300,.28,1.35);
+  events.push({u:at,from:h,to,kind,sec});h=next;
+ }
+ const eventTime=events.reduce((sum,e)=>sum+e.sec,0),fraction=eventTime?Math.min(.68,eventTime/Math.max(.01,d)):0,travel=1-fraction;
+ let u0=0,t=0;for(let e of events){t+=(e.u-u0)*travel;e.start=t;e.end=t+(e.sec/eventTime)*fraction;t=e.end;u0=e.u}
+ const plan={route,start,end:h,events,travel};
+ if(asset.heightPlans.size>=48)asset.heightPlans.delete(asset.heightPlans.keys().next().value);asset.heightPlans.set(key,plan);
+ return plan;
+}
+function terrainAt(plan,p){
+ p=clamp(p);if(p<=0)return {u:0,h:plan.start};if(p>=1)return {u:1,h:plan.end};
+ let u=0,t=0,h=plan.start;
+ for(let e of plan.events){
+  if(p<e.start)return {u:clamp(u+(p-t)/plan.travel,u,e.u),h};
+  if(p<=e.end){let phase=clamp((p-e.start)/Math.max(1e-9,e.end-e.start)),k=e.kind==='fall'?phase*phase:smooth(phase);return {u:e.u,h:mix(e.from,e.to,k),kind:e.kind,phase}}
+  u=e.u;t=e.end;h=e.to;
+ }
+ return {u:clamp(u+(p-t)/plan.travel),h};
+}
+function terrainAction(s,m,o,walker){
+ if(!m?.kind)return;
+ const p=m.phase,env=Math.sin(Math.PI*p),side=s.flip||1,w=Math.sin(p*Math.PI*4);
+ if(env<=1e-6)return;
+ const fallback={armLeft:num(s.arm),armRight:-num(s.arm),legLeft:num(s.leg),legRight:-num(s.leg)};
+ const pose=(k,v)=>s[k]=mix(num(s[k],fallback[k]??0),v,env);
+ if(m.kind==='step'&&walker){
+  pose('leg',-31*side);pose('legLeft',-38*side);pose('legRight',17*side);pose('kneeLeft',-48);pose('kneeRight',-14);pose('armLeft',28);pose('armRight',-26);pose('head',-4);
+  s.y-=env*3*Math.max(.05,num(o.scale,1));
+ }else if(m.kind==='climb'&&walker){
+  pose('arm',145);pose('armLeft',146+w*22);pose('armRight',-146+w*22);pose('elbowLeft',20);pose('elbowRight',-20);
+  pose('leg',w*38);pose('legLeft',side*(-30+w*28));pose('legRight',side*(-30-w*28));pose('kneeLeft',-35-Math.max(0,w)*22);pose('kneeRight',-35-Math.max(0,-w)*22);pose('head',-8);
+ }else if(m.kind==='fall'){
+  pose('leg',11);pose('arm',120);pose('armLeft',124);pose('armRight',-124);pose('legLeft',17);pose('legRight',-17);pose('kneeLeft',-25);pose('kneeRight',-25);
+  s.rot+=side*env*(walker?5:9);
+ }else if(m.kind==='lift'){s.rot-=side*env*3}
+ // Fade the walking foot targets out while stepping or climbing vertically.
+ if(m.kind==='step'||m.kind==='climb'||m.kind==='fall'){
+  if(o.preset==='human')s.terrainBlend=env;
+  else for(let k of ['footLeft','footRight'])if(s[k])s[k]={...s[k],env:s[k].env*(1-env)};
+ }
+}
+
 function stateFor(o,frame,next,t,speech,musicBeat){let s={x:num(o.x),y:num(o.y),scale:num(o.scale,1),rot:num(o.rotation),opacity:num(o.opacity,1),flip:o.facing==='left'?-1:1},nxt=next?.objects?.find(q=>q.id===o.id),spatial=depthMode(frame.bg);
 if(spatial){s.z=depthZ(o.z);s.yaw=num(o.rotationY,defaultDepthYaw(o));}
 const liveSpeech=speech!=null,liveMouth=liveSpeech&&Object.prototype.hasOwnProperty.call(speech,o.id)?clamp(num(speech[o.id],0)):0;
@@ -1001,13 +1169,17 @@ let reach=smooth((p-.22)/.15)*smooth((.88-p)/.13);if(reach>0){
  s.armRight=(-55+wave*6)*reach;s.elbowRight=(-84+wave*9)*reach;s.wristRight=wave*8*reach;
 }s.mouth=p>.2&&p<.95?Math.abs(wave):0;}if(name==='dance-with'&&!dancePose(s,tr,musicBeat,phase))s.y-=Math.abs(wave)*20;}continue;}
 if(second)continue;
-if(['walk','run','sneak','jump','hop','fall','fly','swim','crawl','climb','slide-motion','roll','drive','move','follow-path','teleport'].includes(name)){
+if(['walk','run','sneak','jump','hop','fall','fly','swim','crawl','climb','glide','slide-motion','roll','drive','move','follow-path','teleport'].includes(name)){
 let ex=num(tr.endx,num(tr.toX,target?.x??(o.x+num(tr.dx,0)))),ey=num(tr.endy,num(tr.toY,target?.y??(o.y+num(tr.dy,0)))),sx=num(tr.startx,o.x),sy=num(tr.starty,o.y),sz=depthZ(tr.startz??o.z),ez=depthZ(tr.endz??target?.z??o.z);
-if((name==='fly'||name==='follow-path')&&tr.path){let pts=String(tr.path).match(/-?\d+(?:\.\d+)?/g)?.map(Number);if(pts&&pts.length>=4){let z=p*(pts.length/2-1),i=Math.min(pts.length/2-2,Math.floor(z)),f=z-i;s.x=mix(pts[i*2],pts[i*2+2],f);s.y=mix(pts[i*2+1],pts[i*2+3],f);}else{s.x=mix(sx,ex,p);s.y=mix(sy,ey,p);}}
+const path=(name==='fly'||name==='follow-path')&&tr.path?String(tr.path).match(/-?\d+(?:\.\d+)?/g)?.map(Number):null;
+const plan=spatial?terrainProfile(frame.bg,o,name,sx,sy,sz,ex,ey,ez,path,d):null,terrain=plan?terrainAt(plan,p):null,u=terrain?terrain.u:p;
+if(terrain){let q=plan.route(u);s.x=q.x;s.y=q.y;s.z=q.z;s.elevation=terrain.h;}
+else if((name==='fly'||name==='follow-path')&&tr.path){let pts=String(tr.path).match(/-?\d+(?:\.\d+)?/g)?.map(Number);if(pts&&pts.length>=4){let z=p*(pts.length/2-1),i=Math.min(pts.length/2-2,Math.floor(z)),f=z-i;s.x=mix(pts[i*2],pts[i*2+2],f);s.y=mix(pts[i*2+1],pts[i*2+3],f);}else{s.x=mix(sx,ex,p);s.y=mix(sy,ey,p);}}
 else{s.x=mix(sx,ex,name==='teleport'?(p>.5?1:0):p);s.y=mix(sy,ey,p);}
 if(tr.facing==='left'||ex<sx)s.flip=-1;else if(tr.facing==='right'||ex>sx)s.flip=1;
 if(spatial){
- s.z=mix(sz,ez,name==='teleport'?(p>.5?1:0):p);
+ s.z=mix(sz,ez,name==='teleport'?(p>.5?1:0):u);
+ if(!terrain&&heightAsset(frame.bg))s.elevation=groundHeight(frame.bg,s.x,s.y,s.z);
  // Automatically turn walkers toward their path, then into the stored destination pose.
  if(['walk','run','sneak','crawl'].includes(name)&&tr.autoFace!=='false'&&tr.autoFace!==false&&Math.hypot(ex-sx,ez-sz)>1){
   let start=num(o.rotationY,defaultDepthYaw(o)),end=num(nxt?.rotationY,start),heading=Math.atan2(ex-sx,-(ez-sz))*180/Math.PI;
@@ -1015,7 +1187,8 @@ if(spatial){
   s.yaw=angleMix(angleMix(start,heading,turnIn),end,turnOut);
  }
 }
-if(['walk','run','sneak','crawl','climb','swim','fly'].includes(name))naturalGait(s,o,tr,name,p,sx,sy,ex,ey,spatial?ez-sz:0);
+if(['walk','run','sneak','crawl','climb','swim','fly'].includes(name))naturalGait(s,o,tr,name,u,sx,sy,ex,ey,spatial?ez-sz:0);
+if(terrain)terrainAction(s,terrain,o,terrainWalker(o,name));
 if(name==='jump'||name==='hop')s.y-=Math.abs(Math.sin(p*Math.PI*(name==='hop'?num(tr.hops,3):1)))*num(tr.height,95);if(name==='roll')s.rot+=p*360*2;if(name==='fall')s.rot+=p*85;continue;}
 let cyc=Math.sin(phase*2*Math.PI/Math.max(.1,num(tr.period,1.5)));
 if(isProceduralFace(o)&&within(tr,phase,d)){
@@ -1037,6 +1210,7 @@ case'laugh':case'cry':case'yawn':case'sneeze':case'cough':if(within(tr,phase,d))
 default:if(name.startsWith('slide-in-')||name.startsWith('slide-out-')){let [x,y]=direction(name);let k=name.startsWith('slide-in')?q:p;s.x+=x*W*k;s.y+=y*H*k;}break;
 }
 }}
+if(spatial&&s.elevation==null){let asset=heightAsset(frame.bg);if(asset)s.elevation=groundHeight(frame.bg,Math.abs(s.x-num(o.x))>.01?s.x:o.x,Math.abs(s.x-num(o.x))>.01||Math.abs(depthZ(s.z)-depthZ(o.z))>.01?s.y:o.y,s.z,asset);}
 if(liveMouth>0)s.mouth=liveMouth;
 if(o.preset==='human'&&s.arm==null&&s.armLeft==null&&s.armRight==null&&s.mouth>0){
  let gesture=Math.pow(Math.max(0,Math.sin(t*.95)),3)*Math.min(1,s.mouth*2);
@@ -1116,7 +1290,7 @@ function render(frame,next,t=null,opt={}){if(!frame)return '';
  if(spatial){
   let states=objs.map((o,i)=>({o,i,s:t===null?{x:num(o.x),y:num(o.y),scale:num(o.scale,1),z:depthZ(o.z)}:stateFor(o,frame,next,t,opt.speech,opt.musicBeat)}));
   states.sort((u,v)=>depthZ(v.s.z)-depthZ(u.s.z)||u.i-v.i);
-  for(let {o,s} of states){let v=projectPoint(s.x,s.y,s.z,bg,camera);a+=objectSvg(o,{...s,x:roundPose(v.x),y:roundPose(v.y),scale:num(s.scale,1)*v.factor,depthMode:true,cameraYaw:num(camera.yaw),cameraPitch:num(camera.pitch),faceVectorOnly:opt.faceVectorOnly},opt.selected===o.id,opt.interactive);}
+  for(let {o,s} of states){let h=s.elevation??groundHeight(bg,s.x,s.y,s.z);let v=projectPoint(s.x,s.y-h,s.z,bg,camera);a+=objectSvg(o,{...s,x:roundPose(v.x),y:roundPose(v.y),scale:num(s.scale,1)*v.factor,depthMode:true,cameraYaw:num(camera.yaw),cameraPitch:num(camera.pitch),faceVectorOnly:opt.faceVectorOnly},opt.selected===o.id,opt.interactive);}
  }else for(let o of objs){let s=t===null?{}:stateFor(o,frame,next,t,opt.speech,opt.musicBeat);a+=objectSvg(o,opt.faceVectorOnly?{...s,faceVectorOnly:true}:s,opt.selected===o.id,opt.interactive);}
  if(!opt.interactive&&camera.scale>1.000001)a=G(a,'translate(480 270) scale('+camera.scale+') translate('+(-camera.x)+' '+(-camera.y)+')');
  return a+subtitleMarkup(opt.subtitle);
@@ -1475,7 +1649,7 @@ function createPlayer(movie,callbacks={},api=window,options={}){
  function setSubtitles(enabled){subtitles=!!enabled;if(lastInfo&&running){lastInfo={...lastInfo,subtitle:captionState()};if(paused)callbacks.onProgress?.(lastInfo)}}
  return {start,stop,pause,resume,setLanguage,setVoiceMode,setSubtitles,get running(){return running},get paused(){return paused},get info(){return lastInfo}};
 }
-return {facePreview,faceConfig,faceStyles,faceHairStyles,faceExpressions,faceOptions,isProceduralFace,W,H,esc,num,clamp,mix,uid,clone,title,color,bgPresets,objPresets,groups,bgNames,allNames,background,objectArt,objectSvg,defaultBg,defaultObject,render,length,atTime,musicBeat,parseMusic,upgradeFullMusic,hasFullMusic,prepareMusic,scheduleMusic,resolveAutoMotion,cameraAt,cameraForFrame,clampCamera,sameBackground,danceMoveNames,parseDanceMoves,createUtterance,scheduleSyncBar,createPlayer,languageId,browserLanguage,languagePreference,translationAttribute,translations,availableLanguages,languageName,languageChoices,resolveDialogue,subtitleMarkup,isSingleBgEffect,validateSVG,renderSVGAsset,safeBackgroundImage,foodPresets,foodConfig,foodSVG,depthMode,depthZ,projectPoint,unprojectPoint,depthShapes,depthBackdrop,defaultDepthYaw,DEPTH_MIN,DEPTH_MAX,DEPTH_CAM};
+return {facePreview,faceConfig,faceStyles,faceHairStyles,faceExpressions,faceOptions,isProceduralFace,W,H,esc,num,clamp,mix,uid,clone,title,color,bgPresets,objPresets,groups,bgNames,allNames,background,objectArt,objectSvg,defaultBg,defaultObject,render,length,atTime,musicBeat,parseMusic,upgradeFullMusic,hasFullMusic,prepareMusic,scheduleMusic,resolveAutoMotion,cameraAt,cameraForFrame,clampCamera,sameBackground,danceMoveNames,parseDanceMoves,createUtterance,scheduleSyncBar,createPlayer,languageId,browserLanguage,languagePreference,translationAttribute,translations,availableLanguages,languageName,languageChoices,resolveDialogue,subtitleMarkup,isSingleBgEffect,validateSVG,renderSVGAsset,safeBackgroundImage,foodPresets,foodConfig,foodSVG,depthMode,depthZ,projectPoint,unprojectPoint,groundHeight,heightAsset,heightOverlay,depthShapes,depthBackdrop,defaultDepthYaw,DEPTH_MIN,DEPTH_MAX,DEPTH_CAM};
 })();
 
 </script><script>
@@ -1486,7 +1660,7 @@ const MovieFormat=(()=>{
 "use strict";
 const E=Engine,MAGIC=[0x4f,0x54,0x56,0x00],LEGACY_MAGIC=[0x43,0x53,0x41,0x4d],HEADER=14,MAX_BYTES=16*1024*1024,MAX_PACKET=MAX_BYTES+65536;
 const EDIT_URL='https://optu.be/studio',WATCH_URL='https://optu.be/ugc';
-const moving=new Set('walk run sneak jump hop fall fly swim crawl climb slide-motion roll drive move follow-path teleport'.split(' ')),consuming=new Set(['eat','bite','drink']);
+const moving=new Set('walk run sneak jump hop fall fly swim crawl climb glide slide-motion roll drive move follow-path teleport'.split(' ')),consuming=new Set(['eat','bite','drink']);
 const split=a=>String(a||'').split('+');
 const has=(a,s)=>split(a).some(n=>s.has(n));
 const pairs=new Set(E.groups.Interactions);
@@ -1753,7 +1927,7 @@ function validateXML(xml){
    if(a.sceneMode!==undefined&&!['2d','2.5d'].includes(a.sceneMode))add(i,'sceneMode must be 2d or 2.5d.');
    if(E.depthMode(a)){for(let [k,lo,hi] of [['horizon',70,410],['focalLength',600,1600]])if(a[k]!==undefined&&(!finite(a[k])||+a[k]<lo||+a[k]>hi))add(i,k+' must be '+lo+'–'+hi+'.');if(a.depthFloor!==undefined&&!['true','false'].includes(a.depthFloor))add(i,'depthFloor must be true or false.');}
    if(a.transition&&!E.bgNames.includes(a.transition))add(i,'Unknown background transition: '+a.transition);
-   if(a.preset==='svg'){try{let info=E.validateSVG(a.svg);if(info.removed)warnings.push('Frame '+i+': Some SVG background content is ignored.')}catch(e){add(i,'Background SVG: '+e.message)}}
+   if(a.preset==='svg'){try{let info=E.validateSVG(a.svg);if(info.removed)warnings.push('Frame '+i+': Some SVG background content is ignored.');if(info.heightAreas&&!E.depthMode(a))warnings.push('Frame '+i+': SVG height areas need sceneMode=2.5d.');if(info.heightTags&&!info.heightAreas)warnings.push('Frame '+i+': Height areas need supported footprint geometry.')}catch(e){add(i,'Background SVG: '+e.message)}}
    if(a.preset==='image'&&!E.safeBackgroundImage(a.image))add(i,'Invalid embedded raster image.');
   }else if(tag==='newobject'){
    if(!validId(a.id)||f.objects.has(a.id))add(i,'Object id must be valid and unique within its frame.');
