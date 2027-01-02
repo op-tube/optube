@@ -63,7 +63,8 @@
       <h2 id="downloadTitle">Preparing download</h2>
       <p id="downloadStatus">Checking video formats…</p>
       <div class="download-track"><div id="downloadProgress"></div></div>
-      <p class="download-note">Recorded video includes imported music and permanent dialogue subtitles in your chosen language. Browser speech audio cannot be recorded; the HTML fallback preserves speech, live mouth sync and music. Keep this tab open while recording.</p>
+      <p class="download-note">Recorded video includes music, eSpeak NG dialogue audio and permanent subtitles in your chosen language. Speech is synthesized locally only for exports. The HTML fallback uses ordinary browser TTS. Keep this tab open while recording.</p>
+      <button id="captionsDownload" class="primary-button" hidden>Retry with captions only</button>
       <button id="cancelDownload" class="secondary-button">Cancel</button>
     </div>
   </section>
@@ -1368,7 +1369,7 @@ let tempo=num(root.getAttribute('tempo')||root.getAttribute('bpm')||doc.querySel
 let nlist=[...doc.querySelectorAll('note, Note, event, tone')];let midi=s=>{if(s==null)return null;if(/^\d+(\.\d+)?$/.test(s))return +s;let m=String(s).match(/^([A-Ga-g])([#b]?)(-?\d+)$/);return m?12*(+m[3]+1)+({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1].toUpperCase()])+(m[2]==='#'?1:m[2]==='b'?-1:0):null;};
 for(let el of nlist){let a=k=>el.getAttribute(k),step=el.querySelector('step')?.textContent,oct=el.querySelector('octave')?.textContent,alter=num(el.querySelector('alter')?.textContent),pitch=midi(a('midi')||a('pitch')||a('note')||a('name')||(step&&oct?step+oct:null));if(step&&alter)pitch+=alter;let d=Math.max(.05,num(a('duration')||a('length')||a('beats')||el.querySelector('duration')?.textContent,1)/(el.querySelector('duration')?div:1));let start=num(a('start')||a('beat')||a('time'),cursor);if(pitch!==null&&!el.querySelector('rest')&&a('rest')!=='true')notes.push({pitch,start,duration:d});if(!el.hasAttribute('start')&&!el.hasAttribute('beat')&&!el.hasAttribute('time')&&!el.querySelector('chord'))cursor+=d;}
 if(!notes.length)throw Error('No playable note events were found. Expected note elements with pitch (MIDI or C4) and duration in beats, or MusicXML notes.');return {id:uid('track'),name:root.getAttribute('title')||doc.querySelector('work-title')?.textContent||name,tempo:clamp(tempo,20,400),beats:Math.max(1,beats),mode:'tempo',volume:.32,notes,xml};}
-function scheduleMusic(ctx,movie,offset=0,destination=ctx.destination,options={}){let nodes=[],begin=ctx.currentTime+.05,frames=movie.frames,nominal=length(movie),full=typeof window!=='undefined'?window.ChillSpaceFullMusic:null;const timeFor=(beat,track)=>{if(track.mode==='sync'){let bar=Math.floor(beat/track.beats),b=beat%track.beats;if(bar>=frames.length)return nominal;let before=frames.slice(0,bar).reduce((a,f)=>a+f.duration,0);return before+b/track.beats*frames[bar].duration;}return beat*60/track.tempo;};
+function scheduleMusic(ctx,movie,offset=0,destination=ctx.destination,options={}){let nodes=[],begin=Number.isFinite(options.begin)?options.begin:ctx.currentTime+.05,frames=movie.frames,nominal=length(movie),full=typeof window!=='undefined'?window.ChillSpaceFullMusic:null;const timeFor=(beat,track)=>{if(track.mode==='sync'){let bar=Math.floor(beat/track.beats),b=beat%track.beats;if(bar>=frames.length)return nominal;let before=frames.slice(0,bar).reduce((a,f)=>a+f.duration,0);return before+b/track.beats*frames[bar].duration;}return beat*60/track.tempo;};
 for(let track of movie.music||[]){if(options.mode==='tempo'&&track.mode==='sync')continue;if(options.mode==='sync'&&track.mode!=='sync')continue;let maxTime=Math.min(options.limit??Infinity,options.unboundedTempo&&track.mode!=='sync'?Infinity:nominal),useFull=fullMusicTrack(track)&&full?.canPlay(track);for(let n of track.notes){let st=timeFor(n.start,track),en=timeFor(n.start+n.duration,track);if(!Number.isFinite(st)||!Number.isFinite(en)||en<=offset||st>=maxTime)continue;let start=begin+Math.max(0,st-offset),end=begin+Math.max(.025,Math.min(en,maxTime)-offset);if(useFull){nodes.push(...full.schedule(ctx,destination,track,n,start,Math.max(.025,end-start)));continue}let osc=ctx.createOscillator(),gain=ctx.createGain();const instrumentWaves={piano:'triangle',electricPiano:'sine',bassGuitar:'triangle',churchBells:'sine',celesta:'sine',musicBox:'sine',flute:'sine',organ:'square',strings:'sawtooth',harp:'triangle',synth:n.wave||'triangle'};
 osc.type=n.drum?'triangle':(instrumentWaves[n.instrument]||'triangle');osc.frequency.value=n.drum?(n.pitch===36?105:n.pitch===38?190:400+n.pitch*14):440*Math.pow(2,(n.pitch-69)/12);if(n.drum){osc.frequency.setValueAtTime(osc.frequency.value,start);osc.frequency.exponentialRampToValueAtTime(n.pitch===36?38:Math.max(65,osc.frequency.value*.3),Math.max(start+.025,Math.min(end,start+.16)));}
 let amp=Math.max(0,num(track.volume,.32))*num(n.volume,1)*(n.drum?.24:.19);if(n.drum)end=Math.min(end,start+.18);
@@ -2050,6 +2051,16 @@ function outputTools(api=window){
  if(api.OpTubeVideoOutput)return Promise.resolve(api.OpTubeVideoOutput);
  if(!outputLoading)outputLoading=new Promise((resolve,reject)=>{const s=api.document.createElement('script');s.src=api.location?.protocol==='file:'?'https://optu.be/video-output.js':'/video-output.js';s.onload=()=>api.OpTubeVideoOutput?resolve(api.OpTubeVideoOutput):reject(Error('Video finalizer unavailable.'));s.onerror=()=>reject(Error('Could not load video finalizer.'));api.document.head.append(s)}).catch(e=>{outputLoading=null;throw e});return outputLoading;
 }
+let speechLoading=null;
+function speechTools(api=window){
+ if(api.OpTubeExportSpeech)return Promise.resolve(api.OpTubeExportSpeech);
+ if(!speechLoading)speechLoading=new Promise((resolve,reject)=>{const s=api.document.createElement('script');s.src=api.location?.protocol==='file:'?'https://optu.be/export-speech.js':'/export-speech.js';s.onload=()=>api.OpTubeExportSpeech?resolve(api.OpTubeExportSpeech):reject(Error('Export speech tools are unavailable.'));s.onerror=()=>reject(Error('Could not load the export speech tools.'));api.document.head.append(s)}).catch(e=>{speechLoading=null;throw e});return speechLoading;
+}
+function hasDialogue(movie){return (movie.frames||[]).some(f=>(f.transitions||[]).some(tr=>String(tr.animation||'').split('+').some(n=>['talk','sing','talk-to'].includes(n))&&(String(tr.text||'').trim()||E.translations(tr).length)))}
+async function prepareSpeech(movie,{language='auto',signal,onProgress=()=>{}}={},api=window){
+ if(!hasDialogue(movie))return new Map();checkAbort(signal);
+ const tools=await speechTools(api);checkAbort(signal);return tools.prepare(movie,E,{language,signal,onProgress,api});
+}
 const MIME_GROUPS=[
  {ext:'mp4',name:'MP4',mimes:['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.420028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1.42E01F','video/mp4']},
  {ext:'webm',name:'WebM',mimes:['video/webm;codecs=vp8,opus','video/webm;codecs=vp8','video/webm;codecs=vp9,opus','video/webm;codecs=vp9','video/webm']}
@@ -2062,9 +2073,9 @@ function supportedFormats(api=window,includeAudio=false){
  return MIME_GROUPS.flatMap(group=>{let mime=group.mimes.find(mime=>{if(includeAudio&&mime.includes("codecs=")&&!mime.includes(","))return false;try{return recorder.isTypeSupported(mime)}catch{return false}});return mime?[{ext:group.ext,name:group.name,mime}]:[]});
 }
 function svgWrap(content){return '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">'+content+'</svg>'}
-// A recorded movie has no browser TTS track. Compute a deterministic reading
-// timeline instead, keeping captions visible and synchronizing imported music.
-function buildExportTimeline(movie,{language='auto'}={},api=window){
+// Export speech clips drive actual dialogue lengths; captions-only exports
+// use deterministic reading times. Normal browser TTS playback is unchanged.
+function buildExportTimeline(movie,{language='auto',voiceByTransition=null}={},api=window){
  let total=0;
  const frames=movie.frames.map((frame,i)=>{
   const next=movie.frames[i+1],nominal=Math.max(.05,E.num(frame.duration,3));
@@ -2072,9 +2083,10 @@ function buildExportTimeline(movie,{language='auto'}={},api=window){
   const cues=(frame.transitions||[]).filter(tr=>String(tr.animation||'').split('+').some(n=>['talk','sing','talk-to'].includes(n))&&(String(tr.text||'').trim()||E.translations(tr).length)).sort((a,b)=>E.num(a.delay,0)-E.num(b.delay,0)).map(tr=>{
    const dialogue=E.resolveDialogue(tr,language,api),text=dialogue.text,chars=Array.from(text).length;
    const cjk=/^(zh|ja|ko)(-|$)/i.test(dialogue.lang),pace=cjk?7:13;
-   const start=Math.max(end,0,E.num(tr.delay,0)),span=Math.max(1.2,chars/pace,E.num(tr.duration,0));
+   const voiceClip=voiceByTransition?.get(tr)||null;
+   const start=Math.max(end,0,E.num(tr.delay,0)),span=voiceClip?voiceClip.duration:Math.max(1.2,chars/pace,E.num(tr.duration,0));
    end=start+span;
-   return {tr,text,language:dialogue.lang,speaker:frame.objects.find(o=>o.id===tr.object1)?.name||'',start,end,span};
+   return {tr,text,language:dialogue.lang,speaker:frame.objects.find(o=>o.id===tr.object1)?.name||'',start,end,span,voiceClip};
   });
   const closing=next&&(frame.transitions||[]).find(tr=>(tr.object1===frame.bg.id||tr.object1==='background')&&tr.animation!=='cut'&&!E.isSingleBgEffect(tr.animation));
   let tail=null,hold=0;
@@ -2093,8 +2105,8 @@ function renderExportFrame(plan,time,{omitSubtitle=false}={}){
  for(let c of entry.cues)speech[c.tr.object1]=0;
  const cue=entry.cues.find(c=>elapsed>=c.start&&elapsed<c.end);
  let subtitle=null;
- if(cue){const phase=elapsed-cue.start;if(cue.tr.mouthSync!=='none')speech[cue.tr.object1]=[.35,.8,.5,.12,.64][Math.floor(phase*9)%5];
- subtitle={text:cue.text,language:cue.language,speaker:cue.speaker,charIndex:Math.floor(phase/cue.span*cue.text.length)}}
+ if(cue){const phase=elapsed-cue.start;if(cue.tr.mouthSync!=='none')speech[cue.tr.object1]=cue.voiceClip?cue.voiceClip.mouthAt(phase):[.35,.8,.5,.12,.64][Math.floor(phase*9)%5];
+ subtitle={text:cue.text,language:cue.language,speaker:cue.speaker,charIndex:cue.voiceClip?.charAt?.(phase)??Math.floor(phase/cue.span*cue.text.length)}}
  let bgTime=Math.min(elapsed,entry.nominal);
  if(entry.tail!=null&&elapsed>=entry.tail)bgTime=Math.min(entry.nominal,Math.max(entry.tail,elapsed-entry.hold));
  return E.render(entry.frame,entry.next,elapsed,{speech,subtitle:omitSubtitle?null:subtitle,bgTime,camera:E.cameraAt(plan.musicMovie,lo,elapsed,bgTime),musicBeat:E.musicBeat(plan.musicMovie,entry.duration,elapsed,t)});
@@ -2127,12 +2139,12 @@ function paintReel(ctx,image,plan,t,promo){
  const sceneY=400;ctx.fillStyle='#000';ctx.fillRect(0,sceneY,w,405);if(image)ctx.drawImage(image,0,sceneY,w,405);
  let cue=reelCue(plan,t);if(cue){let message=(cue.speaker?cue.speaker+': ':'')+cue.text,L=wrapCanvas(ctx,message,632,34,8),lineHeight=L.size*1.32,pages=Math.ceil(L.lines.length/8),page=Math.min(pages-1,Math.floor(cue.progress*pages));ctx.font='600 '+L.size+'px system-ui,sans-serif';ctx.fillStyle='#fff';let y=840+lineHeight/2;for(let line of L.lines.slice(page*8,(page+1)*8)){ctx.fillText(line,w/2,y);y+=lineHeight}}
 }
-async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{},promo=null,audioContext=null}={},api=window){
+async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{},promo=null,audioContext=null,voiceByTransition=null}={},api=window){
  checkAbort(signal);if(!promo){await E.prepareMusic(movie,api);checkAbort(signal)}
  const canvas=api.document.createElement('canvas');canvas.width=promo?720:960;canvas.height=promo?1280:540;
  const c=canvas.getContext('2d');if(!c||!canvas.captureStream)throw Error('Canvas recording is unavailable.');
- const plan=buildExportTimeline(movie,{language},api),total=plan.total+(promo?4:0);if(total<=0)throw Error('The movie has no duration.');
- let stream=null,rec=null,audio=null,promoSource=null,raf=0,stopped=false,complete=false,finished=null,abortHandler=null;
+ const plan=buildExportTimeline(movie,{language,voiceByTransition},api),total=plan.total+(promo?4:0),hasVoice=!!voiceByTransition?.size,needsAudio=!!promo||hasMusic(movie)||hasVoice;if(total<=0)throw Error('The movie has no duration.');
+ let stream=null,rec=null,audio=null,promoSource=null,raf=0,stopped=false,complete=false,finished=null,abortHandler=null,voiceJob=null,musicNodes=[],musicGain=null,audioOrigin=null;
  function draw(t){
   return new Promise((resolve,reject)=>{
    if(signal?.aborted){reject(abortError());return;}
@@ -2149,16 +2161,22 @@ async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{
   await draw(0);checkAbort(signal);
   stream=canvas.captureStream(/Android/i.test(api.navigator?.userAgent||'')?30:promo?30:movie.frames.some(f=>E.depthMode(f.bg))?60:30);
   let destination=null;
-  if(promo||hasMusic(movie)){
-   let Ctor=api.AudioContext||api.webkitAudioContext;if(!Ctor)throw Error('Music recording is unavailable in this browser.');
-   if(format.mime.includes('codecs=')&&!format.mime.includes(','))throw Error('This encoder does not support a music audio track.');
+  if(needsAudio){
+   let Ctor=api.AudioContext||api.webkitAudioContext;if(!Ctor)throw Error('Audio recording is unavailable in this browser.');
+   if(format.mime.includes('codecs=')&&!format.mime.includes(','))throw Error('This encoder does not support the required audio track.');
    audio=audioContext||new Ctor();let timer;
-   try{await Promise.race([audio.resume(),new Promise((_,reject)=>{timer=api.setTimeout(()=>reject(Error('Music recording could not start.')),2000)})])}finally{api.clearTimeout?.(timer)}
-   if(audio.state&&audio.state!=='running')throw Error('Music recording could not start.');
+   try{await Promise.race([audio.resume(),new Promise((_,reject)=>{timer=api.setTimeout(()=>reject(Error('Audio recording could not start.')),2000)})])}finally{api.clearTimeout?.(timer)}
+   if(audio.state&&audio.state!=='running')throw Error('Audio recording could not start.');
    destination=audio.createMediaStreamDestination();const tracks=destination.stream.getAudioTracks();
-   if(!tracks.length)throw Error('The browser did not provide a music audio track.');
+   if(!tracks.length)throw Error('The browser did not provide an audio track.');
    for(let t of tracks)stream.addTrack(t);
-   if(!stream.getAudioTracks().length)throw Error('The encoder stream has no music audio track.');
+   if(!stream.getAudioTracks().length)throw Error('The encoder stream has no audio track.');
+   if(hasVoice){
+    const tools=await speechTools(api);checkAbort(signal);
+    const voiceGain=audio.createGain();voiceGain.gain.value=.88;voiceGain.connect(destination);
+    musicGain=audio.createGain();musicGain.connect(destination);
+    voiceJob=await tools.realtime(audio,plan,voiceGain,{signal,musicGain});
+   }
   }
   try{rec=new api.MediaRecorder(stream,{mimeType:format.mime,videoBitsPerSecond:4000000})}catch{rec=new api.MediaRecorder(stream,{mimeType:format.mime})}
   let chunks=[];
@@ -2170,29 +2188,31 @@ async function renderVideo(movie,format,{signal,language="auto",onProgress=()=>{
   finished.catch(()=>{});
   rec.start(200);
   if(audio&&destination){
-   if(promo){promoSource=audio.createBufferSource();promoSource.buffer=promo.buffer;promoSource.loop=true;promoSource.loopStart=promo.loopStart;promoSource.loopEnd=promo.loopEnd;promoSource.connect(destination);promoSource.start(audio.currentTime+.02,promo.loopStart)}
-   else E.scheduleMusic(audio,plan.musicMovie,0,destination);
+   audioOrigin=audio.currentTime+(hasVoice ? .25 : .05);
+   if(promo){promoSource=audio.createBufferSource();promoSource.buffer=promo.buffer;promoSource.loop=true;promoSource.loopStart=promo.loopStart;promoSource.loopEnd=promo.loopEnd;promoSource.connect(destination);promoSource.start(audioOrigin,promo.loopStart)}
+   else{if(hasMusic(movie))musicNodes=E.scheduleMusic(audio,plan.musicMovie,0,musicGain||destination,{begin:audioOrigin});voiceJob?.start(audioOrigin)}
   }
   let start=api.performance.now();
   const rendering=new Promise((resolve,reject)=>{
    abortHandler=()=>reject(abortError());signal?.addEventListener('abort',abortHandler,{once:true});
    async function tick(now){
     if(stopped||signal?.aborted){reject(signal?.aborted?abortError():Error('Video recording stopped.'));return;}
-    let t=Math.max(0,(now-start)/1000);
+    let t=audio&&audioOrigin!==null?Math.max(0,audio.currentTime-audioOrigin):Math.max(0,(now-start)/1000);
     try{await draw(t);if(stopped||signal?.aborted){reject(signal?.aborted?abortError():Error('Video recording stopped.'));return;}onProgress({format:format.name,elapsed:Math.min(t,total),total,progress:E.clamp(t/total)});if(t>=total){resolve();return;}raf=api.requestAnimationFrame(tick)}catch(e){reject(e)}
    }
    raf=api.requestAnimationFrame(tick)
   });
-  await Promise.race([rendering,finished.then(()=>{throw Error('The recorder ended too soon.')})]);checkAbort(signal);
+  await Promise.race([rendering,finished.then(()=>{throw Error('The recorder ended too soon.')}),...(voiceJob?[voiceJob.failed]:[])]);checkAbort(signal);
   complete=true;if(rec.state!=='inactive')rec.stop();
   let blob=await finished;
   const output=await outputTools(api);checkAbort(signal);
   onProgress({format:format.name,elapsed:total,total,progress:1,verifying:true});
-  return (await output.finalize(blob,{api,signal,expected:total,requireAudio:!!promo||hasMusic(movie),format:format.ext})).blob;
+  return (await output.finalize(blob,{api,signal,expected:total,requireAudio:needsAudio,format:format.ext})).blob;
  }finally{
   stopped=true;api.cancelAnimationFrame(raf);if(abortHandler)signal?.removeEventListener('abort',abortHandler);
   if(rec&&rec.state!=='inactive')try{rec.stop()}catch{}
   stream?.getTracks().forEach(t=>t.stop());
+  voiceJob?.stop();for(let n of musicNodes)try{n.stop();n.disconnect()}catch{}
   if(promoSource)try{promoSource.stop();promoSource.disconnect()}catch{}
   if(audio&&!audioContext)try{let closing=audio.close();closing?.catch?.(()=>{})}catch{}
  }
@@ -2202,11 +2222,11 @@ function standaloneHTML(movie,engineCode){
  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+E.esc(movie.name)+'</title><style>html,body{margin:0;background:#08090c;color:white;font:15px system-ui;width:100%;height:100%;overflow:hidden}#stage{width:100%;height:100%;display:block;max-height:100dvh}#controls{position:fixed;inset:auto 0 0;background:linear-gradient(transparent,#000c);display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:35px 15px 24px;transition:opacity .2s}#controls.hidden{opacity:0;visibility:hidden}button{color:white;border:1px solid #fff3;background:#20212bd9;border-radius:40px;padding:12px 16px;cursor:pointer;font:600 14px system-ui}button:hover{background:#45475c}#settings{position:fixed;inset:0;display:grid;place-items:center;background:#0009;padding:16px}#settings[hidden]{display:none}#settings>div{background:#20212b;border:1px solid #fff3;padding:24px;border-radius:14px;width:min(420px,90vw);box-sizing:border-box}#settings h2{margin-top:0}#settings label{display:block;margin:14px 0}#settings select{display:block;width:100%;padding:10px;border-radius:7px;background:#12131a;color:white;margin:8px 0;box-sizing:border-box}#settings p{color:#c7c7d5;font-size:13px}#state{position:fixed;top:15px;left:15px;color:#ddd;font-size:13px;text-shadow:0 2px 5px black}</style></head><body><svg id="stage" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg><div id="state" role="status">Tap Play to watch</div><div id="controls"><button id="back">−10s</button><button id="play">Play movie</button><button id="forward">+10s</button><button id="language">Language</button></div><section aria-label="Language settings" role="dialog" aria-modal="true" id="settings" hidden><div><h2>Language settings</h2><label>Audio language<select id="audioLanguage"></select></label><label><input type="checkbox" id="subtitles"> Show subtitles</label><p>Automatic uses your browser language. Missing translations fall back to English. Changes apply at the next spoken line.</p><button id="done">Done</button></div></section><script>'+source+'<\/script><script>const movie='+data+';const stage=document.getElementById("stage"),play=document.getElementById("play"),controls=document.getElementById("controls"),state=document.getElementById("state");let player=null,pos=0,hideTimer=0,language="auto",captions=true;try{language=Engine.languageId(localStorage.getItem("offline-movie-language"))||"auto";captions=localStorage.getItem("offline-movie-subtitles")!=="false"}catch{}const settings=document.getElementById("settings"),select=document.getElementById("audioLanguage"),check=document.getElementById("subtitles");function updateLanguage(){language=select.value;captions=check.checked;try{localStorage.setItem("offline-movie-language",language);localStorage.setItem("offline-movie-subtitles",String(captions))}catch{}player?.setLanguage(language);player?.setSubtitles(captions)}document.getElementById("language").onclick=()=>{clearTimeout(hideTimer);select.innerHTML="";for(let o of Engine.languageChoices(movie,language,window)){let option=document.createElement("option");option.value=o.value;option.textContent=o.label;select.appendChild(option)}select.value=language;check.checked=captions;settings.hidden=false;select.focus()};select.onchange=check.onchange=updateLanguage;document.getElementById("done").onclick=()=>{settings.hidden=true;show()};const total=Engine.length(movie);function draw(t){let p=Engine.atTime(movie,Math.min(t,total-.001));stage.innerHTML=Engine.render(p.frame,p.next,p.t,{speech:{},camera:Engine.cameraAt(movie,p.index,p.t),musicBeat:Engine.musicBeat(movie,p.frame.duration,p.t,t)})}function show(){controls.classList.remove("hidden");clearTimeout(hideTimer);if(player?.running&&!player.paused)hideTimer=setTimeout(()=>controls.classList.add("hidden"),3000)}function start(){if(pos>=total-.001)pos=0;player=Engine.createPlayer(movie,{onProgress:p=>{pos=p.nominalPosition;stage.innerHTML=Engine.render(p.frame,p.next,p.t,{speech:p.speech,bgTime:p.bgTime,subtitle:p.subtitle,camera:Engine.cameraAt(movie,p.index,p.t,p.bgTime),musicBeat:Engine.musicBeat(movie,p.frameDuration,p.t,p.elapsed)});state.textContent=p.waitingForSpeech?"Finishing dialogue…":""},onStop:p=>{if(p.reason==="ended"){pos=total;play.textContent="Replay";state.textContent="Movie finished";show()}}},window,{language,subtitles:captions});player.start(pos);play.textContent="Pause";show()}play.onclick=()=>{if(player?.running){if(player.paused){player.resume();play.textContent="Pause"}else{player.pause();play.textContent="Resume"}}else start();show()};function seek(delta){let running=player?.running&&!player.paused;player?.stop("seek");player=null;pos=Engine.clamp(pos+delta,0,Math.max(0,total-.001));draw(pos);if(running)start();else{play.textContent="Play";show()}}document.getElementById("back").onclick=()=>seek(-10);document.getElementById("forward").onclick=()=>seek(10);stage.onclick=show;draw(0);<\/script></body></html>';
 }
 async function withFallback(movie,engineSource,options={},api=window){
- const {signal,language="auto",onAttempt=()=>{},onProgress=()=>{},record=renderVideo,formats=supportedFormats(api,hasMusic(movie))}=options;
+ const {signal,language="auto",onAttempt=()=>{},onProgress=()=>{},record=renderVideo,voiceByTransition=null,audioContext=null,formats=supportedFormats(api,hasMusic(movie)||!!voiceByTransition?.size)}=options;
  let failures=[];
  for(let format of formats){
   checkAbort(signal);onAttempt(format,failures);
-  try{let blob=await record(movie,format,{signal,language,onProgress},api);return {blob,ext:format.ext,name:format.name,failures}}
+  try{let blob=await record(movie,format,{signal,language,onProgress,voiceByTransition,audioContext},api);return {blob,ext:format.ext,name:format.name,failures}}
   catch(err){if(signal?.aborted||err?.name==='AbortError')throw abortError();failures.push(format.name+': '+String(err?.message||err))}
  }
  checkAbort(signal);onAttempt({name:'HTML',ext:'html'},failures);
@@ -2214,7 +2234,7 @@ async function withFallback(movie,engineSource,options={},api=window){
 }
 function fileName(movie,ext){let base=String(movie.name||'OpTube movie').trim().replace(/[^\p{L}\p{N} _.-]/gu,'').replace(/\s+/g,'-').slice(0,120);return (base||'OpTube-movie')+'.'+ext}
 function saveFile(blob,name,api=window){let url=api.URL.createObjectURL(blob),a=api.document.createElement('a');a.href=url;a.download=name;api.document.body.append(a);a.click();a.remove();api.setTimeout(()=>api.URL.revokeObjectURL(url),120000)}
-return {outputTools,MIME_GROUPS,hasMusic,supportedFormats,buildExportTimeline,renderExportFrame,paintReel,renderVideo,standaloneHTML,withFallback,fileName,saveFile};
+return {outputTools,speechTools,hasDialogue,prepareSpeech,MIME_GROUPS,hasMusic,supportedFormats,buildExportTimeline,renderExportFrame,paintReel,renderVideo,standaloneHTML,withFallback,fileName,saveFile};
 })();
 
 </script><script>
@@ -2305,12 +2325,15 @@ function reelVideo(){
  return reelVideoLoading;
 }
 const reelAbort=signal=>{if(signal?.aborted)throw new DOMException('Download cancelled.','AbortError')};
-async function reelPCM(musicMovie,seconds,signal){
+async function reelPCM(musicMovie,seconds,signal,plan=null){
  reelAbort(signal);if(!Number.isFinite(seconds)||seconds<=0||seconds>1200)throw Error('Soundtrack downloads support up to 20 minutes.');
  const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O)throw Error('Offline audio is not available.');
  await E.prepareMusic(musicMovie,window);reelAbort(signal);
  const rate=44100,ctx=new O(1,Math.ceil((seconds+.05)*rate),rate);
- E.scheduleMusic(ctx,musicMovie,0,ctx.destination,{limit:seconds});
+ if(plan&&plan.frames.some(f=>f.cues.some(c=>c.voiceClip))){
+  const tools=await MovieDownload.speechTools(window),musicGain=ctx.createGain(),voiceGain=ctx.createGain();musicGain.connect(ctx.destination);voiceGain.gain.value=.88;voiceGain.connect(ctx.destination);
+  await tools.offline(ctx,plan,voiceGain,{signal,origin:.05,musicGain});E.scheduleMusic(ctx,musicMovie,0,musicGain,{limit:seconds,begin:.05});
+ }else E.scheduleMusic(ctx,musicMovie,0,ctx.destination,{limit:seconds});
  const b=await ctx.startRendering();reelAbort(signal);return b;
 }
 async function promoLoop(signal){
@@ -2332,10 +2355,12 @@ window.OpTubeReelDownload=async function(source,kind,{signal,onProgress=()=>{}}=
   if(player?.running&&!player.paused)player.pause();
   const A=window.AudioContext||window.webkitAudioContext;if(A){ctx=new A();ctx.resume()?.catch?.(()=>{})}
   const tools=await reelVideo();reelAbort(signal);
-  const plan=MovieDownload.buildExportTimeline(isSitcom?{...current,music:[]}:current,{language:playbackLanguage},window);
+  // Sitcom promotional downloads intentionally retain music-only audio and captions.
+  const voiceByTransition=!isSitcom&&MovieDownload.hasDialogue(current)?await MovieDownload.prepareSpeech(current,{language:playbackLanguage,signal,onProgress:(i,n)=>onProgress(i?'Synthesizing dialogue '+i+' / '+n:'Loading eSpeak NG…')},window):null;
+  const plan=MovieDownload.buildExportTimeline(isSitcom?{...current,music:[]}:current,{language:playbackLanguage,voiceByTransition},window);
   let buffer,promo,seconds=plan.total,loopStart=0,loopEnd=0,offset=0;
   if(isSitcom){onProgress('Preparing the official soundtrack…');promo={...await promoLoop(signal),title:current.name};buffer=promo.buffer;loopStart=promo.loopStart;loopEnd=promo.loopEnd;offset=loopStart;seconds+=4}
-  else if(MovieDownload.hasMusic(current)){onProgress('Rendering soundtrack…');buffer=await reelPCM(plan.musicMovie,plan.total,signal)}
+  else if(MovieDownload.hasMusic(current)||voiceByTransition?.size){onProgress('Rendering soundtrack…');buffer=await reelPCM(plan.musicMovie,plan.total,signal,plan);if(voiceByTransition?.size)offset=.05}
   reelAbort(signal);
   const draw=async(context,t)=>{
    if(isSitcom&&t>=plan.total){MovieDownload.paintReel(context,null,plan,t,promo);return}
@@ -2399,16 +2424,25 @@ async function openMovie(input,auto=true){
   $('landingTitle').textContent='Movie link unavailable';$('landingDesc').textContent='Paste a valid OpTube Studio or OpTube UGC movie link.';$('linkForm').classList.remove('hidden');$('errorText').textContent=String(err?.message||err)
  }
 }
-async function downloadMovie(){
- if(!movie||downloading)return;
+async function downloadMovie(options={}){
+ if(!movie||downloading||reelExportActive)return;
  if(player?.running&&!player.paused)player.pause();
  downloading=true;setPlayButton();showControls();downloadController=new AbortController();
- const current=movie,controller=downloadController;
- $('downloadOverlay').classList.remove('hidden');$('downloadTitle').textContent='Preparing download';$('downloadProgress').style.width='0%';$('downloadStatus').textContent='Checking supported video formats…';
+ const current=movie,controller=downloadController,hasSpeech=options.speech!==false&&MovieDownload.hasDialogue(current),needsAudio=hasSpeech||MovieDownload.hasMusic(current);
+ const formats=MovieDownload.supportedFormats(window,needsAudio);
+ let audioContext=null,offerCaptions=false;
+ // Unlock the recording context before asynchronous voice generation.
+ if(needsAudio&&formats.length){let A=window.AudioContext||window.webkitAudioContext;if(A)try{audioContext=new A();audioContext.resume()?.catch?.(()=>{})}catch{}}
+ $('downloadOverlay').classList.remove('hidden');$('downloadTitle').textContent='Preparing download';$('downloadProgress').style.width='0%';$('downloadStatus').textContent='Checking supported video formats…';$('captionsDownload').hidden=true;$('cancelDownload').textContent='Cancel';
  try{
+  let voiceByTransition=null;
+  if(hasSpeech&&formats.length){
+   try{voiceByTransition=await MovieDownload.prepareSpeech(current,{language:playbackLanguage,signal:controller.signal,onProgress:(i,n)=>{$('downloadTitle').textContent='Preparing dialogue';$('downloadStatus').textContent=i?'Synthesizing line '+i+' / '+n:'Loading eSpeak NG…';$('downloadProgress').style.width=(n?100*i/n:0)+'%'}},window)}
+   catch(e){if(controller.signal.aborted)throw e;offerCaptions=true;throw e}
+  }
   let engineSource=$('engineSource')?.textContent||await(await fetch('../engine.js')).text();
   let result=await MovieDownload.withFallback(current,engineSource,{
-   signal:controller.signal,language:playbackLanguage,
+   signal:controller.signal,language:playbackLanguage,voiceByTransition,audioContext,formats,
    onAttempt:(format,failures)=>{const fallback=failures.length?'Trying fallback: ':'';$('downloadTitle').textContent=format.name==='HTML'?'Preparing HTML movie':'Rendering '+format.name;$('downloadStatus').textContent=fallback+(format.name==='HTML'?'Creating an offline player with dialogue.':format.name+' video');$('downloadProgress').style.width='0%'},
    onProgress:p=>{$('downloadProgress').style.width=Math.round(p.progress*100)+'%';$('downloadStatus').textContent=p.verifying?'Checking exported video…':'Recording '+p.format+' · '+displayTime(p.elapsed)+' / '+displayTime(p.total)}
   });
@@ -2416,14 +2450,17 @@ async function downloadMovie(){
   const output=await MovieDownload.outputTools(window);
   if(controller.signal.aborted)return;
   toast(output.save(result.blob,MovieDownload.fileName(current,result.ext))+(result.ext==='html'?' · Video unavailable; HTML includes live TTS.':''));
- }catch(err){if(err?.name!=='AbortError')toast('Download failed: '+String(err?.message||err))}
- finally{if(downloadController===controller)downloadController=null;downloading=false;$('downloadOverlay').classList.add('hidden');$('controlStatus').textContent=player?.paused?'Paused':'';showControls()}
+ }catch(err){if(err?.name!=='AbortError'){
+  if(offerCaptions){$('downloadTitle').textContent='Dialogue engine unavailable';$('downloadStatus').textContent=String(err?.message||err);$('captionsDownload').hidden=false;$('cancelDownload').textContent='Close'}
+  else toast('Download failed: '+String(err?.message||err));
+ }}
+ finally{if(audioContext)try{audioContext.close()?.catch?.(()=>{})}catch{}if(downloadController===controller)downloadController=null;downloading=false;if(!offerCaptions)$('downloadOverlay').classList.add('hidden');$('controlStatus').textContent=player?.paused?'Paused':'';showControls()}
 }
 $('screen').onclick=()=>{if(movie)togglePlayback()};
 $('screen').addEventListener('pointermove',showControls);
 $('togglePlay').onclick=togglePlayback;$('skipBack').onclick=()=>seek(-10);$('skipForward').onclick=()=>seek(10);
 $('languageBtn').onclick=openLanguage;$('audioLanguage').onchange=updateLanguage;$('showSubtitles').onchange=updateLanguage;$('preferLocalVoices').onchange=updateLanguage;$('doneLanguage').onclick=closeLanguage;
-$('downloadBtn').onclick=downloadMovie;$('cancelDownload').onclick=()=>downloadController?.abort();
+$('downloadBtn').onclick=()=>downloadMovie();$('captionsDownload').onclick=()=>downloadMovie({speech:false});$('cancelDownload').onclick=()=>{if(downloadController)downloadController.abort();else $('downloadOverlay').classList.add('hidden')};
 $('fullBtn').onclick=toggleFullscreen;$('vrBtn').onclick=openVR;
 updateFullscreenButton();document.addEventListener('fullscreenchange',updateFullscreenButton);
 $('beginBtn').onclick=()=>{autoplayAttempt=false;if(!isEmbedded())nativeFullscreen();startPlayback()};
