@@ -10,6 +10,7 @@
 .reel-embed #hud,.reel-embed #controls,.reel-embed #voiceWarning{display:none!important}.reel-embed .landing-panel{padding:16px}.reel-embed .landing-brand{display:none}.reel-embed .landing-panel h1{font-size:clamp(16px,3vw,28px)}
 </style></head>
 <body>
+<script src="/screen-wake-lock.js"></script>
 <script>if(new URLSearchParams(location.search).get("reel")==="1")document.body.classList.add("reel-embed");</script>
 <style>.reel-embed #vrBtn{display:none!important}</style>
 <main id="viewer" class="viewer">
@@ -2048,6 +2049,7 @@ const E=Engine,$=id=>document.getElementById(id);
 const paths={globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-9 9h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18',play:'M9 5l11 7-11 7z',pause:'M8 5v14m8-14v14',back:'M4 5v14m15-14L8 12l11 7z',forward:'M20 5v14M5 5l11 7-11 7z',download:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',fullscreen:'M4 9V4h5m6 0h5v5m0 6v5h-5M4 15v5h5',vr:'M3 7h18l1 10h-7l-3-4-3 4H2zM7.5 11.5h.01m9 0h.01',replay:'M3 12a9 9 0 1 1 2.7 6.4M3 12V5m0 7h7'};
 function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[name]+'"/></svg>'}
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+const movieWake=window.OpTubeWakeLock?.create();
 let movie=null,player=null,position=0,hideTimer=0,toastTimer=0,loadToken=0,downloadController=null,ended=false,downloading=false;
 // Preserve the original movie clock in normal mode, and transfer pending
 // callbacks to the active XR session without restarting the movie or its TTS.
@@ -2087,7 +2089,7 @@ function closeLanguage(){$('languageOverlay').classList.add('hidden');showContro
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),4000)}
 const displayTime=s=>Math.floor(Math.max(0,s)/60)+':'+String(Math.floor(Math.max(0,s)%60)).padStart(2,'0');
 function setTime(p,t){$('timecode').textContent=displayTime(p)+' / '+displayTime(t);$('progressBar').style.width=100*E.clamp(p/Math.max(t,.01))+'%'}
-function setPlayButton(){let playing=player?.running&&!player.paused;let text=playing?'Pause':ended?'Replay':player?.paused?'Resume':'Play';$('togglePlay').innerHTML=icon(playing?'pause':ended?'replay':'play')+'<span>'+text+'</span>';$('togglePlay').setAttribute('aria-label',text);$('togglePlay').title=text}
+function setPlayButton(){let playing=player?.running&&!player.paused;movieWake?.setActive(!!playing&&!downloading&&!reelExportActive);let text=playing?'Pause':ended?'Replay':player?.paused?'Resume':'Play';$('togglePlay').innerHTML=icon(playing?'pause':ended?'replay':'play')+'<span>'+text+'</span>';$('togglePlay').setAttribute('aria-label',text);$('togglePlay').title=text}
 function hideControls(){if(player?.running&&!player.paused&&!downloading){$('hud').classList.add('hidden');$('controls').classList.add('hidden')}}
 function showControls(){if(!movie)return;$('hud').classList.remove('hidden');$('controls').classList.remove('hidden');clearTimeout(hideTimer);if(player?.running&&!player.paused&&!downloading)hideTimer=setTimeout(hideControls,3200)}
 function drawAt(t){if(!movie)return;let p=E.atTime(movie,Math.min(Math.max(0,t),Math.max(0,E.length(movie)-.001)));$('stage').innerHTML=E.render(p.frame,p.next,p.t,{speech:{},camera:E.cameraAt(movie,p.index,p.t),musicBeat:E.musicBeat(movie,p.frame.duration,p.t,t)});setTime(t,E.length(movie))}
@@ -2151,7 +2153,7 @@ window.OpTubeReelDownload=async function(source,kind,{signal,onProgress=()=>{}}=
  if(!movie||reelExportActive||downloading)throw Error('The Reel is not ready or a download is already running.');
  const isSitcom=kind==='sitcom',isDance=kind==='video',isClip=new URLSearchParams(location.search).has('clip');
  if(!isSitcom&&!isDance||isSitcom&&!isClip||isDance&&isClip)throw Error('This export does not match the Reel type.');
- reelExportActive=true;const current=movie;let ctx;
+ reelExportActive=true;movieWake?.setActive(false);const current=movie;let ctx;
  try{
   if(player?.running&&!player.paused)player.pause();
   const A=window.AudioContext||window.webkitAudioContext;if(A){ctx=new A();ctx.resume()?.catch?.(()=>{})}
@@ -2180,7 +2182,7 @@ function startPlayback(){
  if(player?.running){player.stop('seek');player=null}
  player=E.createPlayer(movie,{
   onProgress:p=>{position=p.nominalPosition;$('stage').innerHTML=E.render(p.frame,p.next,p.t,{speech:p.speech,bgTime:p.bgTime,subtitle:p.subtitle,camera:E.cameraAt(movie,p.index,p.t,p.bgTime),musicBeat:E.musicBeat(movie,p.frameDuration,p.t,p.elapsed)});setTime(p.elapsed,p.total);let s=p.preparingVoice?'Preparing voice…':p.waitingForSpeech?'Finishing dialogue…':'';if($('controlStatus').textContent!==s)$('controlStatus').textContent=s},
-  onStop:p=>{if(p.reason==='ended'){ended=true;position=E.length(movie);setTime(p.elapsed,p.elapsed);$('controlStatus').textContent='Movie finished';setPlayButton();showControls();if(isEmbedded())parent.postMessage({type:'optube-ended'},location.origin)}},
+  onStop:p=>{movieWake?.setActive(false);if(p.reason==='ended'){ended=true;position=E.length(movie);setTime(p.elapsed,p.elapsed);$('controlStatus').textContent='Movie finished';setPlayButton();showControls();if(isEmbedded())parent.postMessage({type:'optube-ended'},location.origin)}},
   onAudioPreparing:busy=>{$('controlStatus').textContent=busy?'Preparing ChillSpace Music voices…':''},
   onSpeechError:error=>{if(autoplayAttempt&&/not.allowed|permission|gesture/i.test(String(error))){autoplayAttempt=false;queueMicrotask(()=>{if(player?.running)player.stop('blocked');player=null;position=0;drawAt(0);$('landing').classList.remove('hidden');$('landingTitle').textContent=movie.name;$('landingDesc').textContent='Tap Play to enable speech and music.';$('beginBtn').classList.remove('hidden');setPlayButton()});}else toast('A speech voice was unavailable on this device.')},
   onAudioError:()=>toast('Full music could not be prepared or audio was unavailable. Playback may use basic synthesis; dialogue will continue.')
@@ -2209,6 +2211,7 @@ function updateVoiceWarning(){
 }
 window.speechSynthesis?.addEventListener?.('voiceschanged',updateVoiceWarning);
 async function openMovie(input,auto=true){
+ movieWake?.setActive(false);
  let token=++loadToken;if(vrViewer)vrViewer.close();if(downloadController)downloadController.abort();if(player?.running)player.stop('replace');player=null;movie=null;position=0;ended=false;clearTimeout(hideTimer);
  $('voiceWarning').classList.add('hidden');$('languageOverlay').classList.add('hidden');$('hud').classList.add('hidden');$('controls').classList.add('hidden');$('landing').classList.remove('hidden');$('landingTitle').textContent='Opening shared movie';$('landingDesc').textContent='Decoding and validating the movie…';$('linkForm').classList.add('hidden');$('beginBtn').classList.add('hidden');$('errorText').textContent='';
  try{

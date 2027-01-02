@@ -818,6 +818,7 @@ html,body{max-width:100%;overflow-x:hidden}
   <div class="splash-foot">The video site designed to be healthy</div>
 </div>
 
+<script src="/screen-wake-lock.js"></script>
 <script src="/reels-extra.js"></script>
 <script>
 (function(){
@@ -3516,6 +3517,7 @@ var Player = (function(){
       subBtn=$('#wSubBtn'), likeBtn=$('#wLike'), likeN=$('#wLikeN'), shareBtn=$('#wShare'),
       shareBox=$('#wShareBox'),shareLink=$('#wShareLink'),copyLinkBtn=$('#wCopyLink'),
       sugRow=$('#wSug'), comList=$('#wComs'), comMore=$('#wMore'), comCount=$('#wComN');
+  const watchWake=window.OpTubeWakeLock?.create();
   var cur=null, raf=0, capT=0, guardT=0, gameFrame=null, animationFrame=null, animationFetch=null, animationRequest=0, animationWatchTimer=0;
   function syncGame(){if(gameFrame&&gameFrame.contentWindow)gameFrame.contentWindow.postMessage({type:'chill-watch',paused:!cur||cur.paused||cur.done},'*');}
   function mountGame(){
@@ -3563,7 +3565,7 @@ var Player = (function(){
       var f=document.createElement('iframe');f.className='ugc-animation-frame';f.title=owner.vd.title+' — OpTube UGC';f.setAttribute('sandbox','allow-scripts allow-same-origin allow-downloads');
       // No child fullscreen permission: UGC requests fullscreen on Play; keep it in this watch view.
       // The enclosing OpTube watch view still has its own fullscreen button.
-      f.setAttribute('allow',"autoplay; fullscreen 'none'");f.setAttribute('referrerpolicy','no-referrer');
+      f.setAttribute('allow',"autoplay; fullscreen 'none'; screen-wake-lock");f.setAttribute('referrerpolicy','no-referrer');
       f.src=url.replace('#movie-','?autoplay=1#movie-');animationFrame=f;stage.replaceChildren(f);trackAnimationView(owner,f);
     }).catch(function(error){if(active())note('Could not load this animation. '+(error.message||'Check the URL text file and CORS settings.'),true);}).finally(function(){clearTimeout(timer);if(animationFetch===controller)animationFetch=null;});
   }
@@ -3575,6 +3577,7 @@ var Player = (function(){
   }
   function setPlaying(p){
     if(cur)cur.paused=!p;
+    watchWake?.setActive(!!(p&&cur&&!cur.done&&cur.kind!=='animation'));
     syncGame();
     root.classList.toggle('playing',p);
     btnPlay.classList.toggle('paused',!p);
@@ -3761,6 +3764,7 @@ var Player = (function(){
     var had = !!cur;
     if(had&&cur.v.kind!=='animation')haltLine(false);
     unmountAnimation();
+    watchWake?.setActive(false);
     cur=null;
     if(gameFrame){gameFrame.remove();gameFrame=null;}
     Snd.stop();GameAudio.stop();
@@ -4398,6 +4402,7 @@ async function decodeXML(input){
 
  const panel=document.getElementById('reelsPanel'),scroller=document.getElementById('reelsScroll'),loading=document.getElementById('reelsLoading'),sound=document.getElementById('reelsAudio');
  let catalogue=[],games=[],queue=[],cards=[],active=null,request=0,controller=null,scrollRAF=0,mountTimer=0,oldOverflow='',oldFocus=null,preferred=null,lastId='',muted=!(typeof CS==='undefined'||CS.reels.music!==false),visibilityPaused=false;
+ const reelWake=window.OpTubeWakeLock?.create();
  const byCard=new WeakMap();
  let exportJob=null,downloadModule=null;
  // Original lightweight Web Audio score. Only the visible gaming Reel gets a
@@ -4425,10 +4430,12 @@ async function decodeXML(input){
  }
  function updateControls(a,state){
   if(!a)return;
+  if(a===active)reelWake?.setActive(state==='playing'&&(!!a.item.generated||a.item.kind==='Gaming'));
   const paused=state!=='playing';a.surface.dataset.paused=String(paused);a.surface.setAttribute('aria-label',paused?'Play Reel':'Pause Reel');a.icon.textContent=paused?'▶':'Ⅱ';a.button.textContent=paused?'▶':'Ⅱ';a.button.setAttribute('aria-label',paused?'Play Reel':'Pause Reel');
  }
  function clearTimer(a){if(!a)return;if(a.timer){clearTimeout(a.timer);a.timer=0;a.remaining=Math.max(0,a.remaining-(performance.now()-a.started))}}
  function stop(){
+  reelWake?.setActive(false);
   if(exportJob){exportJob.controller.abort();exportJob=null}
   clearTimeout(mountTimer);mountTimer=0;music.stop();
   if(active){clearTimer(active);clearInterval(active.poll);active.runtime?.stop();active.iframe?.remove();updateControls(active,'paused');active=null}
@@ -4456,7 +4463,7 @@ async function decodeXML(input){
   if(panel.hidden||document.hidden||!card||!byCard.has(card))return;
   stop();let model=byCard.get(card),a={...model,card,paused:false,timer:0,remaining:30000,started:0,poll:0,iframe:null};active=a;
   if(a.item.generated){a.runtime=window.ReelExtras.mount(a.item,a.player,{muted,onState:state=>{if(active===a){a.paused=state!=='playing';updateControls(a,state)}}});updateControls(a,'playing');return;}
-  let f=document.createElement('iframe');f.title=a.item.title;f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.setAttribute('sandbox','allow-scripts allow-same-origin allow-downloads');f.setAttribute('allow',"autoplay; fullscreen 'none'");a.iframe=f;
+  let f=document.createElement('iframe');f.title=a.item.title;f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.setAttribute('sandbox','allow-scripts allow-same-origin allow-downloads');f.setAttribute('allow',"autoplay; fullscreen 'none'; screen-wake-lock");a.iframe=f;
   f.addEventListener('load',()=>{if(active!==a)return;if(a.item.kind==='Gaming')gameSignal(a,a.paused||document.hidden);else updateControls(a,child(a,'state'))});
   f.src=a.item.url;a.player.append(f);
   if(a.item.kind==='Gaming'){gamePlay(a);updateControls(a,'playing')}
