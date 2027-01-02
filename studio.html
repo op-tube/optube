@@ -169,6 +169,22 @@ body[data-theme="light"] .library-footer{color:#64697f}
   &lt;newobject id="walker" preset="human" frame="2" x="540" y="425" z="550" rotationY="180"/&gt;
   &lt;newobject id="crate" preset="box" frame="2" x="590" y="430" z="80" shape3d="cuboid" rotationY="32"/&gt;
 &lt;/newbg&gt;</pre>
+<h3 id="height-guide">2.5D elevation areas: steps, platforms, cliffs and pits</h3>
+<p>For an SVG background (<code>preset="svg" sceneMode="2.5d"</code>, normally <code>depthFloor="false"</code>), wrap filled-area geometry in <code>&lt;height h="number"&gt;…&lt;/height&gt;</code>. The tag belongs <b>inside the embedded SVG artwork</b>, not at the movie XML record level. It becomes an ordinary SVG group when drawn: the background artwork itself does not move. The signed height is in unprojected 960 × 540 scene pixels (positive = up, negative = down, zero = normal), independent of <code>z</code>. Valid range −2000 to 2000, at most 256 footprint shapes per SVG.</p>
+<p>Mark each area's <b>unraised ground footprint</b> in the SVG viewBox, not its already-elevated visible top. Draw the visible top surface separately, raised/lowered by the desired number of pixels at its intended depth. A shape with <code>fill="none"</code> or <code>opacity="0"</code> can be an invisible footprint. Use rect, circle, ellipse, polygon, polyline or closed path geometry; groups and SVG transforms are supported. Region shapes are tested by their filled outline, not by paint, strokes, masks or clipping. Later shapes win where they overlap; use <code>h="0"</code> to carve a level area. In the editor use Background Maker → Import custom background → 2.5D elevation areas to insert a rectangular footprint and show the height map.</p>
+<pre>&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"&gt;
+  &lt;rect width="960" height="540" fill="#dde8f1"/&gt;
+  &lt;rect y="360" width="960" height="180" fill="#9ab18a"/&gt;
+  &lt;!-- Visible surfaces at their actual heights (z=0 in this example). --&gt;
+  &lt;rect x="330" y="336" width="170" height="110" fill="#9c8867"/&gt;
+  &lt;rect x="500" y="246" width="190" height="110" fill="#baa185"/&gt;
+  &lt;rect x="690" y="414" width="190" height="110" fill="#63756d"/&gt;
+  &lt;!-- Invisible footprints at ground level. --&gt;
+  &lt;height h="24"&gt;&lt;rect x="330" y="360" width="170" height="110" fill="none"/&gt;&lt;/height&gt;
+  &lt;height h="114"&gt;&lt;rect x="500" y="360" width="190" height="110" fill="none"/&gt;&lt;/height&gt;
+  &lt;height h="-54"&gt;&lt;rect x="690" y="360" width="190" height="110" fill="none"/&gt;&lt;/height&gt;
+&lt;/svg&gt;</pre>
+<p>Animate a character's <code>x</code>, <code>y</code> and optionally <code>z</code> using the normal matched object IDs and <code>animation="walk" autoMatch="true"</code>. For this example at Z=0, move from x=230, y=420 to x=800, y=420 over 7 seconds. The actor automatically steps up 24 px, climbs another 90 px, then falls 168 px into the pit. Add the same SVG background to the destination frame (or reuse its background asset). Do not manually subtract elevation from object Y; the player does that for static positions and animated routes. A step is an upward difference of at most 32 px multiplied by the character's vertical scale; larger rises use an alternating climbing pose for walkers. A downward difference uses a gravity-like fall. Props and non-walking movements such as <code>move</code>, <code>glide</code> (or <code>slide-motion</code>) lift smoothly on ascent. <code>teleport</code> switches directly. Walk/run/sneak/crawl/climb, move/glide/slide-motion, roll/drive, jump/hop/fall/fly/swim and follow-path automatically detect height boundaries in the path. The selected transition duration stays unchanged; use longer durations for tall or numerous ledges. Footprints are sampled along the route, so use regions wider than a few projected pixels. This is stylised 2.5D elevation, not 3D collision simulation; scenery does not acquire physical side walls, and depth sorting still uses Z.</p>
 <h3>Food props and natural movement</h3>
 <p>Do not substitute a burger for unrelated food. Use Object Maker → Create food for roast potatoes, roast dinner, pizza, sandwiches, cake, soup, pasta, rice, fruit or custom-shaped bites. For AI-written movies, embed an original, location-appropriate food SVG using <code>preset="svg"</code> and the XML-escaped <code>svg</code> attribute. The player renders it as ordinary vector artwork. Set its scale and stretch to suit the dish; place its bottom anchor at the actual table surface and list it after the table. Eat, bite and drink work with custom SVG food exactly as they do with built-in props. Omit consumed food in the next frame.</p>
 <pre>&lt;newobject id="roasties" frame="1" preset="svg" name="Roast potatoes" x="480" y="364" scale="0.55" svg="&amp;lt;svg xmlns=&amp;quot;http://www.w3.org/2000/svg&amp;quot; viewBox=&amp;quot;0 0 120 60&amp;quot;&amp;gt;&amp;lt;ellipse cx=&amp;quot;60&amp;quot; cy=&amp;quot;45&amp;quot; rx=&amp;quot;55&amp;quot; ry=&amp;quot;14&amp;quot; fill=&amp;quot;#eeeae1&amp;quot;/&amp;gt;&amp;lt;path d=&amp;quot;M23 38L17 24L30 13L45 17L50 31L39 44Z M55 37L51 20L66 12L79 22L78 38L66 45Z M82 38L79 26L91 17L106 23L108 35L96 44Z&amp;quot; fill=&amp;quot;#d8a04d&amp;quot; stroke=&amp;quot;#ad7435&amp;quot; stroke-width=&amp;quot;2&amp;quot;/&amp;gt;&amp;lt;/svg&amp;gt;" /&gt;</pre>
@@ -324,7 +340,7 @@ house:{name:'House',sky:'#a7d8ef',ground:'#87bb8a'},forest:{name:'Forest',sky:'#
 Object.assign(bgPresets,{"office": {"name": "Office", "sky": "#e0e7ec", "ground": "#a8b3c2"}, "home-kitchen": {"name": "Home kitchen", "sky": "#f3e5ca", "ground": "#d6b59b"}, "bakery": {"name": "Bakery", "sky": "#f4d3b4", "ground": "#b88d72"}, "warehouse": {"name": "Warehouse", "sky": "#b9c7d0", "ground": "#8996a3"}, "train-station": {"name": "Train station", "sky": "#a3c6dc", "ground": "#a4a9af"}, "community-hall": {"name": "Community hall", "sky": "#e8d8bc", "ground": "#b29c83"}, "courtroom": {"name": "Hearing room", "sky": "#e6d6bc", "ground": "#af9176"}, "festival": {"name": "Festival", "sky": "#b6def0", "ground": "#a5c48e"}, "garden-shed": {"name": "Garden shed", "sky": "#dac5a0", "ground": "#a69270"}, "pond": {"name": "Pond", "sky": "#b8e0ef", "ground": "#a2c98e"}, "restaurant": {"name": "Restaurant", "sky": "#e9b7a5", "ground": "#ac8571"}, "shop": {"name": "Shop", "sky": "#c8d9e7", "ground": "#b0bac8"}, "hospital": {"name": "Hospital", "sky": "#d9eceb", "ground": "#b0cacc"}, "theatre": {"name": "Theatre", "sky": "#483959", "ground": "#62536e"}, "library": {"name": "Library", "sky": "#ead5b9", "ground": "#ad977e"}, "bus-stop": {"name": "Bus stop", "sky": "#b7d6e5", "ground": "#a8b7ba"}, "meeting-room": {"name": "Meeting room", "sky": "#e0dbe8", "ground": "#a8a5bb"}, "street-market": {"name": "Street market", "sky": "#c4dfed", "ground": "#b9ad96"}, "gym": {"name": "Gym", "sky": "#d6e1e8", "ground": "#c8ad82"}, "office-reception": {"name": "Office reception", "sky": "#d6e8ea", "ground": "#99b4bb"}});
 const objPresets={human:{name:'Human',color:'#7c6acb'},cat:{name:'Cat',color:'#e7a96f'},dog:{name:'Dog',color:'#bc885d'},rabbit:{name:'Rabbit',color:'#e7e0dd'},bird:{name:'Bird',color:'#75b8db'},burger:{name:'Burger',color:'#ecb064'},tree:{name:'Tree',color:'#6fa785'},car:{name:'Car',color:'#da7080'},ball:{name:'Ball',color:'#ec9a5d'},flower:{name:'Flower',color:'#eb94b8'},cloud:{name:'Cloud',color:'#f4f7ff'},sun:{name:'Sun',color:'#f8c769'},apple:{name:'Apple',color:'#e95869'},cup:{name:'Cup',color:'#94c0e7'},chair:{name:'Chair',color:'#ab835f'},table:{name:'Table',color:'#c59a76'},lamp:{name:'Lamp',color:'#f5ce8d'},book:{name:'Book',color:'#927dc5'},phone:{name:'Phone',color:'#7a8da7'},house:{name:'House',color:'#eac4a3'},star:{name:'Star',color:'#ffda78'},fish:{name:'Fish',color:'#e8a373'},speech:{name:'Speech bubble',color:'#ffffff'},robot:{name:'Robot',color:'#9fb6d9'},door:{name:'Door',color:'#b68a68'},hat:{name:'Hat',color:'#706b9e'},box:{name:'Box',color:'#caa17b'}};
 const bgNames='cut fade fade-through-black fade-through-white dissolve slide-left slide-right slide-up slide-down push-left push-right push-up push-down wipe-left wipe-right wipe-up wipe-down iris-in iris-out curtain blinds checkerboard zoom-in zoom-out cross-zoom whip-pan blur-dissolve flip-horizontal flip-vertical spin page-turn morph glitch camera-pan ken-burns parallax-scroll day-night weather-rain-in weather-snow-in weather-fog-in lightning flash screen-shake'.split(' ');
-const groups={Locomotion:'walk run sneak jump hop fall fly swim crawl climb slide-motion roll drive float bob sway bounce-loop orbit follow-path teleport',Appearance:'appear pop-in disappear pop-out fade-in fade-out slide-in-left slide-in-right slide-in-top slide-in-bottom slide-out-left slide-out-right slide-out-top slide-out-bottom zoom-in zoom-out grow shrink drop-in spawn despawn materialize explode assemble build',Properties:'move scale rotate rotate-y flip tint recolor opacity squash-stretch hide show layer swap-variant morph',Idle:'idle-breath blink look-around head-turn nod-yes shake-no tail-wag ear-twitch hover wiggle shiver spin-in-place pulse rotate-loop sleep-zzz snore',Character:'talk sing laugh cry angry surprised think wave point shrug clap cheer dance sleep wake scared wink smile frown yawn sneeze cough',Interactions:'eat bite drink kiss hug hit punch slap kick push pull grab hold pick-up put-down carry throw catch give receive high-five handshake pet feed scare chase follow flee sit-on ride open close enter exit attach detach combine merge swap-positions collide bump stack pour cut fight talk-to dance-with play'};
+const groups={Locomotion:'walk run sneak jump hop fall fly swim crawl climb glide slide-motion roll drive float bob sway bounce-loop orbit follow-path teleport',Appearance:'appear pop-in disappear pop-out fade-in fade-out slide-in-left slide-in-right slide-in-top slide-in-bottom slide-out-left slide-out-right slide-out-top slide-out-bottom zoom-in zoom-out grow shrink drop-in spawn despawn materialize explode assemble build',Properties:'move scale rotate rotate-y flip tint recolor opacity squash-stretch hide show layer swap-variant morph',Idle:'idle-breath blink look-around head-turn nod-yes shake-no tail-wag ear-twitch hover wiggle shiver spin-in-place pulse rotate-loop sleep-zzz snore',Character:'talk sing laugh cry angry surprised think wave point shrug clap cheer dance sleep wake scared wink smile frown yawn sneeze cough',Interactions:'eat bite drink kiss hug hit punch slap kick push pull grab hold pick-up put-down carry throw catch give receive high-five handshake pet feed scare chase follow flee sit-on ride open close enter exit attach detach combine merge swap-positions collide bump stack pour cut fight talk-to dance-with play'};
 for(let k in groups)groups[k]=groups[k].split(' ');
 const allNames=new Set([...bgNames,...Object.values(groups).flat()]);
 const R=(x,y,w,h,f,rx=0,extra='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+f+'" '+extra+'/>',C=(x,y,r,f,extra='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" '+extra+'/>',E=(x,y,rx,ry,f,extra='')=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" '+extra+'/>',P=(d,f,stroke='none',sw=1,extra='')=>'<path d="'+d+'" fill="'+f+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>',G=(s,t='',extra='')=>'<g transform="'+t+'" '+extra+'>'+s+'</g>',line=(x,y,x2,y2,f,sw=4)=>P('M'+x+' '+y+'L'+x2+' '+y2,'none',f,sw),txt=(x,y,s,f,size=20,extra='')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+f+'" font-family="system-ui,sans-serif" '+extra+'>'+esc(s)+'</text>';
@@ -336,7 +352,7 @@ function hill(d,f){return P(d,f)}
 // Inline SVG assets: parse once into an inert, allowlisted vector tree; never inject uploaded markup.
 const svgAssetCache=new Map();let svgInstance=0;
 const SVG_NS='http://www.w3.org/2000/svg';
-const vectorTags=new Set('svg g path rect circle ellipse line polygon polyline text tspan defs linearGradient radialGradient stop clipPath mask'.split(' '));
+const vectorTags=new Set('svg g height path rect circle ellipse line polygon polyline text tspan defs linearGradient radialGradient stop clipPath mask'.split(' '));
 const vectorAttrs=new Set('x y x1 y1 x2 y2 cx cy r rx ry width height d points transform fill fill-opacity fill-rule stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset stroke-miterlimit opacity font-family font-size font-weight text-anchor dominant-baseline dx dy rotate gradientUnits gradientTransform offset stop-color stop-opacity spreadMethod fx fy fr clip-path clip-rule clipPathUnits mask maskUnits maskContentUnits id viewBox preserveAspectRatio'.split(' '));
 const rigParts=new Set('arm-left arm-right leg-left leg-right forearm-left forearm-right hand-left hand-right shin-left shin-right foot-left foot-right arm leg mouth mouth-open mouth-closed eyes eye-left eye-right tail head wing-left wing-right nose eyebrow-left eyebrow-right face-front portrait portrait-secondary'.split(' '));
 const faceParts=new Set(['eyes','eye-left','eye-right','mouth','mouth-open','mouth-closed','nose','eyebrow-left','eyebrow-right','face-front']);
@@ -385,13 +401,15 @@ function parseSVGAsset(raw){
  let vb=(root.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
  if(vb.length!==4||!vb.every(Number.isFinite)||vb[2]<=0||vb[3]<=0){let w=parseFloat(root.getAttribute('width')),h=parseFloat(root.getAttribute('height'));vb=[0,0,w,h];if(!(w>0&&h>0&&Number.isFinite(w)&&Number.isFinite(h)))throw Error('SVG needs a positive viewBox or width and height.');}
  if(vb.some(n=>Math.abs(n)>1e7))throw Error('SVG viewBox is too large.');
- let parts=new Set(),ids=new Map(),count=0,removed=0;
+ let parts=new Set(),ids=new Map(),count=0,removed=0,heightTags=0;
  function tree(el,depth=0,parent=''){
   if(depth>40||++count>4000)throw Error('SVG artwork is too complex.');
   let tag=el.localName;if(!vectorTags.has(tag)||(el.namespaceURI&&el.namespaceURI!==SVG_NS)){removed++;return null;}
+  let heightValue=null;
+  if(tag==='height'){let h=el.getAttribute('h');if(h==null||!String(h).trim()||!Number.isFinite(Number(h))||Math.abs(Number(h))>HEIGHT_LIMIT)throw Error('SVG height h must be a finite number from -'+HEIGHT_LIMIT+' to '+HEIGHT_LIMIT+'.');heightValue=Number(h);heightTags++;}
   let attrs={},part=el.getAttribute('data-cs-part')||'',px=Number(el.getAttribute('data-cs-pivot-x')||0),py=Number(el.getAttribute('data-cs-pivot-y')||0);
   if(!rigParts.has(part))part='';if(part)parts.add(part);if(!Number.isFinite(px)||!Number.isFinite(py)||Math.abs(px)>1e7||Math.abs(py)>1e7){px=0;py=0;}
-  for(let a of el.attributes){let k=a.name,v=a.value.trim();
+  for(let a of el.attributes){let k=a.name,v=a.value.trim();if(tag==='height'&&k==='h'&&!a.namespaceURI)continue;
    if(!vectorAttrs.has(k)||a.namespaceURI){if(!['xmlns','xmlns:xlink','data-cs-part','data-cs-pivot-x','data-cs-pivot-y'].includes(k))removed++;continue;}
    if(v.length>100000||/[<>]/.test(v)||/javascript:|data:|https?:|@import|expression\s*\(/i.test(v)){removed++;continue;}
    if(/url\s*\(/i.test(v)&&!/^url\(\s*#[A-Za-z_][\w.-]*\s*\)$/.test(v)){removed++;continue;}
@@ -400,13 +418,13 @@ function parseSVGAsset(raw){
    attrs[k]=v;
   }
   const children=[];for(let ch of el.childNodes){if(ch.nodeType===1){let n=tree(ch,depth+1,tag);if(n)children.push(n)}else if(ch.nodeType===3&&['text','tspan'].includes(tag))children.push(ch.nodeValue||'');}
-  return {tag,attrs,part,px,py,children};
+  return {tag,attrs,part,px,py,children,heightValue};
  }
  let node=tree(root);if(!node)throw Error('No supported SVG artwork.');
- let asset={node,vb,parts:[...parts],ids,removed};annotateFace(asset);if(svgAssetCache.size>=64)svgAssetCache.delete(svgAssetCache.keys().next().value);svgAssetCache.set(raw,asset);return asset;
+ let asset={node,vb,parts:[...parts],ids,removed,heightTags,heightPlans:new Map()};asset.heightAreas=buildHeightAreas(asset);annotateFace(asset);if(svgAssetCache.size>=64)svgAssetCache.delete(svgAssetCache.keys().next().value);svgAssetCache.set(raw,asset);return asset;
 }
 function isFaceRig(raw){try{return parseSVGAsset(raw).character;}catch{return false;}}
-function validateSVG(raw){let asset=parseSVGAsset(raw);return {parts:asset.parts,viewBox:asset.vb,removed:asset.removed};}
+function validateSVG(raw){let asset=parseSVGAsset(raw);return {parts:asset.parts,viewBox:asset.vb,removed:asset.removed,heightTags:asset.heightTags,heightAreas:asset.heightAreas.length,heightLevels:[...new Set(asset.heightAreas.map(a=>a.h))]};}
 function renderSVGAsset(raw,state={},backgroundMode=false){
  let asset;try{asset=parseSVGAsset(raw)}catch{return '';}
  let prefix='csv'+(++svgInstance)+'-',mouth=clamp(num(state.mouth,0)),blink=!!state.blink;
@@ -454,7 +472,7 @@ function renderSVGAsset(raw,state={},backgroundMode=false){
    if(k==='transform'&&transform){v=transform+' '+v;transform='';}a+=' '+k+'="'+esc(v)+'"';
   }
   if(transform)a+=' transform="'+esc(transform)+'"';
-  let out='<'+(root?'g':tag)+a+'>'+children.map(c=>draw(c,false,parentFace||isFace)).join('')+'</'+(root?'g':tag)+'>';
+  let outputTag=root||tag==='height'?'g':tag;let out='<'+outputTag+a+'>'+children.map(c=>draw(c,false,parentFace||isFace)).join('')+'</'+outputTag+'>';
   // Separate face opacity from body opacity, so a turn never shows two faces
   // through one another and the rear can be completely face-free.
   if(view&&isFace&&!parentFace)out=G(out,'','data-depth-feature="'+esc(role)+'"'+(faceAlpha<.999?' opacity="'+roundPose(faceAlpha)+'"':''));
@@ -784,7 +802,11 @@ function person(o,s){
   if(foot){
    let restK=joint(...hip,24,side*4),restEnd=joint(...restK,23,side);k=k.map((n,i)=>roundPose(mix(restK[i],n,foot.env)));end=end.map((n,i)=>roundPose(mix(restEnd[i],n,foot.env)));
   }
-  let toe=end[0]+(foot?mix(side*9,12,foot.env):side*9);
+  if(foot&&s.terrainBlend>0){
+   let targetK=joint(...hip,24,angle+side*4),targetEnd=joint(...targetK,23,angle+num(knee)-side*3);
+   k=k.map((n,i)=>roundPose(mix(n,targetK[i],s.terrainBlend)));end=end.map((n,i)=>roundPose(mix(n,targetEnd[i],s.terrainBlend)));
+  }
+  let toe=end[0]+(foot?mix(mix(side*9,12,foot.env),side*9,num(s.terrainBlend)):side*9);
   return limbPath(hip,k,end,left?shadeColor(pants,-.075):pants,12)+P('M'+end[0]+' '+end[1]+'L'+roundPose(toe)+' '+end[1],'none',shoe,9);
  }
  function armArt(side){
@@ -952,6 +974,89 @@ function projectPoint(x,y,z,bg,camera={}){
 function unprojectPoint(x,y,z,bg,camera={}){
  let p=projectPoint(0,0,z,bg,camera);return {x:(num(x)-p.x)/p.factor,y:(num(y)-p.y)/p.factor};
 }
+// SVG height areas are inert groups. Hit-test their filled geometry in the
+// neutral background's coordinate system; no raster/3D renderer or physics state.
+const HEIGHT_LIMIT=2000,HEIGHT_SHAPES=256;
+const terrainIdentity=[1,0,0,1,0,0];
+function terrainMatrix(a,b){return [a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]]}
+function terrainInverse(m){let [a,b,c,d,x,y]=m,k=a*d-b*c;if(!Number.isFinite(k)||Math.abs(k)<1e-12)return null;return [d/k,-b/k,-c/k,a/k,(c*y-d*x)/k,(b*x-a*y)/k]}
+function terrainPoint(m,x,y){return [m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]]}
+const terrainNumbers=s=>(String(s||'').match(/[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?/g)||[]).map(Number);
+function terrainTransform(s){
+ let m=terrainIdentity;
+ for(let [,op,args] of String(s||'').matchAll(/(matrix|translate|scale|rotate|skewX|skewY)\(([^)]*)\)/g)){
+  let n=terrainNumbers(args),b=null,x=n[0],y=n[1]??0;
+  if(!n.every(Number.isFinite))continue;
+  if(op==='matrix'&&n.length===6)b=n;
+  if(op==='translate'&&n.length>=1&&n.length<=2)b=[1,0,0,1,x,y];
+  if(op==='scale'&&n.length>=1&&n.length<=2)b=[x,0,0,n[1]??x,0,0];
+  if(op==='rotate'&&(n.length===1||n.length===3)){let c=Math.cos(x*Math.PI/180),s=Math.sin(x*Math.PI/180),tx=n[1]??0,ty=n[2]??0;b=[c,s,-s,c,tx-c*tx+s*ty,ty-s*tx-c*ty]}
+  if(op==='skewX'&&n.length===1)b=[1,0,Math.tan(x*Math.PI/180),1,0,0];
+  if(op==='skewY'&&n.length===1)b=[1,Math.tan(x*Math.PI/180),0,1,0,0];
+  if(b&&b.every(Number.isFinite))m=terrainMatrix(m,b);
+ }
+ return m;
+}
+let terrainPathContext;
+function terrainPathHit(d,rule){
+ try{
+  if(typeof Path2D==='undefined')return null;
+  if(!terrainPathContext){let canvas=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(1,1):typeof document!=='undefined'?document.createElement('canvas'):null;if(!canvas)return null;terrainPathContext=canvas.getContext('2d')}
+  if(!terrainPathContext)return null;let path=new Path2D(d);return (x,y)=>terrainPathContext.isPointInPath(path,x,y,rule);
+ }catch{return null}
+}
+function terrainShape(node,rule){
+ const a=node.attrs,n=(k,d=0)=>num(a[k],d);
+ if(node.tag==='rect'){
+  let x=n('x'),y=n('y'),w=n('width'),h=n('height');if(w<=0||h<=0)return null;
+  let rx=clamp(n('rx',n('ry')),0,w/2),ry=clamp(n('ry',n('rx')),0,h/2);
+  return (px,py)=>{let u=px-x,v=py-y;if(u<0||u>w||v<0||v>h)return false;if(!rx||!ry||u>=rx&&u<=w-rx||v>=ry&&v<=h-ry)return true;return ((u-(u<rx?rx:w-rx))/rx)**2+((v-(v<ry?ry:h-ry))/ry)**2<=1};
+ }
+ if(node.tag==='circle'||node.tag==='ellipse'){
+  let cx=n('cx'),cy=n('cy'),rx=node.tag==='circle'?n('r'):n('rx'),ry=node.tag==='circle'?rx:n('ry');if(rx<=0||ry<=0)return null;
+  return (x,y)=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1;
+ }
+ if(node.tag==='polygon'||node.tag==='polyline'){
+  let pts=terrainNumbers(a.points);if(pts.length<6||pts.length%2||!pts.every(Number.isFinite))return null;
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  for(let i=0;i<pts.length;i+=2){x0=Math.min(x0,pts[i]);x1=Math.max(x1,pts[i]);y0=Math.min(y0,pts[i+1]);y1=Math.max(y1,pts[i+1])}
+  return (x,y)=>{if(x<x0||x>x1||y<y0||y>y1)return false;let winding=0;for(let i=0,j=pts.length-2;i<pts.length;j=i,i+=2){let ax=pts[j],ay=pts[j+1],bx=pts[i],by=pts[i+1],cross=(bx-ax)*(y-ay)-(by-ay)*(x-ax);if(Math.abs(cross)<1e-8&&x>=Math.min(ax,bx)&&x<=Math.max(ax,bx)&&y>=Math.min(ay,by)&&y<=Math.max(ay,by))return true;if(ay<=y&&by>y&&cross>0)winding++;else if(ay>y&&by<=y&&cross<0)winding--}return rule==='evenodd'?Math.abs(winding)%2===1:winding!==0};
+ }
+ if(node.tag==='path'&&a.d)return terrainPathHit(a.d,rule);
+ return null;
+}
+function buildHeightAreas(asset){
+ if(!asset.heightTags)return [];
+ const [x,y,w,h]=asset.vb,k=Math.max(W/w,H/h),base=[k,0,0,k,(W-w*k)/2-x*k,(H-h*k)/2-y*k],out=[];
+ function visit(node,m,level=null,rule='nonzero'){
+  if(typeof node==='string'||['defs','clipPath','mask','linearGradient','radialGradient','stop'].includes(node.tag))return;
+  m=terrainMatrix(m,terrainTransform(node.attrs.transform));rule=node.attrs['fill-rule']?(node.attrs['fill-rule']==='evenodd'?'evenodd':'nonzero'):rule;
+  if(node.tag==='height')level=node.heightValue;
+  if(level!==null){let inv=terrainInverse(m),hit=terrainShape(node,rule);if(inv&&hit){if(out.length>=HEIGHT_SHAPES)throw Error('An SVG background supports up to '+HEIGHT_SHAPES+' height shapes.');out.push({h:level,hit,inv,m,node,rule})}}
+  for(let c of node.children)visit(c,m,level,rule);
+ }
+ visit(asset.node,base);return out;
+}
+function heightAsset(bg){
+ if(!depthMode(bg)||bg.preset!=='svg'||!bg.svg)return null;
+ let a=svgAssetCache.get(bg.svg);
+ if(!a){if(!/<(?:[\w.-]+:)?height(?=[\s>])/i.test(bg.svg))return null;try{a=parseSVGAsset(bg.svg)}catch{return null}}
+ return a.heightAreas.length?a:null;
+}
+function areaHeight(asset,x,y){
+ if(!asset)return 0;
+ // Later-painted regions override earlier regions, including explicit h=0.
+ for(let i=asset.heightAreas.length-1;i>=0;i--){const a=asset.heightAreas[i];let [u,v]=terrainPoint(a.inv,x,y);if(a.hit(u,v))return a.h}
+ return 0;
+}
+function groundHeight(bg,x,y,z=0,asset=heightAsset(bg)){
+ if(!asset)return 0;
+ const p=projectPoint(x,y,z,bg);return areaHeight(asset,p.x,p.y);
+}
+function heightOverlay(raw){
+ try{let asset=parseSVGAsset(raw);return asset.heightAreas.map(a=>{let {tag,attrs}=a.node,fill=a.h<0?'#e96459':a.h>0?'#58c88b':'#859dcc',geometry=Object.entries(attrs).filter(([k])=>['x','y','width','height','cx','cy','r','rx','ry','d','points'].includes(k)).map(([k,v])=>' '+k+'="'+esc(v)+'"').join('');return '<'+tag+geometry+' transform="matrix('+a.m.join(' ')+')" fill="'+fill+'" fill-rule="'+esc(a.rule)+'" fill-opacity=".30" stroke="'+fill+'" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/>'}).join('')}catch{return ''}
+}
+
 function depthBackdrop(b,camera={}){
  let art=background(b);if(!depthMode(b))return art;
  if(truthy(b.depthFloor)){
@@ -1228,6 +1333,85 @@ function handGesture(s,name,p,phase,loop){
  }
  s.arm=left*env;s.armLeft=left*env;s.armRight=right*env;s.elbowLeft=el*env;s.elbowRight=er*env;s.wristLeft=wl*env;s.wristRight=wr*env;
 }
+// An elevation route is a deterministic time map. Horizontal progress pauses
+// at a ledge, then resumes after the vertical action, all within the authored
+// transition duration. This works equally in live preview, scrubbing and exports.
+const terrainWalkNames=new Set(['walk','run','sneak','crawl','climb']);
+const terrainCharacters=new Set(['human','cat','dog','rabbit','bird','fish','robot']);
+function terrainWalker(o,name){
+ if(!terrainWalkNames.has(name))return false;
+ if(terrainCharacters.has(o.preset))return true;
+ if(o.preset==='svg'&&o.svg)try{return parseSVGAsset(o.svg).parts.some(p=>/^(leg|shin|foot|arm|head|wing)(-|$)/.test(p))}catch{}
+ return false;
+}
+function terrainRoute(sx,sy,sz,ex,ey,ez,path){
+ let pts=Array.isArray(path)&&path.length>=4&&path.length%2===0&&path.every(Number.isFinite)?path:null;
+ return u=>{
+  let x=mix(sx,ex,u),y=mix(sy,ey,u),z=mix(sz,ez,u);
+  if(pts){let n=pts.length/2-1,i=Math.min(n-1,Math.floor(u*n)),p=u*n-i;x=mix(pts[i*2],pts[i*2+2],p);y=mix(pts[i*2+1],pts[i*2+3],p)}
+  return {x,y,z};
+ };
+}
+function terrainProfile(bg,o,name,sx,sy,sz,ex,ey,ez,path,d){
+ let asset=heightAsset(bg);if(!asset||name==='teleport')return null;
+ const walker=terrainWalker(o,name),size=Math.max(.05,num(o.scale,1))*clamp(num(o.stretchY,1),.05,12);
+ const key=JSON.stringify([horizon(bg),focalLength(bg),name,walker,size,sx,sy,sz,ex,ey,ez,path,d]);
+ if(asset.heightPlans.has(key))return asset.heightPlans.get(key);
+ const route=terrainRoute(sx,sy,sz,ex,ey,ez,path),get=u=>{let v=route(u);return groundHeight(bg,v.x,v.y,v.z,asset)};
+ let dist=0,last=null;
+ // Project the route before selecting sample density. Even Z-only movement
+ // can cross a footprint. A finite cap keeps complex movie playback bounded.
+ const probe=Math.min(128,Math.max(16,(path?.length||0)*2));
+ for(let i=0;i<=probe;i++){let v=route(i/probe),p=projectPoint(v.x,v.y,v.z,bg);if(last)dist+=Math.hypot(p.x-last.x,p.y-last.y);last=p}
+ let samples=clamp(Math.ceil(dist/2),12,512),events=[],h=get(0),start=h;
+ for(let i=1;i<=samples;i++){
+  let u=i/samples,next=get(u);if(next===h)continue;
+  // Refine each crossing rather than jumping on a sampled video frame.
+  let lo=(i-1)/samples,hi=u;
+  for(let j=0;j<12;j++){let m=(lo+hi)/2;if(get(m)===h)lo=m;else hi=m}
+  let at=hi,to=next,delta=to-h,kind=delta<0?'fall':walker?(delta<=32*size?'step':'climb'):'lift';
+  let sec=kind==='fall'?clamp(Math.sqrt(2*Math.abs(delta)/760),.16,1.25):kind==='step'?clamp(.16+delta/(180*size),.18,.42):kind==='climb'?clamp(.28+delta/(120*size),.46,2.1):clamp(.20+delta/300,.28,1.35);
+  events.push({u:at,from:h,to,kind,sec});h=next;
+ }
+ const eventTime=events.reduce((sum,e)=>sum+e.sec,0),fraction=eventTime?Math.min(.68,eventTime/Math.max(.01,d)):0,travel=1-fraction;
+ let u0=0,t=0;for(let e of events){t+=(e.u-u0)*travel;e.start=t;e.end=t+(e.sec/eventTime)*fraction;t=e.end;u0=e.u}
+ const plan={route,start,end:h,events,travel};
+ if(asset.heightPlans.size>=48)asset.heightPlans.delete(asset.heightPlans.keys().next().value);asset.heightPlans.set(key,plan);
+ return plan;
+}
+function terrainAt(plan,p){
+ p=clamp(p);if(p<=0)return {u:0,h:plan.start};if(p>=1)return {u:1,h:plan.end};
+ let u=0,t=0,h=plan.start;
+ for(let e of plan.events){
+  if(p<e.start)return {u:clamp(u+(p-t)/plan.travel,u,e.u),h};
+  if(p<=e.end){let phase=clamp((p-e.start)/Math.max(1e-9,e.end-e.start)),k=e.kind==='fall'?phase*phase:smooth(phase);return {u:e.u,h:mix(e.from,e.to,k),kind:e.kind,phase}}
+  u=e.u;t=e.end;h=e.to;
+ }
+ return {u:clamp(u+(p-t)/plan.travel),h};
+}
+function terrainAction(s,m,o,walker){
+ if(!m?.kind)return;
+ const p=m.phase,env=Math.sin(Math.PI*p),side=s.flip||1,w=Math.sin(p*Math.PI*4);
+ if(env<=1e-6)return;
+ const fallback={armLeft:num(s.arm),armRight:-num(s.arm),legLeft:num(s.leg),legRight:-num(s.leg)};
+ const pose=(k,v)=>s[k]=mix(num(s[k],fallback[k]??0),v,env);
+ if(m.kind==='step'&&walker){
+  pose('leg',-31*side);pose('legLeft',-38*side);pose('legRight',17*side);pose('kneeLeft',-48);pose('kneeRight',-14);pose('armLeft',28);pose('armRight',-26);pose('head',-4);
+  s.y-=env*3*Math.max(.05,num(o.scale,1));
+ }else if(m.kind==='climb'&&walker){
+  pose('arm',145);pose('armLeft',146+w*22);pose('armRight',-146+w*22);pose('elbowLeft',20);pose('elbowRight',-20);
+  pose('leg',w*38);pose('legLeft',side*(-30+w*28));pose('legRight',side*(-30-w*28));pose('kneeLeft',-35-Math.max(0,w)*22);pose('kneeRight',-35-Math.max(0,-w)*22);pose('head',-8);
+ }else if(m.kind==='fall'){
+  pose('leg',11);pose('arm',120);pose('armLeft',124);pose('armRight',-124);pose('legLeft',17);pose('legRight',-17);pose('kneeLeft',-25);pose('kneeRight',-25);
+  s.rot+=side*env*(walker?5:9);
+ }else if(m.kind==='lift'){s.rot-=side*env*3}
+ // Fade the walking foot targets out while stepping or climbing vertically.
+ if(m.kind==='step'||m.kind==='climb'||m.kind==='fall'){
+  if(o.preset==='human')s.terrainBlend=env;
+  else for(let k of ['footLeft','footRight'])if(s[k])s[k]={...s[k],env:s[k].env*(1-env)};
+ }
+}
+
 function stateFor(o,frame,next,t,speech,musicBeat){let s={x:num(o.x),y:num(o.y),scale:num(o.scale,1),rot:num(o.rotation),opacity:num(o.opacity,1),flip:o.facing==='left'?-1:1},nxt=next?.objects?.find(q=>q.id===o.id),spatial=depthMode(frame.bg);
 if(spatial){s.z=depthZ(o.z);s.yaw=num(o.rotationY,defaultDepthYaw(o));}
 const liveSpeech=speech!=null,liveMouth=liveSpeech&&Object.prototype.hasOwnProperty.call(speech,o.id)?clamp(num(speech[o.id],0)):0;
@@ -1247,13 +1431,17 @@ let reach=smooth((p-.22)/.15)*smooth((.88-p)/.13);if(reach>0){
  s.armRight=(-55+wave*6)*reach;s.elbowRight=(-84+wave*9)*reach;s.wristRight=wave*8*reach;
 }s.mouth=p>.2&&p<.95?Math.abs(wave):0;}if(name==='dance-with'&&!dancePose(s,tr,musicBeat,phase))s.y-=Math.abs(wave)*20;}continue;}
 if(second)continue;
-if(['walk','run','sneak','jump','hop','fall','fly','swim','crawl','climb','slide-motion','roll','drive','move','follow-path','teleport'].includes(name)){
+if(['walk','run','sneak','jump','hop','fall','fly','swim','crawl','climb','glide','slide-motion','roll','drive','move','follow-path','teleport'].includes(name)){
 let ex=num(tr.endx,num(tr.toX,target?.x??(o.x+num(tr.dx,0)))),ey=num(tr.endy,num(tr.toY,target?.y??(o.y+num(tr.dy,0)))),sx=num(tr.startx,o.x),sy=num(tr.starty,o.y),sz=depthZ(tr.startz??o.z),ez=depthZ(tr.endz??target?.z??o.z);
-if((name==='fly'||name==='follow-path')&&tr.path){let pts=String(tr.path).match(/-?\d+(?:\.\d+)?/g)?.map(Number);if(pts&&pts.length>=4){let z=p*(pts.length/2-1),i=Math.min(pts.length/2-2,Math.floor(z)),f=z-i;s.x=mix(pts[i*2],pts[i*2+2],f);s.y=mix(pts[i*2+1],pts[i*2+3],f);}else{s.x=mix(sx,ex,p);s.y=mix(sy,ey,p);}}
+const path=(name==='fly'||name==='follow-path')&&tr.path?String(tr.path).match(/-?\d+(?:\.\d+)?/g)?.map(Number):null;
+const plan=spatial?terrainProfile(frame.bg,o,name,sx,sy,sz,ex,ey,ez,path,d):null,terrain=plan?terrainAt(plan,p):null,u=terrain?terrain.u:p;
+if(terrain){let q=plan.route(u);s.x=q.x;s.y=q.y;s.z=q.z;s.elevation=terrain.h;}
+else if((name==='fly'||name==='follow-path')&&tr.path){let pts=String(tr.path).match(/-?\d+(?:\.\d+)?/g)?.map(Number);if(pts&&pts.length>=4){let z=p*(pts.length/2-1),i=Math.min(pts.length/2-2,Math.floor(z)),f=z-i;s.x=mix(pts[i*2],pts[i*2+2],f);s.y=mix(pts[i*2+1],pts[i*2+3],f);}else{s.x=mix(sx,ex,p);s.y=mix(sy,ey,p);}}
 else{s.x=mix(sx,ex,name==='teleport'?(p>.5?1:0):p);s.y=mix(sy,ey,p);}
 if(tr.facing==='left'||ex<sx)s.flip=-1;else if(tr.facing==='right'||ex>sx)s.flip=1;
 if(spatial){
- s.z=mix(sz,ez,name==='teleport'?(p>.5?1:0):p);
+ s.z=mix(sz,ez,name==='teleport'?(p>.5?1:0):u);
+ if(!terrain&&heightAsset(frame.bg))s.elevation=groundHeight(frame.bg,s.x,s.y,s.z);
  // Automatically turn walkers toward their path, then into the stored destination pose.
  if(['walk','run','sneak','crawl'].includes(name)&&tr.autoFace!=='false'&&tr.autoFace!==false&&Math.hypot(ex-sx,ez-sz)>1){
   let start=num(o.rotationY,defaultDepthYaw(o)),end=num(nxt?.rotationY,start),heading=Math.atan2(ex-sx,-(ez-sz))*180/Math.PI;
@@ -1261,7 +1449,8 @@ if(spatial){
   s.yaw=angleMix(angleMix(start,heading,turnIn),end,turnOut);
  }
 }
-if(['walk','run','sneak','crawl','climb','swim','fly'].includes(name))naturalGait(s,o,tr,name,p,sx,sy,ex,ey,spatial?ez-sz:0);
+if(['walk','run','sneak','crawl','climb','swim','fly'].includes(name))naturalGait(s,o,tr,name,u,sx,sy,ex,ey,spatial?ez-sz:0);
+if(terrain)terrainAction(s,terrain,o,terrainWalker(o,name));
 if(name==='jump'||name==='hop')s.y-=Math.abs(Math.sin(p*Math.PI*(name==='hop'?num(tr.hops,3):1)))*num(tr.height,95);if(name==='roll')s.rot+=p*360*2;if(name==='fall')s.rot+=p*85;continue;}
 let cyc=Math.sin(phase*2*Math.PI/Math.max(.1,num(tr.period,1.5)));
 if(isProceduralFace(o)&&within(tr,phase,d)){
@@ -1283,6 +1472,7 @@ case'laugh':case'cry':case'yawn':case'sneeze':case'cough':if(within(tr,phase,d))
 default:if(name.startsWith('slide-in-')||name.startsWith('slide-out-')){let [x,y]=direction(name);let k=name.startsWith('slide-in')?q:p;s.x+=x*W*k;s.y+=y*H*k;}break;
 }
 }}
+if(spatial&&s.elevation==null){let asset=heightAsset(frame.bg);if(asset)s.elevation=groundHeight(frame.bg,Math.abs(s.x-num(o.x))>.01?s.x:o.x,Math.abs(s.x-num(o.x))>.01||Math.abs(depthZ(s.z)-depthZ(o.z))>.01?s.y:o.y,s.z,asset);}
 if(liveMouth>0)s.mouth=liveMouth;
 if(o.preset==='human'&&s.arm==null&&s.armLeft==null&&s.armRight==null&&s.mouth>0){
  let gesture=Math.pow(Math.max(0,Math.sin(t*.95)),3)*Math.min(1,s.mouth*2);
@@ -1362,7 +1552,7 @@ function render(frame,next,t=null,opt={}){if(!frame)return '';
  if(spatial){
   let states=objs.map((o,i)=>({o,i,s:t===null?{x:num(o.x),y:num(o.y),scale:num(o.scale,1),z:depthZ(o.z)}:stateFor(o,frame,next,t,opt.speech,opt.musicBeat)}));
   states.sort((u,v)=>depthZ(v.s.z)-depthZ(u.s.z)||u.i-v.i);
-  for(let {o,s} of states){let v=projectPoint(s.x,s.y,s.z,bg,camera);a+=objectSvg(o,{...s,x:roundPose(v.x),y:roundPose(v.y),scale:num(s.scale,1)*v.factor,depthMode:true,cameraYaw:num(camera.yaw),cameraPitch:num(camera.pitch),faceVectorOnly:opt.faceVectorOnly},opt.selected===o.id,opt.interactive);}
+  for(let {o,s} of states){let h=s.elevation??groundHeight(bg,s.x,s.y,s.z);let v=projectPoint(s.x,s.y-h,s.z,bg,camera);a+=objectSvg(o,{...s,x:roundPose(v.x),y:roundPose(v.y),scale:num(s.scale,1)*v.factor,depthMode:true,cameraYaw:num(camera.yaw),cameraPitch:num(camera.pitch),faceVectorOnly:opt.faceVectorOnly},opt.selected===o.id,opt.interactive);}
  }else for(let o of objs){let s=t===null?{}:stateFor(o,frame,next,t,opt.speech,opt.musicBeat);a+=objectSvg(o,opt.faceVectorOnly?{...s,faceVectorOnly:true}:s,opt.selected===o.id,opt.interactive);}
  if(!opt.interactive&&camera.scale>1.000001)a=G(a,'translate(480 270) scale('+camera.scale+') translate('+(-camera.x)+' '+(-camera.y)+')');
  return a+subtitleMarkup(opt.subtitle);
@@ -1721,7 +1911,7 @@ function createPlayer(movie,callbacks={},api=window,options={}){
  function setSubtitles(enabled){subtitles=!!enabled;if(lastInfo&&running){lastInfo={...lastInfo,subtitle:captionState()};if(paused)callbacks.onProgress?.(lastInfo)}}
  return {start,stop,pause,resume,setLanguage,setVoiceMode,setSubtitles,get running(){return running},get paused(){return paused},get info(){return lastInfo}};
 }
-return {facePreview,faceConfig,faceStyles,faceHairStyles,faceExpressions,faceOptions,isProceduralFace,W,H,esc,num,clamp,mix,uid,clone,title,color,bgPresets,objPresets,groups,bgNames,allNames,background,objectArt,objectSvg,defaultBg,defaultObject,render,length,atTime,musicBeat,parseMusic,upgradeFullMusic,hasFullMusic,prepareMusic,scheduleMusic,resolveAutoMotion,cameraAt,cameraForFrame,clampCamera,sameBackground,danceMoveNames,parseDanceMoves,createUtterance,scheduleSyncBar,createPlayer,languageId,browserLanguage,languagePreference,translationAttribute,translations,availableLanguages,languageName,languageChoices,resolveDialogue,subtitleMarkup,isSingleBgEffect,validateSVG,renderSVGAsset,safeBackgroundImage,foodPresets,foodConfig,foodSVG,depthMode,depthZ,projectPoint,unprojectPoint,depthShapes,depthBackdrop,defaultDepthYaw,DEPTH_MIN,DEPTH_MAX,DEPTH_CAM};
+return {facePreview,faceConfig,faceStyles,faceHairStyles,faceExpressions,faceOptions,isProceduralFace,W,H,esc,num,clamp,mix,uid,clone,title,color,bgPresets,objPresets,groups,bgNames,allNames,background,objectArt,objectSvg,defaultBg,defaultObject,render,length,atTime,musicBeat,parseMusic,upgradeFullMusic,hasFullMusic,prepareMusic,scheduleMusic,resolveAutoMotion,cameraAt,cameraForFrame,clampCamera,sameBackground,danceMoveNames,parseDanceMoves,createUtterance,scheduleSyncBar,createPlayer,languageId,browserLanguage,languagePreference,translationAttribute,translations,availableLanguages,languageName,languageChoices,resolveDialogue,subtitleMarkup,isSingleBgEffect,validateSVG,renderSVGAsset,safeBackgroundImage,foodPresets,foodConfig,foodSVG,depthMode,depthZ,projectPoint,unprojectPoint,groundHeight,heightAsset,heightOverlay,depthShapes,depthBackdrop,defaultDepthYaw,DEPTH_MIN,DEPTH_MAX,DEPTH_CAM};
 })();
 
 </script><script>
@@ -1732,7 +1922,7 @@ const MovieFormat=(()=>{
 "use strict";
 const E=Engine,MAGIC=[0x4f,0x54,0x56,0x00],LEGACY_MAGIC=[0x43,0x53,0x41,0x4d],HEADER=14,MAX_BYTES=16*1024*1024,MAX_PACKET=MAX_BYTES+65536;
 const EDIT_URL='https://optu.be/studio',WATCH_URL='https://optu.be/ugc';
-const moving=new Set('walk run sneak jump hop fall fly swim crawl climb slide-motion roll drive move follow-path teleport'.split(' ')),consuming=new Set(['eat','bite','drink']);
+const moving=new Set('walk run sneak jump hop fall fly swim crawl climb glide slide-motion roll drive move follow-path teleport'.split(' ')),consuming=new Set(['eat','bite','drink']);
 const split=a=>String(a||'').split('+');
 const has=(a,s)=>split(a).some(n=>s.has(n));
 const pairs=new Set(E.groups.Interactions);
@@ -1999,7 +2189,7 @@ function validateXML(xml){
    if(a.sceneMode!==undefined&&!['2d','2.5d'].includes(a.sceneMode))add(i,'sceneMode must be 2d or 2.5d.');
    if(E.depthMode(a)){for(let [k,lo,hi] of [['horizon',70,410],['focalLength',600,1600]])if(a[k]!==undefined&&(!finite(a[k])||+a[k]<lo||+a[k]>hi))add(i,k+' must be '+lo+'–'+hi+'.');if(a.depthFloor!==undefined&&!['true','false'].includes(a.depthFloor))add(i,'depthFloor must be true or false.');}
    if(a.transition&&!E.bgNames.includes(a.transition))add(i,'Unknown background transition: '+a.transition);
-   if(a.preset==='svg'){try{let info=E.validateSVG(a.svg);if(info.removed)warnings.push('Frame '+i+': Some SVG background content is ignored.')}catch(e){add(i,'Background SVG: '+e.message)}}
+   if(a.preset==='svg'){try{let info=E.validateSVG(a.svg);if(info.removed)warnings.push('Frame '+i+': Some SVG background content is ignored.');if(info.heightAreas&&!E.depthMode(a))warnings.push('Frame '+i+': SVG height areas need sceneMode=2.5d.');if(info.heightTags&&!info.heightAreas)warnings.push('Frame '+i+': Height areas need supported footprint geometry.')}catch(e){add(i,'Background SVG: '+e.message)}}
    if(a.preset==='image'&&!E.safeBackgroundImage(a.image))add(i,'Invalid embedded raster image.');
   }else if(tag==='newobject'){
    if(!validId(a.id)||f.objects.has(a.id))add(i,'Object id must be valid and unique within its frame.');
@@ -2733,6 +2923,7 @@ if(spatial){
  let shapes={auto:'Auto (solid props / flat sprites)',flat:'Flat SVG',cuboid:'Cuboid',cylinder:'Cylinder',sphere:'Sphere'};
  html+='<div class="divider"></div><div class="section-label">2.5D depth</div>'+field('Depth Z · farther →','z',E.depthZ(o.z),'number','min="-300" max="1600" step="10"')+
  '<label class="field">Depth<input data-property="z" type="range" min="-300" max="1600" step="10" value="'+E.depthZ(o.z)+'"></label><div class="field-pair">'+field('Yaw °','rotationY',E.num(o.rotationY,E.defaultDepthYaw(o)),'number','step="5"')+field('Tilt ° (solid)','rotationX',E.num(o.rotationX),'number','min="-38" max="38" step="5"')+'</div><label class="field">3D appearance<select data-property="shape3d">'+Object.entries(shapes).map(([k,v])=>'<option value="'+k+'" '+((o.shape3d||'auto')===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label class="check-row"><input id="noDepthShadow" type="checkbox" '+(o.noShadow===true||o.noShadow==='true'?'checked':'')+'> Disable added shadow</label><p class="form-note">Drag in the viewport to move at the current depth. Higher Z = farther away; depth also controls occlusion.</p>';
+ if(E.heightAsset(f.bg))html+='<p class="form-note">Terrain height: <b id="objectTerrainHeight">'+E.groundHeight(f.bg,o.x,o.y,o.z)+'</b> px. X and Y describe the unraised footprint.</p>';
  if(o.preset==='svg')html+='<button class="button neutral full" id="depthViews">Edit SVG side / rear views</button>';
 }
 if(o.preset==='svg'&&o.foodConfig)html+='<button class="button neutral full" id="editFood">Edit food artwork</button>';else if(['burger','apple','cup'].includes(o.preset))html+='<button class="button neutral full" id="editFood">Replace with custom food</button>';if(o.preset==='svg')html+='<button class="button neutral full" id="replaceSVG">Replace SVG artwork</button><p class="form-note">SVG rig parts follow animation controls. Artwork colors come from your SVG.</p>';if(o.preset==='human')html+='<div class="color-row"><label>Skin <input type="color" data-property="skin" value="'+E.color(o.skin,'#e7b797').slice(0,7)+'"></label><label>Hair <input type="color" data-property="hair" value="'+E.color(o.hair,'#55445a').slice(0,7)+'"></label></div>';if(o.preset==='human')html+='<button class="button neutral full" id="editFace">Customize face · '+esc(E.title(o.faceStyle||'cartoon'))+'</button>';if(o.preset==='speech')html+=field('Text','text',o.text||'Hello!');html+='<label class="field">Facing<select data-property="facing"><option value="right" '+(o.facing==='right'?'selected':'')+'>Right</option><option value="left" '+(o.facing==='left'?'selected':'')+'>Left</option></select></label><div class="modal-actions"><button class="button neutral" id="bringFront" title="Bring forward">'+icon('up')+' Front</button><button class="button neutral" id="sendBack" title="Send backward">'+icon('down')+' Back</button></div><div class="modal-actions" style="margin-top:8px"><button class="button neutral" id="copyObj">'+icon('duplicate')+' Duplicate</button><button class="button danger" id="deleteObj">'+icon('trash')+' Delete</button></div><div class="divider"></div><button class="button neutral full" id="talkBtn">'+icon('volume')+' Add speech / TTS</button>';}
@@ -2778,18 +2969,31 @@ function customAssetDialog(backgroundMode=false,replaceId=null){
  let raw=old?.svg||'',image=old?.image||'',status='';
  modal(backgroundMode?'Import custom background':'Import a custom SVG object',
  backgroundMode?'Choose an SVG or a raster image. It is embedded in your editable movie.':'Load vector artwork with optional OpTube SVG rig attributes for moving limbs and mouth sync.',
- '<label class="field">File<input id="assetFile" type="file" accept="'+(backgroundMode?'.svg,image/svg+xml,image/png,image/jpeg,image/webp,image/gif':'.svg,image/svg+xml')+'"></label><label class="field">SVG markup (optional)<textarea id="assetMarkup" rows="7" placeholder="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 100 100&quot;&gt;…&lt;/svg&gt;">'+esc(raw)+'</textarea></label><div class="asset-preview"><svg id="assetPreview" viewBox="'+(backgroundMode?'0 0 960 540':'-100 -205 200 218')+'" aria-label="Asset preview"></svg></div><p id="assetStatus" class="form-note" role="status"></p><p class="form-note">'+(backgroundMode?'SVG is cropped to fill the 960 × 540 canvas. Raster images are embedded as data URLs.':'Use data-cs-part="arm-left", "leg-right", "mouth-open", etc. and data-cs-pivot-x / data-cs-pivot-y on SVG groups. Unmarked SVGs remain usable as static props.')+' <a href="#xml-guide" id="assetDocs">Read the SVG rigging guide.</a></p>',
+ '<label class="field">File<input id="assetFile" type="file" accept="'+(backgroundMode?'.svg,image/svg+xml,image/png,image/jpeg,image/webp,image/gif':'.svg,image/svg+xml')+'"></label><label class="field">SVG markup (optional)<textarea id="assetMarkup" rows="7" placeholder="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 100 100&quot;&gt;…&lt;/svg&gt;">'+esc(raw)+'</textarea></label>'+(backgroundMode?'<details id="heightBuilder"><summary>2.5D elevation areas</summary><p class="form-note">Mark a footprint in SVG viewBox coordinates. Positive height raises objects; negative height drops them. Draw visible platform artwork separately.</p><div class="field-pair"><label class="field">Elevation h<input id="heightValue" type="number" min="-2000" max="2000" step="1" value="24"></label><label class="field">Footprint X<input id="heightX" type="number" step="1" value="400"></label></div><div class="field-pair"><label class="field">Footprint Y<input id="heightY" type="number" step="1" value="350"></label><label class="field">Footprint width<input id="heightWidth" type="number" step="1" min="1" value="200"></label></div><label class="field">Footprint depth (SVG Y)<input id="heightDepth" type="number" step="1" min="1" value="160"></label><button class="button neutral full" id="addHeightArea" type="button">Add height area to SVG</button><label class="check-row"><input id="previewHeight" type="checkbox" checked> Show elevation footprints in preview</label><p class="form-note">Green = raised, red = lower, blue = level. <a href="#height-guide" id="heightDocs">Read elevation guide</a>.</p></details>':'')+'<div class="asset-preview"><svg id="assetPreview" viewBox="'+(backgroundMode?'0 0 960 540':'-100 -205 200 218')+'" aria-label="Asset preview"></svg></div><p id="assetStatus" class="form-note" role="status"></p><p class="form-note">'+(backgroundMode?'SVG is cropped to fill the 960 × 540 canvas. Raster images are embedded as data URLs.':'Use data-cs-part="arm-left", "leg-right", "mouth-open", etc. and data-cs-pivot-x / data-cs-pivot-y on SVG groups. Unmarked SVGs remain usable as static props.')+' <a href="#xml-guide" id="assetDocs">Read the SVG rigging guide.</a></p>',
  '<button class="button neutral" id="cancelAsset">Cancel</button><button class="button primary" id="confirmAsset">Use '+(backgroundMode?'background':'object')+'</button>');
  const refresh=()=>{
   raw=$('assetMarkup').value.trim();let valid=false,preview='';
   try{
-   if(raw){let info=E.validateSVG(raw);valid=true;status=(backgroundMode?'SVG background ready':info.parts.length?'Rig detected: '+info.parts.join(', '):'Static SVG: no rig tags detected')+(info.removed?' · Unsupported or unsafe SVG content is ignored.':'');preview=E.renderSVGAsset(raw,{arm:0,leg:0,mouth:0},backgroundMode)}
+   if(raw){let info=E.validateSVG(raw);valid=true;status=(backgroundMode?'SVG background ready':info.parts.length?'Rig detected: '+info.parts.join(', '):'Static SVG: no rig tags detected')+(info.removed?' · Unsupported or unsafe SVG content is ignored.':'');preview=E.renderSVGAsset(raw,{arm:0,leg:0,mouth:0},backgroundMode);if(backgroundMode&&info.heightAreas){status+=' · '+info.heightAreas+' elevation shape'+(info.heightAreas===1?'':'s')+' (h: '+info.heightLevels.join(', ')+') · 2.5D enabled on import';if($('previewHeight')?.checked)preview+=E.heightOverlay(raw)}}
    else if(backgroundMode&&E.safeBackgroundImage(image)){valid=true;status='Embedded image ready';preview=E.background({preset:'image',image})}
    else status='Choose a file or paste SVG markup.';
   }catch(e){status=e.message}
   $('assetPreview').innerHTML=preview;$('assetStatus').textContent=status;$('confirmAsset').disabled=!valid;
  };
  $('assetMarkup').oninput=()=>{image='';refresh()};
+ if(backgroundMode){
+  const suggest=()=>{try{let [x,y,w,h]=E.validateSVG($('assetMarkup').value.trim()).viewBox;for(let [key,value] of [['heightX',x+w*.42],['heightY',y+h*.65],['heightWidth',w*.21],['heightDepth',h*.28]])$(key).value=String(Math.round(value*100)/100)}catch{}};
+  $('heightBuilder').addEventListener('toggle',()=>{if($('heightBuilder').open&&!$('heightBuilder').dataset.suggested){suggest();$('heightBuilder').dataset.suggested='1'}});
+  $('previewHeight').onchange=refresh;$('heightDocs').onclick=closeModal;
+  $('addHeightArea').onclick=()=>{
+   let h=Number($('heightValue').value),x=Number($('heightX').value),y=Number($('heightY').value),w=Number($('heightWidth').value),d=Number($('heightDepth').value);
+   if(['heightValue','heightX','heightY','heightWidth','heightDepth'].some(k=>!$(k).value.trim())||![h,x,y,w,d].every(Number.isFinite)||Math.abs(h)>2000||w<=0||d<=0){$('assetStatus').textContent='Enter a valid height and positive footprint dimensions.';return}
+   let svg=$('assetMarkup').value.trim()||'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><rect width="960" height="540" fill="#d9dce1"/></svg>';
+   try{E.validateSVG(svg);let closes=[...svg.matchAll(/<\/(?:[\w.-]+:)?svg\s*>/g)],closing=closes.at(-1);if(!closing)throw Error('Expand the SVG root to an opening and closing tag first.');
+    let tag='\n  <height h="'+h+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+d+'" fill="none"/></height>\n';svg=svg.slice(0,closing.index)+tag+svg.slice(closing.index);E.validateSVG(svg);$('assetMarkup').value=svg;image='';refresh();
+   }catch(e){$('assetStatus').textContent=e.message}
+  };
+ }
  $('assetFile').onchange=async()=>{let f=$('assetFile').files?.[0];if(!f)return;try{
   if(/\.svg$/i.test(f.name)||f.type==='image/svg+xml'){if(f.size>250000)throw Error('SVG files must be below 250 KB.');raw=await f.text();image='';$('assetMarkup').value=raw;}
   else if(backgroundMode&&/^image\/(png|jpeg|webp|gif)$/.test(f.type)&&f.size<=550000){image=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});raw='';$('assetMarkup').value='';}
@@ -2798,7 +3002,7 @@ function customAssetDialog(backgroundMode=false,replaceId=null){
  }catch(e){$('assetStatus').textContent=e.message}};
  $('assetDocs').onclick=()=>closeModal();$('cancelAsset').onclick=closeModal;
  $('confirmAsset').onclick=()=>{let valid=raw?(()=>{try{E.validateSVG(raw);return true}catch{return false}})():!!E.safeBackgroundImage(image);if(!valid)return;
-  if(backgroundMode){draft={...draft,preset:raw?'svg':'image'};delete draft.svg;delete draft.image;if(raw)draft.svg=raw;else draft.image=image;editingBg=true;selected=null;closeModal();applyBackground();}
+  if(backgroundMode){draft={...draft,preset:raw?'svg':'image'};delete draft.svg;delete draft.image;if(raw){draft.svg=raw;if(E.validateSVG(raw).heightAreas){draft.sceneMode='2.5d';draft.depthFloor='false'}}else draft.image=image;editingBg=true;selected=null;closeModal();applyBackground();}
   else {commit(()=>{if(movie.pending&&editingBg)frame().bg={...draft,id:frame().bg.id};movie.pending=false;editingBg=false;if(replaceId&&old){old.svg=raw;old.preset='svg';delete old.foodConfig;selected=old.id;}else {let o={...E.defaultObject('svg'),name:'Custom SVG',svg:raw};frame().objects.push(o);selected=o.id;}});closeModal();notice('Custom object added · rigged parts animate automatically.')}
  };refresh();
 }
@@ -2813,7 +3017,7 @@ function reuseAssetDialog(){
  function filter(){let q=$('reuseSearch').value.trim().toLowerCase(),matches=items.map((item,i)=>({item,i})).filter(({item})=>(item.label+' '+item.look.preset+' '+item.source).toLowerCase().includes(q));$('reuseChoice').innerHTML=matches.map(({item,i})=>'<option value="'+i+'">'+esc(item.label+' · '+item.source)+'</option>').join('');if(matches.length)$('reuseChoice').value=String(matches[0].i);refresh();}
  $('reuseSearch').oninput=filter;$('reuseChoice').onchange=refresh;$('cancelReuse').onclick=closeModal;
  $('applyReuse').onclick=()=>{let item=items[Number($('reuseChoice').value)];if(!$('reuseChoice').value||!item)return;let a={...item.look};closeModal();
-  if(bg){let defaults=E.defaultBg(a.preset);draft={...draft,preset:a.preset,sky:defaults.sky,ground:defaults.ground,time:defaults.time,...a};for(let k of ['svg','image'])if(!Object.hasOwn(a,k))delete draft[k];delete draft.scene;editingBg=true;selected=null;applyBackground();}
+  if(bg){let defaults=E.defaultBg(a.preset);draft={...draft,preset:a.preset,sky:defaults.sky,ground:defaults.ground,time:defaults.time,...a};for(let k of ['svg','image'])if(!Object.hasOwn(a,k))delete draft[k];delete draft.scene;if(a.preset==='svg'&&a.svg&&E.validateSVG(a.svg).heightAreas){draft.sceneMode='2.5d';draft.depthFloor='false'}editingBg=true;selected=null;applyBackground();}
   else {commit(()=>{if(movie.pending&&editingBg)frame().bg={...draft,id:frame().bg.id};movie.pending=false;editingBg=false;let o={...E.defaultObject(a.preset,480+(frame().objects.length%5-2)*50,418-(frame().objects.length%3)*20),...a};frame().objects.push(o);selected=o.id;});notice('Reused artwork · drag to position');}
  };filter();
 }
@@ -2867,10 +3071,10 @@ function applyBackground(){commit(()=>{frame().bg={...draft,id:frame().bg.id};mo
 function duplicateFrame(from){if(playing)stop();let src=movie.frames[from];commit(()=>{if(movie.pending&&editingBg)src.bg={...draft,id:src.bg.id};const f={...clone(src),id:E.uid('frame'),bg:{...clone(src.bg),id:E.uid('bg'),transition:'cut'},transitions:[],zooms:[]};movie.frames.splice(from+1,0,f);index=from+1;movie.pending=false;draft=clone(f.bg);editingBg=false;selected=null});notice('Frame '+(index+1)+' duplicated · edit the scene');if(link)renderLink()}
 function point(evt){let svg=$('stage'),p=svg.createSVGPoint();p.x=evt.clientX;p.y=evt.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
 $('stage').addEventListener('pointerdown',evt=>{if(playing||exporting)return;let g=evt.target.closest('[data-object]');if(link){chooseLink(g?.dataset.object||frame().bg.id,!g);return}editingBg=false;if(!g){selected=null;renderStage();renderInspector();renderLayers();return}evt.preventDefault();selected=g.dataset.object;renderStage();renderInspector();renderLayers();let o=currentObject(),p=point(evt);if(!o)return;if(E.depthMode(frame().bg))p=E.unprojectPoint(p.x,p.y,o.z,frame().bg);drag={id:o.id,dx:p.x-o.x,dy:p.y-o.y,x:p.x,y:p.y,old:clone(movie),moved:false};$('stage').setPointerCapture(evt.pointerId)});
-$('stage').addEventListener('pointermove',evt=>{if(!drag)return;let p=point(evt),o=currentObject();if(!o)return;if(E.depthMode(frame().bg))p=E.unprojectPoint(p.x,p.y,o.z,frame().bg);if(Math.abs(p.x-drag.x)+Math.abs(p.y-drag.y)>2)drag.moved=true;if(drag.moved){o.x=Math.round(E.clamp(p.x-drag.dx,-200,1160));o.y=Math.round(E.clamp(p.y-drag.dy,-100,740));renderStage();let x=$('inspectorBody').querySelector('[data-property=x]'),y=$('inspectorBody').querySelector('[data-property=y]');if(x)x.value=o.x;if(y)y.value=o.y}});
+$('stage').addEventListener('pointermove',evt=>{if(!drag)return;let p=point(evt),o=currentObject();if(!o)return;if(E.depthMode(frame().bg))p=E.unprojectPoint(p.x,p.y,o.z,frame().bg);if(Math.abs(p.x-drag.x)+Math.abs(p.y-drag.y)>2)drag.moved=true;if(drag.moved){o.x=Math.round(E.clamp(p.x-drag.dx,-200,1160));o.y=Math.round(E.clamp(p.y-drag.dy,-100,740));renderStage();let x=$('inspectorBody').querySelector('[data-property=x]'),y=$('inspectorBody').querySelector('[data-property=y]');if(x)x.value=o.x;if(y)y.value=o.y;if($('objectTerrainHeight'))$('objectTerrainHeight').textContent=E.groundHeight(frame().bg,o.x,o.y,o.z)}});
 function endDrag(){if(!drag)return;if(drag.moved){undo.push(drag.old);redo=[];save();renderTimeline()}drag=null}
 $('stage').addEventListener('pointerup',endDrag);$('stage').addEventListener('pointercancel',endDrag);
-const MOTION_ANIMATIONS = new Set('walk run sneak jump hop fall fly swim crawl climb slide-motion roll drive move follow-path teleport rotate-y'.split(' '));
+const MOTION_ANIMATIONS = new Set('walk run sneak jump hop fall fly swim crawl climb glide slide-motion roll drive move follow-path teleport rotate-y'.split(' '));
 const CONSUME_ANIMATIONS = new Set(['eat','bite','drink']);
 const animationParts = a=>String(a||'').split('+');
 const isMovement = a=>animationParts(a).some(n=>MOTION_ANIMATIONS.has(n));
@@ -2950,7 +3154,7 @@ function faceDialog(o){
 function modal(title,desc,body,foot=''){let d=$('dialog');$('dialogContent').innerHTML='<div class="modal-head"><div><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p></div><button class="icon-btn" id="closeDialog" title="Close">'+icon('x')+'</button></div><div class="modal-body">'+body+'</div>'+(foot?'<div class="modal-foot">'+foot+'</div>':'');$('closeDialog').onclick=()=>d.close();if(!d.open)d.showModal();return d}
 function closeModal(){if($('dialog').open)$('dialog').close()}
 const parameters={
-'walk run sneak jump hop fall swim crawl climb slide-motion roll drive move teleport':'startx starty endx endy facing speed bounce height hops lean crouch gravity friction radius',
+'walk run sneak jump hop fall swim crawl climb glide slide-motion roll drive move teleport':'startx starty endx endy facing speed bounce height hops lean crouch gravity friction radius',
 'fly follow-path':'path flap orient','float bob hover bounce-loop sway orbit':'amplitude period height angle centerx centery radius turns',
 'camera-pan':'startx starty endx endy','ken-burns':'scaleFrom scaleTo','wipe-left wipe-right wipe-up wipe-down':'softness','iris-in iris-out zoom-in zoom-out':'originx originy fromScale toScale','curtain whip-pan parallax-scroll page-turn':'direction distance','checkerboard':'cells','spin':'turns','weather-rain-in weather-snow-in weather-fog-in':'density','lightning':'flashes','flash':'color','screen-shake':'intensity',
 'grow shrink scale':'fromScale toScale from to originx originy','rotate':'fromAngle toAngle loops','rotate-y':'fromYaw toYaw','flip':'axis','tint recolor':'toColor','opacity':'from to','squash-stretch idle-breath pulse':'amount period','layer':'to index','swap-variant morph':'variant toPreset','spawn despawn materialize':'effect','explode':'particles','drop-in':'height bounce','eat bite feed':'bites','drink':'sips','hit punch slap kick collide bump':'strength recoil','push pull chase flee':'distance direction speed','throw':'endx endy arc','follow':'offsetx offsety','combine merge':'resultPreset','scare':'jumpHeight','dance-with':'style','carry':'path'};
